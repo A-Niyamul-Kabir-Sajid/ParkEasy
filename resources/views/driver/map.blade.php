@@ -69,6 +69,13 @@
                     });
 
                     map.addControl(new maplibregl.NavigationControl());
+                    map.addControl(
+                        new maplibregl.GeolocateControl({
+                            positionOptions: { enableHighAccuracy: true },
+                            showUserHeading: true,
+                        }),
+                        'top-right',
+                    );
 
                     const listEl = document.getElementById('parking-map-list');
                     const emptyEl = document.getElementById('parking-map-empty');

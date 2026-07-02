@@ -107,7 +107,7 @@
             </div>
 
             <p class="text-xs text-slate-500 dark:text-slate-400">
-                Click the map to set the lot's location. Latitudes must be between -90 and 90, longitudes between -180 and 180.
+                Click the map to set the lot's location, or use the locate button. Latitudes must be between -90 and 90, longitudes between -180 and 180.
             </p>
 
             <div class="flex gap-2 pt-2">
@@ -186,6 +186,26 @@
                         zoom: hasInitial ? 15 : 12,
                     });
                     map.addControl(new maplibregl.NavigationControl());
+
+                    const geoErrorEl = document.getElementById('geoError');
+                    function showGeoError() {
+                        if (geoErrorEl) geoErrorEl.classList.remove('hidden');
+                    }
+
+                    const geolocate = new maplibregl.GeolocateControl({
+                        positionOptions: { enableHighAccuracy: true },
+                        showUserHeading: true,
+                    });
+                    map.addControl(geolocate, 'top-right');
+                    geolocate.on('geolocate', (e) => {
+                        const lng = e.coords.longitude;
+                        const lat = e.coords.latitude;
+                        setLocation(lng, lat);
+                        map.flyTo({ center: [lng, lat], zoom: 16 });
+                    });
+                    geolocate.on('error', () => {
+                        showGeoError();
+                    });
 
                     let marker = hasInitial
                         ? new maplibregl.Marker().setLngLat([initialLng, initialLat]).addTo(map)

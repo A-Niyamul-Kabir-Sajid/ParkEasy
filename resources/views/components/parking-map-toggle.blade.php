@@ -113,6 +113,13 @@
                         zoom: 12,
                     });
                     map.addControl(new maplibregl.NavigationControl());
+                    map.addControl(
+                        new maplibregl.GeolocateControl({
+                            positionOptions: { enableHighAccuracy: true },
+                            showUserHeading: true,
+                        }),
+                        'top-right',
+                    );
 
                     const bounds = new maplibregl.LngLatBounds();
                     let placed = 0;
