@@ -54,6 +54,40 @@
                     }, null);
                 }
 
+                // OSM raster tiles are useful up to ~z19; beyond that we just zoom into pixels.
+                const MAX_EFFECTIVE_ZOOM = 19;
+
+                function buildClusterPopupHtml(lots) {
+                    const rows = lots.map((lot) => {
+                        const color = colorForAvailable(lot.available_spots);
+                        const rating = lot.avg_rating !== null
+                            ? `<span style="display:inline-flex;align-items:center;gap:0.15rem;color:#b45309;"><span style="color:#f59e0b;">&#9733;</span><span>${Number(lot.avg_rating).toFixed(1)}</span></span>`
+                            : `<span style="color:#94a3b8;">No reviews</span>`;
+                        const availability = lot.available_spots > 0
+                            ? `<span style="color:#047857;">${lot.available_spots}/${lot.total_capacity} free</span>`
+                            : `<span style="color:#be123c;font-weight:600;">Full</span>`;
+                        return `
+                            <a href="${lot.show_url}" style="display:flex;align-items:flex-start;gap:0.4rem;padding:0.4rem 0.5rem;border:1px solid #e2e8f0;border-radius:0.375rem;text-decoration:none;color:inherit;background:#fff;">
+                                <span style="display:inline-block;width:9px;height:9px;border-radius:9999px;background:${color};box-shadow:0 0 0 2px white;flex:none;margin-top:4px;"></span>
+                                <span style="min-width:0;flex:1;">
+                                    <span style="display:block;font-size:12px;font-weight:600;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${lot.name}</span>
+                                    <span style="display:flex;align-items:center;gap:0.4rem;margin-top:2px;font-size:11px;color:#475569;">
+                                        <span style="font-weight:600;">৳${Number(lot.hourly_rate).toFixed(0)}/h</span>
+                                        ${rating}
+                                        ${availability}
+                                    </span>
+                                </span>
+                            </a>
+                        `;
+                    }).join('');
+                    return `
+                        <div style="min-width:220px;max-width:260px;">
+                            <p style="margin:0 0 0.5rem;font-size:10px;font-weight:700;letter-spacing:0.05em;text-transform:uppercase;color:#64748b;">${lots.length} lots at this location</p>
+                            <div style="display:flex;flex-direction:column;gap:0.25rem;max-height:11rem;overflow-y:auto;padding-right:4px;">${rows}</div>
+                        </div>
+                    `;
+                }
+
                 function loadIntoContainer(mapEl, emptyEl) {
                     // Avoid re-instantiating MapLibre on repeated toggles.
                     if (mapEl.dataset.mapInitialized === '1') {
@@ -83,6 +117,7 @@
                     const bounds = new maplibregl.LngLatBounds();
                     let placed = 0;
                     let clusterMarker = null;
+                    let clusterPopup = null;
 
                     function pixelDistance(a, b) {
                         const p1 = map.project(a);
@@ -170,6 +205,10 @@
                             clusterMarker.remove();
                             clusterMarker = null;
                         }
+                        if (clusterPopup) {
+                            clusterPopup.remove();
+                            clusterPopup = null;
+                        }
                         const clusters = clusterLots(lots, 30);
                         clusters.forEach((cluster) => {
                             if (cluster.lots.length === 1) {
@@ -197,11 +236,22 @@
                                     + ' — click to zoom in';
                                 el.addEventListener('click', (e) => {
                                     e.stopPropagation();
-                                    map.flyTo({
-                                        center: cluster.center,
-                                        zoom: Math.min(map.getZoom() + 2, 18),
-                                        speed: 1.2,
-                                    });
+                                    const effectiveMax = Math.min(MAX_EFFECTIVE_ZOOM, map.transform.maxZoom || MAX_EFFECTIVE_ZOOM);
+                                    const currentZoom = map.getZoom();
+                                    const targetZoom = Math.min(currentZoom + 2, effectiveMax);
+                                    if (targetZoom >= effectiveMax - 0.01) {
+                                        if (clusterPopup) clusterPopup.remove();
+                                        clusterPopup = new maplibregl.Popup({ offset: 22, maxWidth: '280px' })
+                                            .setLngLat(cluster.center)
+                                            .setHTML(buildClusterPopupHtml(cluster.lots))
+                                            .addTo(map);
+                                    } else {
+                                        map.flyTo({
+                                            center: cluster.center,
+                                            zoom: targetZoom,
+                                            speed: 1.2,
+                                        });
+                                    }
                                 });
                             }
                         });

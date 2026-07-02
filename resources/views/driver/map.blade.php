@@ -75,6 +75,9 @@
                     const bounds = new maplibregl.LngLatBounds();
                     let placed = 0;
                     let clusterMarker = null;
+                    let clusterPopup = null;
+                    const allMarkers = [];
+                    const markerById = new Map();
 
                     function colorForAvailable(available) {
                         if (available <= 0) return '#e11d48'; // rose-600
@@ -176,6 +179,39 @@
                         listEl.appendChild(card);
                     }
 
+                    const MAX_EFFECTIVE_ZOOM = 19; // OSM raster tiles are useful up to ~z19
+
+                    function buildClusterPopupHtml(lots) {
+                        const rows = lots.map((lot) => {
+                            const color = colorForAvailable(lot.available_spots);
+                            const rating = lot.avg_rating !== null
+                                ? `<span class="inline-flex items-center gap-0.5 text-amber-600"><span>&#9733;</span><span>${Number(lot.avg_rating).toFixed(1)}</span></span>`
+                                : `<span class="text-slate-400">No reviews</span>`;
+                            const availability = lot.available_spots > 0
+                                ? `<span class="text-emerald-700 dark:text-emerald-300">${lot.available_spots}/${lot.total_capacity} free</span>`
+                                : `<span class="font-medium text-rose-600">Full</span>`;
+                            return `
+                                <a href="${lot.show_url}" class="flex items-start gap-2 rounded border border-slate-200 px-2 py-2 transition hover:border-slate-400 hover:bg-slate-50 dark:border-slate-700 dark:hover:border-slate-500 dark:hover:bg-slate-800">
+                                    <span style="display:inline-block;width:10px;height:10px;border-radius:9999px;background:${color};box-shadow:0 0 0 2px white;flex:none;margin-top:4px;"></span>
+                                    <span class="min-w-0 flex-1">
+                                        <span class="block truncate text-sm font-semibold text-slate-900 dark:text-slate-100">${lot.name}</span>
+                                        <span class="mt-0.5 flex items-center gap-2 text-xs text-slate-600 dark:text-slate-400">
+                                            <span class="font-medium">৳${Number(lot.hourly_rate).toFixed(0)}/h</span>
+                                            ${rating}
+                                            ${availability}
+                                        </span>
+                                    </span>
+                                </a>
+                            `;
+                        }).join('');
+                        return `
+                            <div class="parking-map-cluster-popup" style="min-width: 240px; max-width: 280px;">
+                                <p class="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-500 dark:text-slate-400">${lots.length} lots at this location</p>
+                                <div class="flex max-h-56 flex-col gap-1 overflow-y-auto pr-1">${rows}</div>
+                            </div>
+                        `;
+                    }
+
                     function makeMarkerEl(lot, opts = {}) {
                         const color = colorForAvailable(lot.available_spots);
                         const el = document.createElement('button');
@@ -243,6 +279,10 @@
                             clusterMarker.remove();
                             clusterMarker = null;
                         }
+                        if (clusterPopup) {
+                            clusterPopup.remove();
+                            clusterPopup = null;
+                        }
                         const clusters = clusterLots(lots, 36);
                         clusters.forEach((cluster) => {
                             if (cluster.lots.length === 1) {
@@ -270,11 +310,23 @@
                                     + ' — click to zoom in';
                                 el.addEventListener('click', (e) => {
                                     e.stopPropagation();
-                                    map.flyTo({
-                                        center: cluster.center,
-                                        zoom: Math.min(map.getZoom() + 2, 18),
-                                        speed: 1.2,
-                                    });
+                                    const effectiveMax = Math.min(MAX_EFFECTIVE_ZOOM, map.transform.maxZoom || MAX_EFFECTIVE_ZOOM);
+                                    const currentZoom = map.getZoom();
+                                    const targetZoom = Math.min(currentZoom + 2, effectiveMax);
+                                    if (targetZoom >= effectiveMax - 0.01) {
+                                        // Already at (or above) the effective cap — show all lots instead.
+                                        if (clusterPopup) clusterPopup.remove();
+                                        clusterPopup = new maplibregl.Popup({ offset: 24, maxWidth: '300px' })
+                                            .setLngLat(cluster.center)
+                                            .setHTML(buildClusterPopupHtml(cluster.lots))
+                                            .addTo(map);
+                                    } else {
+                                        map.flyTo({
+                                            center: cluster.center,
+                                            zoom: targetZoom,
+                                            speed: 1.2,
+                                        });
+                                    }
                                 });
                             }
                             cluster.lots.forEach((lot) => renderCard(lot));
