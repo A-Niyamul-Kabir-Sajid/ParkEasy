@@ -74,11 +74,55 @@
                     const emptyEl = document.getElementById('parking-map-empty');
                     const bounds = new maplibregl.LngLatBounds();
                     let placed = 0;
+                    let clusterMarker = null;
 
                     function colorForAvailable(available) {
                         if (available <= 0) return '#e11d48'; // rose-600
                         if (available < 5) return '#f59e0b'; // amber-500
                         return '#10b981'; // emerald-500
+                    }
+
+                    // Pick the "best" lot from a cluster. Cheapest hourly rate wins;
+                    // ties break by higher avg rating, then more reviews, then more
+                    // available spots.
+                    function pickClusterWinner(lots) {
+                        return lots.reduce((best, lot) => {
+                            if (!best) return lot;
+                            const a = Number(best.hourly_rate);
+                            const b = Number(lot.hourly_rate);
+                            if (b !== a) return b < a ? lot : best;
+                            const ar = best.avg_rating === null ? -1 : Number(best.avg_rating);
+                            const br = lot.avg_rating === null ? -1 : Number(lot.avg_rating);
+                            if (br !== ar) return br > ar ? lot : best;
+                            const arc = Number(best.review_count || 0);
+                            const brc = Number(lot.review_count || 0);
+                            if (brc !== arc) return brc > arc ? lot : best;
+                            return Number(lot.available_spots) > Number(best.available_spots) ? lot : best;
+                        }, null);
+                    }
+
+                    // Pixel distance between two LngLat pairs at the current zoom.
+                    function pixelDistance(a, b) {
+                        const p1 = map.project(a);
+                        const p2 = map.project(b);
+                        const dx = p1.x - p2.x;
+                        const dy = p1.y - p2.y;
+                        return Math.sqrt(dx * dx + dy * dy);
+                    }
+
+                    // Group lots that fall within `radius` pixels of an earlier lot.
+                    function clusterLots(lots, radius) {
+                        const clusters = [];
+                        lots.forEach((lot) => {
+                            const coord = [Number(lot.longitude), Number(lot.latitude)];
+                            const found = clusters.find((c) => pixelDistance(coord, c.center) <= radius);
+                            if (found) {
+                                found.lots.push(lot);
+                            } else {
+                                clusters.push({ center: coord, lots: [lot] });
+                            }
+                        });
+                        return clusters;
                     }
 
                     function buildPopupHtml(lot) {
@@ -132,44 +176,135 @@
                         listEl.appendChild(card);
                     }
 
+                    function makeMarkerEl(lot, opts = {}) {
+                        const color = colorForAvailable(lot.available_spots);
+                        const el = document.createElement('button');
+                        el.type = 'button';
+                        el.className = 'parking-map-marker';
+                        el.style.cursor = 'pointer';
+                        el.style.display = 'inline-flex';
+                        el.style.alignItems = 'center';
+                        el.style.justifyContent = 'center';
+                        el.style.gap = '0.35rem';
+                        el.style.padding = '0.25rem 0.5rem 0.25rem 0.35rem';
+                        el.style.borderRadius = '9999px';
+                        el.style.background = '#ffffff';
+                        el.style.boxShadow = '0 1px 3px rgba(15,23,42,0.25)';
+                        el.style.border = '1px solid rgba(15,23,42,0.1)';
+                        el.style.font = '600 12px/1 ui-sans-serif, system-ui, sans-serif';
+                        el.style.color = '#0f172a';
+                        el.style.minWidth = opts.cluster ? '40px' : '88px';
+
+                        const dot = document.createElement('span');
+                        dot.style.cssText = `display:inline-block;width:10px;height:10px;border-radius:9999px;background:${color};box-shadow:0 0 0 2px white;flex:none;`;
+
+                        if (opts.cluster) {
+                            el.setAttribute('aria-label', `${opts.cluster} lots here — zoom in`);
+                            el.title = `${opts.cluster} lots overlapping here — click to zoom in`;
+                            el.style.minWidth = '40px';
+                            el.style.height = '40px';
+                            el.style.borderRadius = '9999px';
+                            el.style.fontSize = '13px';
+                            el.style.padding = '0';
+                            el.style.color = '#ffffff';
+                            el.style.background = '#0f172a';
+                            el.style.borderColor = '#0f172a';
+                            el.appendChild(dot);
+                            const count = document.createElement('span');
+                            count.textContent = String(opts.cluster);
+                            el.appendChild(count);
+                            return el;
+                        }
+
+                        const price = document.createElement('span');
+                        price.textContent = `\u09F3${Number(lot.hourly_rate).toFixed(0)}/h`;
+
+                        const rating = document.createElement('span');
+                        if (lot.avg_rating !== null) {
+                            rating.style.cssText = 'display:inline-flex;align-items:center;gap:0.15rem;color:#b45309;';
+                            rating.innerHTML = `<span style="color:#f59e0b;">&#9733;</span><span>${Number(lot.avg_rating).toFixed(1)}</span>`;
+                        } else {
+                            rating.style.cssText = 'color:#94a3b8;';
+                            rating.textContent = '—';
+                        }
+
+                        el.appendChild(dot);
+                        el.appendChild(price);
+                        el.appendChild(rating);
+
+                        el.setAttribute('aria-label', `Zoom to ${lot.name}`);
+                        el.title = `${lot.name} — ৳${Number(lot.hourly_rate).toFixed(0)}/h`
+                            + (lot.avg_rating !== null ? ` — ★ ${Number(lot.avg_rating).toFixed(1)}` : '');
+                        return el;
+                    }
+
+                    function placeMarkers(lots) {
+                        if (clusterMarker) {
+                            clusterMarker.remove();
+                            clusterMarker = null;
+                        }
+                        const clusters = clusterLots(lots, 36);
+                        clusters.forEach((cluster) => {
+                            if (cluster.lots.length === 1) {
+                                const lot = cluster.lots[0];
+                                const el = makeMarkerEl(lot);
+                                const popup = new maplibregl.Popup({ offset: 18 }).setHTML(buildPopupHtml(lot));
+                                const marker = new maplibregl.Marker({ element: el })
+                                    .setLngLat(cluster.center)
+                                    .setPopup(popup)
+                                    .addTo(map);
+                                el.addEventListener('click', (e) => {
+                                    e.stopPropagation();
+                                    map.flyTo({ center: cluster.center, zoom: Math.max(map.getZoom(), 15), speed: 1.2 });
+                                    if (!popup.isOpen()) marker.togglePopup();
+                                });
+                            } else {
+                                const winner = pickClusterWinner(cluster.lots);
+                                const el = makeMarkerEl(winner, { cluster: cluster.lots.length });
+                                clusterMarker = new maplibregl.Marker({ element: el })
+                                    .setLngLat(cluster.center)
+                                    .addTo(map);
+                                el.title = `${cluster.lots.length} lots here. Cheapest: ${winner.name}`
+                                    + ` — ৳${Number(winner.hourly_rate).toFixed(0)}/h`
+                                    + (winner.avg_rating !== null ? ` — ★ ${Number(winner.avg_rating).toFixed(1)}` : '')
+                                    + ' — click to zoom in';
+                                el.addEventListener('click', (e) => {
+                                    e.stopPropagation();
+                                    map.flyTo({
+                                        center: cluster.center,
+                                        zoom: Math.min(map.getZoom() + 2, 18),
+                                        speed: 1.2,
+                                    });
+                                });
+                            }
+                            cluster.lots.forEach((lot) => renderCard(lot));
+                        });
+                    }
+
                     fetch(dataUrl, {
                         headers: { 'Accept': 'application/json', 'X-CSRF-TOKEN': csrfToken },
                         credentials: 'same-origin',
                     })
                         .then((response) => response.ok ? response.json() : Promise.reject(response))
                         .then((payload) => {
-                            const lots = payload.lots || [];
+                            const lots = (payload.lots || []).filter((lot) => {
+                                const lng = Number(lot.longitude);
+                                const lat = Number(lot.latitude);
+                                return Number.isFinite(lng) && Number.isFinite(lat);
+                            });
                             if (lots.length === 0) {
                                 emptyEl.classList.remove('hidden');
                                 return;
                             }
-                            lots.forEach((lot) => {
-                                const lng = Number(lot.longitude);
-                                const lat = Number(lot.latitude);
-                                if (Number.isFinite(lng) && Number.isFinite(lat)) {
-                                    const el = document.createElement('div');
-                                    el.style.width = '16px';
-                                    el.style.height = '16px';
-                                    el.style.borderRadius = '9999px';
-                                    el.style.background = colorForAvailable(lot.available_spots);
-                                    el.style.boxShadow = '0 0 0 2px white';
+                            lots.forEach((lot) => bounds.extend([Number(lot.longitude), Number(lot.latitude)]));
+                            placed = lots.length;
+                            if (placed > 1) map.fitBounds(bounds, { padding: 60, duration: 0 });
+                            else if (placed === 1) map.flyTo({ center: bounds.getCenter(), zoom: 14 });
 
-                                    const popup = new maplibregl.Popup({ offset: 16 }).setHTML(buildPopupHtml(lot));
-                                    new maplibregl.Marker({ element: el })
-                                        .setLngLat([lng, lat])
-                                        .setPopup(popup)
-                                        .addTo(map);
+                            placeMarkers(lots);
 
-                                    bounds.extend([lng, lat]);
-                                    placed += 1;
-                                    renderCard(lot);
-                                }
-                            });
-                            if (placed > 1) {
-                                map.fitBounds(bounds, { padding: 60, duration: 0 });
-                            } else if (placed === 1) {
-                                map.flyTo({ center: bounds.getCenter(), zoom: 14 });
-                            }
+                            map.on('moveend', () => placeMarkers(lots));
+                            map.on('zoomend', () => placeMarkers(lots));
                         })
                         .catch(() => {
                             emptyEl.classList.remove('hidden');
