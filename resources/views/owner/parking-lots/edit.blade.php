@@ -4,7 +4,11 @@
 
         <form method="POST" action="{{ route('owner.parking-lots.update', $lot) }}" class="space-y-6">
             @method('PUT')
-            @include('owner.parking-lots._form')
+            @include('owner.parking-lots._map_picker', ['lot' => $lot])
+
+            <div>
+                @include('owner.parking-lots._form')
+            </div>
 
             <div class="flex items-center justify-end gap-3">
                 <a href="{{ route('owner.parking-lots.index') }}" class="text-sm underline">Cancel</a>

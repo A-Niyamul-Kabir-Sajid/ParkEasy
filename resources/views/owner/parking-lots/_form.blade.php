@@ -12,18 +12,11 @@
             class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900">{{ old('description', $lot->description ?? '') }}</textarea>
     </div>
 
-    <div class="grid grid-cols-2 gap-4">
-        <div>
-            <label for="latitude" class="mb-1 block text-sm font-medium">Latitude</label>
-            <input id="latitude" name="latitude" type="number" step="any" value="{{ old('latitude', $lot->latitude ?? '') }}" required
-                class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900" />
-        </div>
-        <div>
-            <label for="longitude" class="mb-1 block text-sm font-medium">Longitude</label>
-            <input id="longitude" name="longitude" type="number" step="any" value="{{ old('longitude', $lot->longitude ?? '') }}" required
-                class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900" />
-        </div>
-    </div>
+    {{--
+        Latitude/longitude are owned by the MapLibre picker partial
+        (owner.parking-lots._map_picker). It's included from create + edit
+        views so the map stays in one place.
+    --}}
 
     <div>
         <label for="hourly_rate" class="mb-1 block text-sm font-medium">Hourly rate (BDT)</label>
