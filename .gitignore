@@ -34,3 +34,7 @@ docs/plans/
 /docs/guides/
 pest_output.txt
 test_output.txt
+
+# Local-only notes (admin creds, scratch instructions, Oracle migration spec, etc.)
+/ADMIN_LOGIN.md
+/PL_SQL_MIGRATION_NOTES.md

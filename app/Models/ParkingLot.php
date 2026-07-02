@@ -88,6 +88,14 @@ class ParkingLot extends Model
         return $this->hasMany(Review::class);
     }
 
+    /**
+     * @return HasMany<Booking, $this>
+     */
+    public function bookings(): HasMany
+    {
+        return $this->hasMany(Booking::class);
+    }
+
     public function averageRating(): ?float
     {
         $avg = $this->reviews()->avg('rating');

@@ -23,17 +23,7 @@ class StoreParkingLotRequest extends FormRequest
             'longitude' => ['required', 'numeric', 'between:-180,180'],
             'hourly_rate' => ['required', 'numeric', 'min:0', 'max:9999.99'],
             'total_capacity' => ['required', 'integer', 'min:1', 'max:10000'],
-            'available_spots' => ['required', 'integer', 'min:0'],
-        ];
-    }
-
-    /**
-     * @return array<string, string>
-     */
-    public function messages(): array
-    {
-        return [
-            'available_spots.lte' => 'Available spots cannot exceed total capacity.',
+            'available_spots' => ['nullable', 'integer', 'min:0'],
         ];
     }
 
@@ -46,11 +36,16 @@ class StoreParkingLotRequest extends FormRequest
     {
         $validated = parent::validated();
 
-        if (is_array($validated) && array_key_exists('available_spots', $validated)) {
-            $validated['available_spots'] = min(
-                (int) $validated['available_spots'],
-                (int) ($validated['total_capacity'] ?? $this->input('total_capacity', PHP_INT_MAX)),
-            );
+        if (! is_array($validated)) {
+            return $validated;
+        }
+
+        $capacity = (int) ($validated['total_capacity'] ?? 0);
+
+        if (! array_key_exists('available_spots', $validated) || $validated['available_spots'] === null) {
+            $validated['available_spots'] = $capacity;
+        } else {
+            $validated['available_spots'] = min((int) $validated['available_spots'], $capacity);
         }
 
         if ($key === null) {

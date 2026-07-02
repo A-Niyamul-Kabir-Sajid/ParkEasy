@@ -25,4 +25,14 @@
             </p>
         </a>
     </div>
+
+    <section class="mt-10">
+        <h2 class="text-lg font-semibold">Find parking near you</h2>
+        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+            Open the live map to see verified lots around you with current availability.
+        </p>
+        <div class="mt-3">
+            <x-parking-map-toggle />
+        </div>
+    </section>
 </x-layout>

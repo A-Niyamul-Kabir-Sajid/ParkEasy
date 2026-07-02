@@ -23,11 +23,22 @@ class DatabaseSeeder extends Seeder
      *  - 3 drivers (one of whom has a completed booking + 5-star review,
      *    another with an upcoming active booking, the third is a clean account)
      *
-     * Every password is `password`. Every account's email is `*@parkeasy.test`
+     * Every password is read from `config('app.seed_password')` (overridable
+     *
+     * via the SEED_PASSWORD env). Every account's email is `*@parkeasy.test`
      * so reviewers can log in without colliding with real addresses.
+     *
+     * The seeder refuses to run when APP_ENV=production to avoid ever
+     * provisioning demo accounts on a live deployment.
      */
     public function run(): void
     {
+        if (app()->environment('production')) {
+            throw new \RuntimeException(
+                'DatabaseSeeder cannot run in the production environment.'
+            );
+        }
+
         DB::transaction(function (): void {
             $admin = $this->seedAdmin();
             [$ownerA, $ownerB] = $this->seedOwners();
@@ -42,13 +53,18 @@ class DatabaseSeeder extends Seeder
         });
     }
 
+    private function demoPasswordHash(): string
+    {
+        return Hash::make((string) config('app.seed_password'));
+    }
+
     private function seedAdmin(): User
     {
         return User::query()->updateOrCreate(
             ['email' => 'admin@parkeasy.test'],
             [
                 'name' => 'ParkEasy Admin',
-                'password' => Hash::make('password'),
+                'password' => $this->demoPasswordHash(),
                 'role' => UserRole::Admin,
                 'email_verified_at' => now(),
                 'phone' => '+8801700000001',
@@ -65,7 +81,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'owner.aisha@parkeasy.test'],
             [
                 'name' => 'Aisha Rahman',
-                'password' => Hash::make('password'),
+                'password' => $this->demoPasswordHash(),
                 'role' => UserRole::Owner,
                 'email_verified_at' => now(),
                 'phone' => '+8801700000010',
@@ -76,7 +92,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'owner.tanvir@parkeasy.test'],
             [
                 'name' => 'Tanvir Hossain',
-                'password' => Hash::make('password'),
+                'password' => $this->demoPasswordHash(),
                 'role' => UserRole::Owner,
                 'email_verified_at' => now(),
                 'phone' => '+8801700000011',
@@ -95,7 +111,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'driver.rumi@parkeasy.test'],
             [
                 'name' => 'Rumi Akter',
-                'password' => Hash::make('password'),
+                'password' => $this->demoPasswordHash(),
                 'role' => UserRole::Driver,
                 'email_verified_at' => now(),
                 'phone' => '+8801700000020',
@@ -106,7 +122,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'driver.sabbir@parkeasy.test'],
             [
                 'name' => 'Sabbir Khan',
-                'password' => Hash::make('password'),
+                'password' => $this->demoPasswordHash(),
                 'role' => UserRole::Driver,
                 'email_verified_at' => now(),
                 'phone' => '+8801700000021',
@@ -117,7 +133,7 @@ class DatabaseSeeder extends Seeder
             ['email' => 'driver.mehzabin@parkeasy.test'],
             [
                 'name' => 'Mehzabin Sultana',
-                'password' => Hash::make('password'),
+                'password' => $this->demoPasswordHash(),
                 'role' => UserRole::Driver,
                 'email_verified_at' => now(),
                 'phone' => '+8801700000022',

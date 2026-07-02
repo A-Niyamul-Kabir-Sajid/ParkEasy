@@ -14,6 +14,7 @@
             >
                 Browse parking lots
             </a>
+            <x-parking-map-toggle />
             @guest
                 <a
                     href="{{ route('register') }}"

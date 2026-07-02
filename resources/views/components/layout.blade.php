@@ -8,40 +8,42 @@
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
     @vite(['resources/css/app.css', 'resources/js/app.js'])
+    @stack('head')
 </head>
-<body class="min-h-screen bg-slate-50 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
-    <header class="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
+<body class="min-h-screen text-slate-900 antialiased dark:text-slate-100">
+    <header class="app-header">
         <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-            <a href="{{ route('home') }}" class="text-lg font-semibold">ParkEasy</a>
-            <nav class="flex items-center gap-4 text-sm">
+            <a href="{{ route('home') }}" class="brand-link">
+                <span class="brand-mark">P</span>
+                <span>ParkEasy</span>
+            </a>
+            <nav class="flex items-center gap-2 text-sm">
+                <a href="{{ route('parking-lots.browse') }}" class="btn btn-ghost">Browse</a>
                 @auth
-                    <a href="{{ route('dashboard') }}" class="hover:underline">Dashboard</a>
-                    <span class="text-slate-500">{{ auth()->user()->name }}</span>
+                    @if (auth()->user()->isDriver())
+                        <a href="{{ route('driver.map') }}" class="btn btn-ghost">Map</a>
+                    @endif
+                    <a href="{{ route('dashboard') }}" class="btn btn-ghost">Dashboard</a>
+                    <span class="hidden text-slate-500 sm:inline">{{ auth()->user()->name }}</span>
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="rounded border border-slate-300 px-3 py-1 text-sm hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800">
-                            Log out
-                        </button>
+                        <button type="submit" class="btn btn-secondary">Log out</button>
                     </form>
                 @else
-                    <a href="{{ route('login') }}" class="hover:underline">Log in</a>
-                    <a href="{{ route('register') }}" class="rounded bg-slate-900 px-3 py-1 text-sm text-white hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300">
-                        Sign up
-                    </a>
+                    <a href="{{ route('login') }}" class="btn btn-ghost">Log in</a>
+                    <a href="{{ route('register') }}" class="btn btn-primary">Sign up</a>
                 @endauth
             </nav>
         </div>
     </header>
 
-    <main class="mx-auto max-w-5xl px-4 py-8">
+    <main class="mx-auto max-w-5xl px-4 py-10 animate-fade-in">
         @if (session('status'))
-            <div class="mb-4 rounded border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 dark:border-emerald-700 dark:bg-emerald-950 dark:text-emerald-200">
-                {{ session('status') }}
-            </div>
+            <div class="alert alert-success">{{ session('status') }}</div>
         @endif
 
         @if ($errors->any())
-            <div class="mb-4 rounded border border-rose-300 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-700 dark:bg-rose-950 dark:text-rose-200">
+            <div class="alert alert-danger">
                 <ul class="list-inside list-disc">
                     @foreach ($errors->all() as $error)
                         <li>{{ $error }}</li>
@@ -52,5 +54,7 @@
 
         {{ $slot }}
     </main>
+
+    @stack('scripts')
 </body>
 </html>

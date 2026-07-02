@@ -30,6 +30,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Demo Seeder Password
+    |--------------------------------------------------------------------------
+    |
+    | Plaintext password used by the demo accounts created in
+    | DatabaseSeeder. Only consulted in non-production environments; the
+    | seeder will refuse to run when APP_ENV=production. Override per
+    | environment via the SEED_PASSWORD env variable if needed.
+    |
+    */
+
+    'seed_password' => env('SEED_PASSWORD', 'password'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Debug Mode
     |--------------------------------------------------------------------------
     |

@@ -1,35 +1,38 @@
 <x-layout title="Log in">
-    <div class="mx-auto max-w-md">
-        <h1 class="mb-6 text-2xl font-semibold">Log in</h1>
+    <div class="mx-auto max-w-md animate-rise">
+        <div class="card">
+            <h1 class="section-title mb-1">Welcome back</h1>
+            <p class="muted mb-6 text-sm">Log in to manage your bookings or parking lots.</p>
 
-        <form method="POST" action="{{ route('login') }}" class="space-y-4">
-            @csrf
+            <form method="POST" action="{{ route('login') }}" class="space-y-4">
+                @csrf
 
-            <div>
-                <label for="email" class="mb-1 block text-sm font-medium">Email</label>
-                <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus
-                    class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900" />
-            </div>
+                <div>
+                    <label for="email" class="label">Email</label>
+                    <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus
+                        class="input" />
+                </div>
 
-            <div>
-                <label for="password" class="mb-1 block text-sm font-medium">Password</label>
-                <input id="password" name="password" type="password" required
-                    class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900" />
-            </div>
+                <div>
+                    <label for="password" class="label">Password</label>
+                    <input id="password" name="password" type="password" required
+                        class="input" />
+                </div>
 
-            <label class="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="remember" value="1" class="rounded">
-                Remember me
-            </label>
+                <label class="flex items-center gap-2 text-sm muted">
+                    <input type="checkbox" name="remember" value="1" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                    Remember me
+                </label>
 
-            <button type="submit" class="w-full rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300">
-                Log in
-            </button>
-        </form>
+                <button type="submit" class="btn btn-primary w-full">
+                    Log in
+                </button>
+            </form>
 
-        <p class="mt-4 text-center text-sm text-slate-600 dark:text-slate-400">
-            Don't have an account?
-            <a href="{{ route('register') }}" class="font-medium underline">Sign up</a>
-        </p>
+            <p class="muted mt-6 text-center text-sm">
+                Don't have an account?
+                <a href="{{ route('register') }}" class="font-semibold text-brand-600 hover:underline dark:text-brand-400">Sign up</a>
+            </p>
+        </div>
     </div>
 </x-layout>

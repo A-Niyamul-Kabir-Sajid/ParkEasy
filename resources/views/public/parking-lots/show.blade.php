@@ -63,6 +63,8 @@
         </dl>
 
         <div class="mt-6 flex flex-wrap items-center gap-3">
+            <x-parking-map-toggle />
+
             @auth
                 @if (auth()->user()->isDriver())
                     @if ((int) $lot->available_spots > 0)

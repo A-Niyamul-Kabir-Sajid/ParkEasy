@@ -35,6 +35,7 @@ it('lets guests browse parking lots and only shows verified ones', function (): 
     get(route('parking-lots.browse'))
         ->assertOk()
         ->assertSee('Verified Lot A')
+        ->assertSee('Show on map')
         ->assertDontSee('Pending Lot B')
         ->assertDontSee('Rejected Lot C');
 });

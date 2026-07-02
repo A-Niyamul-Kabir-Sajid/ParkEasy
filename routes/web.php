@@ -6,6 +6,7 @@ use App\Http\Controllers\Browse\ParkingLotController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\DashboardRedirectController;
 use App\Http\Controllers\Driver\BookingController as DriverBookingController;
+use App\Http\Controllers\Driver\MapController as DriverMapController;
 use App\Http\Controllers\Driver\ReviewController as DriverReviewController;
 use App\Http\Controllers\LotOwner\BookingController as LotOwnerBookingController;
 use App\Http\Controllers\LotOwner\ParkingLotController as LotOwnerParkingLotController;
@@ -17,6 +18,8 @@ Route::get('/', function () {
 
 Route::get('/parking-lots', [ParkingLotController::class, 'index'])->name('parking-lots.browse');
 Route::get('/parking-lots/{parking_lot}', [ParkingLotController::class, 'show'])->name('parking-lots.show');
+
+Route::get('/parking-lots-map/data', [DriverMapController::class, 'data'])->name('parking-lots.map-data');
 
 Route::middleware('guest')->group(function (): void {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
@@ -49,6 +52,7 @@ Route::middleware('auth')->group(function (): void {
 
     Route::middleware('role:driver')->prefix('driver')->name('driver.')->group(function (): void {
         Route::get('/dashboard', [DashboardController::class, 'driver'])->name('dashboard');
+        Route::get('/map', [DriverMapController::class, 'index'])->name('map');
 
         Route::get('/bookings', [DriverBookingController::class, 'index'])->name('bookings.index');
         Route::get('/parking-lots/{parking_lot}/book', [DriverBookingController::class, 'create'])->name('bookings.create');

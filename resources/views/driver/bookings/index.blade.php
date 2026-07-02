@@ -1,8 +1,13 @@
 <x-layout title="My bookings">
-    <h1 class="text-2xl font-semibold">My bookings</h1>
-    <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
-        All your reservations, from the next upcoming one to past visits.
-    </p>
+    <div class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+            <h1 class="text-2xl font-semibold">My bookings</h1>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                All your reservations, from the next upcoming one to past visits.
+            </p>
+        </div>
+        <x-parking-map-toggle />
+    </div>
 
     @if ($bookings->isEmpty())
         <div class="mt-8 rounded border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
