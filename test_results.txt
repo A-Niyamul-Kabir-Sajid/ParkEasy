@@ -1,0 +1,383 @@
+﻿
+  [90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[31;1mΓ¿»[39;22m[31;1mΓ¿»[39;22m[31;1mΓ¿»[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[31;1mΓ¿»[39;22m[90;1m.[39;22m[31;1mΓ¿»[39;22m[90;1m.[39;22m[31;1mΓ¿»[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[31;1mΓ¿»[39;22m[90;1m.[39;22m[90;1m.[39;22m[31;1mΓ¿»[39;22m[31;1mΓ¿»[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[31;1mΓ¿»[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[31;1mΓ¿»[39;22m[90;1m.[39;22m[90;1m.[39;22m[31;1mΓ¿»[39;22m[90;1m.[39;22m[31;1mΓ¿»[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m
+  [90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[31;1mΓ¿»[39;22m[31;1mΓ¿»[39;22m[31;1mΓ¿»[39;22m[90;1m.[39;22m[90;1m.[39;22m
+  [31mΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\AuthTest[22m [90m>[39m it renders the registration page with role options                
+[39;1m  Expected: [39;22m[31m<!DOCTYPE html>\n
+[39m[31m<html lang="en">[39m[31m\n
+[39m[31m<head>[39m[31m\n
+    [39m[31m<meta charset="utf-8">[39m[31m\n
+    [39m[31m<meta name="viewport" content="width=device-width, initial-scale=1">[39m[31m\n
+    [39m[31m<meta name="csrf-token" content="csRND6pNbGjOM9dVWkfsT7nDLRi5huO95NCRjo0f">[39m[31m\n
+    [39m[31m<title>[39m[31mSign up ΓÇö ParkEasy[39m[31m</title>[39m[31m\n
+    [39m[31m<link rel="preconnect" href="https://fonts.bunny.net">[39m[31m\n
+    [39m[31m<link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />[39m[31m\n
+    [39m[31m<link rel="preload" as="style" href="http://localhost:8000/build/assets/app-CRPnmVCp.css" />[39m[31m<link rel="modulepreload" as="script" href="http://localhost:8000/build/assets/app-BvRk9kiK.js" />[39m[31m<link rel="stylesheet" href="http://localhost:8000/build/assets/app-CRPnmVCp.css" />[39m[31m<script type="module" src="http://localhost:8000/build/assets/app-BvRk9kiK.js">[39m[31m</script>[39m[31m    [39m[31m</head>[39m[31m\n
+[39m[31m<body class="min-h-screen text-slate-900 antialiased dark:text-slate-100">[39m[31m\n
+    [39m[31m<header class="app-header">[39m[31m\n
+        [39m[31m<div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">[39m[31m\n
+            [39m[31m<a href="http://localhost:8000" class="brand-link">[39m[31m\n
+                [39m[31m<span class="brand-mark">[39m[31mP[39m[31m</span>[39m[31m\n
+                [39m[31m<span>[39m[31mParkEasy[39m[31m</span>[39m[31m\n
+            [39m[31m</a>[39m[31m\n
+            [39m[31m<nav class="flex items-center gap-2 text-sm">[39m[31m\n
+                [39m[31m<a href="http://localhost:8000/parking-lots" class="btn btn-ghost">[39m[31mBrowse[39m[31m</a>[39m[31m\n
+                                    [39m[31m<a href="http://localhost:8000/login" class="btn btn-ghost">[39m[31mLog in[39m[31m</a>[39m[31m\n
+                    [39m[31m<a href="http://localhost:8000/register" class="btn btn-primary">[39m[31mSign up[39m[31m</a>[39m[31m\n
+                            [39m[31m</nav>[39m[31m\n
+        [39m[31m</div>[39m[31m\n
+    [39m[31m</header>[39m[31m\n
+\n
+    [39m[31m<main class="mx-auto max-w-5xl px-4 py-10 animate-fade-in">[39m[31m\n
+        \n
+        \n
+        [39m[31m<div class="mx-auto max-w-md animate-rise">[39m[31m\n
+        [39m[31m<div class="card">[39m[31m\n
+            [39m[31m<h1 class="section-title mb-1">[39m[31mCreate your account[39m[31m</h1>[39m[31m\n
+            [39m[31m<p class="muted mb-6 text-sm">[39m[31mChoose how you want to use ParkEasy.[39m[31m</p>[39m[31m\n
+\n
+            [39m[31m<form method="POST" action="http://localhost:8000/register" class="space-y-4">[39m[31m\n
+                [39m[31m<input type="hidden" name="_token" value="csRND6pNbGjOM9dVWkfsT7nDLRi5huO95NCRjo0f" autocomplete="off">[39m[31m\n
+                [39m[31m<div>[39m[31m\n
+                    [39m[31m<label for="name" class="label">[39m[31mFull name[39m[31m</label>[39m[31m\n
+                    [39m[31m<input id="name" name="name" type="text" value="" required autofocus\n
+                        class="input" />[39m[31m\n
+                [39m[31m</div>[39m[31m\n
+\n
+                [39m[31m<div>[39m[31m\n
+                    [39m[31m<label for="email" class="label">[39m[31mEmail[39m[31m</label>[39m[31m\n
+                    [39m[31m<input id="email" name="email" type="email" value="" required\n
+                        class="input" />[39m[31m\n
+                [39m[31m</div>[39m[31m\n
+\n
+                [39m[31m<div>[39m[31m\n
+                    [39m[31m<label for="phone" class="label">[39m[31mPhone [39m[31m<span class="text-slate-400">[39m[31m(optional)[39m[31m</span>[39m[31m</label>[39m[31m\n
+                    [39m[31m<input id="phone" name="phone" type="tel" value="" class="input" />[39m[31m\n
+                [39m[31m</div>[39m[31m\n
+\n
+                [39m[31m<div>[39m[31m\n
+                    [39m[31m<label class="label">[39m[31mI want to[39m[31m</label>[39m[31m\n
+                    [39m[31m<div class="grid grid-cols-2 gap-3">[39m[31m\n
+                                                    [39m[31m<label class="flex cursor-pointer flex-col gap-0.5 rounded-xl border border-slate-300 px-3.5 py-3 text-sm transition has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 has-[:checked]:shadow-sm dark:border-slate-700 dark:has-[:checked]:border-brand-400 dark:has-[:checked]:bg-brand-950/40">[39m[31m\n
+                                [39m[31m<span class="flex items-center gap-2">[39m[31m\n
+                                    [39m[31m<input type="radio" name="role" value="Owner"  required\n
+                                        class="border-slate-300 text-brand-600 focus:ring-brand-500">[39m[31m\n
+                                    [39m[31m<span class="font-semibold capitalize">[39m[31mOwner[39m[31m</span>[39m[31m\n
+                                [39m[31m</span>[39m[31m\n
+                                [39m[31m<span class="text-xs muted">[39m[31m\n
+                                    List my parking lot\n
+                                [39m[31m</span>[39m[31m\n
+                            [39m[31m</label>[39m[31m\n
+                                                    [39m[31m<label class="flex cursor-pointer flex-col gap-0.5 rounded-xl border border-slate-300 px-3.5 py-3 text-sm transition has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 has-[:checked]:shadow-sm dark:border-slate-700 dark:has-[:checked]:border-brand-400 dark:has-[:checked]:bg-brand-950/40">[39m[31m\n
+                                [39m[31m<span class="flex items-center gap-2">[39m[31m\n
+                                    [39m[31m<input type="radio" name="role" value="Driver"  required\n
+                                        class="border-slate-300 text-brand-600 focus:ring-brand-500">[39m[31m\n
+                                    [39m[31m<span class="font-semibold capitalize">[39m[31mDriver[39m[31m</span>[39m[31m\n
+                                [39m[31m</span>[39m[31m\n
+                                [39m[31m<span class="text-xs muted">[39m[31m\n
+                                    Find parking\n
+                                [39m[31m</span>[39m[31m\n
+                            [39m[31m</label>[39m[31m\n
+                                            [39m[31m</div>[39m[31m\n
+                [39m[31m</div>[39m[31m\n
+\n
+                [39m[31m<div>[39m[31m\n
+                    [39m[31m<label for="password" class="label">[39m[31mPassword[39m[31m</label>[39m[31m\n
+                    [39m[31m<input id="password" name="password" type="password" required class="input" />[39m[31m\n
+                [39m[31m</div>[39m[31m\n
+\n
+                [39m[31m<div>[39m[31m\n
+                    [39m[31m<label for="password_confirmation" class="label">[39m[31mConfirm password[39m[31m</label>[39m[31m\n
+                    [39m[31m<input id="password_confirmation" name="password_confirmation" type="password" required class="input" />[39m[31m\n
+                [39m[31m</div>[39m[31m\n
+\n
+                [39m[31m<button type="submit" class="btn btn-primary w-full">[39m[31m\n
+                    Create account\n
+                [39m[31m</button>[39m[31m\n
+            [39m[31m</form>[39m[31m\n
+\n
+            [39m[31m<p class="muted mt-6 text-center text-sm">[39m[31m\n
+                Already have an account?\n
+                [39m[31m<a href="http://localhost:8000/login" class="font-semibold text-brand-600 hover:underline dark:text-brand-400">[39m[31mLog in[39m[31m</a>[39m[31m\n
+            [39m[31m</p>[39m[31m\n
+        [39m[31m</div>[39m[31m\n
+    [39m[31m</div>[39m[31m\n
+    [39m[31m</main>[39m[31m\n
+\n
+    [39m[31m</body>[39m[31m\n
+[39m[31m</html>[39m[39;1m
+
+  To contain: [39;22m[32mvalue="owner"[39m
+
+  at [32mtests\Feature\AuthTest.php[39m:[32m59[39m
+     55Γûò 
+     56Γûò it('renders the registration page with role options', function (): void {
+     57Γûò     $this->get(route('register'))
+     58Γûò         ->assertOk()
+  Γ₧£  59Γûò         ->assertSee('value="owner"', false)
+     60Γûò         ->assertSee('value="driver"', false)
+     61Γûò         ->assertSee('List my parking lot')
+     62Γûò         ->assertSee('Find parking');
+     63Γûò });
+
+  [31mΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\AuthTest[22m [90m>[39m it registers a new owner and logs them in                [41;1m Error [49;22m  
+[39;1m  Call to a member function all() on array[39;22m
+
+  at [32mtests\Feature\AuthTest.php[39m:[32m75[39m
+     71Γûò         'password' => 'secret-pw',
+     72Γûò         'password_confirmation' => 'secret-pw',
+     73Γûò     ]);
+     74Γûò 
+  Γ₧£  75Γûò     $response->assertRedirect(route('owner.dashboard'));
+     76Γûò 
+     77Γûò     $user = User::query()->where('email', 'owner@example.com')->first();
+     78Γûò     expect($user)->not->toBeNull();
+     79Γûò     expect($user->role)->toBe(UserRole::Owner);
+
+  [31mΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\AuthTest[22m [90m>[39m it registers a new driver and logs them in               [41;1m Error [49;22m  
+[39;1m  Call to a member function all() on array[39;22m
+
+  at [32mtests\Feature\AuthTest.php[39m:[32m91[39m
+     87Γûò         'email' => 'driver@example.com',
+     88Γûò         'role' => UserRole::Driver->value,
+     89Γûò         'password' => 'secret-pw',
+     90Γûò         'password_confirmation' => 'secret-pw',
+  Γ₧£  91Γûò     ])->assertRedirect(route('driver.dashboard'));
+     92Γûò 
+     93Γûò     expect(User::query()->where('email', 'driver@example.com')->firstOrFail()->role)
+     94Γûò         ->toBe(UserRole::Driver);
+     95Γûò });
+
+  [31mΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\BookingTest[22m [90m>[39m it shows the booking detail to its driver                      
+[39;1m  Expected response status code [200] but received 403.
+Failed asserting that 403 is identical to 200.[39;22m
+
+  at [32mtests\Feature\BookingTest.php[39m:[32m252[39m
+    248Γûò     ]);
+    249Γûò 
+    250Γûò     $this->actingAs($driver)
+    251Γûò         ->get(route('driver.bookings.show', $booking))
+  Γ₧£ 252Γûò         ->assertOk()
+    253Γûò         ->assertSee('Booking #'.$booking->id)
+    254Γûò         ->assertSee('αº│80.00');
+    255Γûò });
+    256Γûò
+
+  [31mΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\BookingTest[22m [90m>[39m it cancels an active future booking and restores a spot        
+[39;1m  Expected response status code [201, 301, 302, 303, 307, 308] but received 403.
+Failed asserting that false is true.[39;22m
+
+  at [32mtests\Feature\BookingTest.php[39m:[32m280[39m
+    276Γûò     ]);
+    277Γûò 
+    278Γûò     $this->actingAs($driver)
+    279Γûò         ->post(route('driver.bookings.cancel', $booking))
+  Γ₧£ 280Γûò         ->assertRedirect(route('driver.bookings.show', $booking));
+    281Γûò 
+    282Γûò     $booking->refresh();
+    283Γûò     $lot->refresh();
+    284Γûò
+
+  [31mΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\BookingTest[22m [90m>[39m it shows the lot owner their incoming bookings                 
+[39;1m  Expected response status code [200] but received 403.
+Failed asserting that 403 is identical to 200.[39;22m
+
+  at [32mtests\Feature\BookingTest.php[39m:[32m321[39m
+    317Γûò     Booking::factory()->create(['parking_lot_id' => $otherLot->id]);
+    318Γûò 
+    319Γûò     $this->actingAs($owner)
+    320Γûò         ->get(route('owner.parking-lots.bookings', $lot))
+  Γ₧£ 321Γûò         ->assertOk()
+    322Γûò         ->assertSee('My Lot');
+    323Γûò 
+    324Γûò     expect(Booking::query()->where('parking_lot_id', $lot->id)->count())->toBe(1);
+    325Γûò });
+
+  [31mΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\DatabaseSeederTest[22m [90m>[39m it seeds at least one verified lot pΓÇª [41;1m QueryException [49;22m  
+[39;1m  Error Code    : 1722
+Error Message : ORA-01722: invalid number
+Position      : 121
+Statement     : select count(*) as "AGGREGATE" from "PARKING_LOTS" where "PARKING_LOTS"."OWNER_ID" in (:p0) and "VERIFICATION_STATUS" = :p1
+Bindings      : [100,verified]
+ (Connection: oracle, Host: 127.0.0.1, Port: 1521, Database: XE, SQL: select count(*) as "AGGREGATE" from "PARKING_LOTS" where "PARKING_LOTS"."OWNER_ID" in (100) and "VERIFICATION_STATUS" = verified)[39;22m
+
+  at [32mvendor\yajra\laravel-pdo-via-oci8\src\Pdo\Oci8\Statement.php[39m:[32m798[39m
+    794Γûò             $message = $message.'Position      : '.$e['offset'].PHP_EOL;
+    795Γûò             $message = $message.'Statement     : '.$e['sqltext'].PHP_EOL;
+    796Γûò             $message = $message.'Bindings      : ['.$this->displayBindings().']'.PHP_EOL;
+    797Γûò 
+  Γ₧£ 798Γûò             throw new Oci8Exception($message, $e['code']);
+    799Γûò         }
+    800Γûò 
+    801Γûò         return $result;
+    802Γûò     }
+
+  [33m1   [39m[39;1mvendor\yajra\laravel-pdo-via-oci8\src\Pdo\Oci8\Statement.php[39;22m:[39;1m798[39;22m
+  [33m2   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m440[39;22m
+
+  [31mΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\DatabaseSeederTest[22m [90m>[39m it is idempotent and can be re-run wΓÇª [41;1m QueryException [49;22m  
+[39;1m  oci_fetch_assoc(): ORA-01722: invalid number (Connection: oracle, Host: 127.0.0.1, Port: 1521, Database: XE, SQL: select * from (select * from "PARKING_LOTS" where "PARKING_LOTS"."OWNER_ID" in (118) and "VERIFICATION_STATUS" = verified and "NAME" = Aisha Rahman Verified Plaza) where rownum = 1)[39;22m
+
+  at [32mvendor\yajra\laravel-pdo-via-oci8\src\Pdo\Oci8\Statement.php[39m:[32m539[39m
+    535Γûò             case PDO::FETCH_OBJ:
+    536Γûò             case PDO::FETCH_INTO:
+    537Γûò             case PDO::FETCH_CLASS:
+    538Γûò             case PDO::FETCH_CLASS | PDO::FETCH_PROPS_LATE:
+  Γ₧£ 539Γûò                 $rs = oci_fetch_assoc($this->sth);
+    540Γûò                 if ($rs === false) {
+    541Γûò                     return false;
+    542Γûò                 }
+    543Γûò                 if ($toLowercase) {
+
+  [33m1   [39m[39;1mvendor\yajra\laravel-pdo-via-oci8\src\Pdo\Oci8\Statement.php[39;22m:[39;1m733[39;22m
+  [33m2   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m442[39;22m
+
+  [31mΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\DatabaseSeederTest[22m [90m>[39m it produces available_spots counts tΓÇª [41;1m QueryException [49;22m  
+[39;1m  oci_fetch_assoc(): ORA-01722: invalid number (Connection: oracle, Host: 127.0.0.1, Port: 1521, Database: XE, SQL: select * from "PARKING_LOTS" where "VERIFICATION_STATUS" = verified)[39;22m
+
+  at [32mvendor\yajra\laravel-pdo-via-oci8\src\Pdo\Oci8\Statement.php[39m:[32m539[39m
+    535Γûò             case PDO::FETCH_OBJ:
+    536Γûò             case PDO::FETCH_INTO:
+    537Γûò             case PDO::FETCH_CLASS:
+    538Γûò             case PDO::FETCH_CLASS | PDO::FETCH_PROPS_LATE:
+  Γ₧£ 539Γûò                 $rs = oci_fetch_assoc($this->sth);
+    540Γûò                 if ($rs === false) {
+    541Γûò                     return false;
+    542Γûò                 }
+    543Γûò                 if ($toLowercase) {
+
+  [33m1   [39m[39;1mvendor\yajra\laravel-pdo-via-oci8\src\Pdo\Oci8\Statement.php[39;22m:[39;1m733[39;22m
+  [33m2   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m442[39;22m
+
+  [31mΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\OracleDataEntryTest[22m [90m>[39m it inserts and retrieves a user froΓÇª [41;1m QueryException [49;22m  
+[39;1m  Error Code    : 1722
+Error Message : ORA-01722: invalid number
+Position      : 119
+Statement     : insert into "USERS" ("NAME", "EMAIL", "PASSWORD", "ROLE", "PHONE", "CREATED_AT", "UPDATED_AT") values (:p0, :p1, :p2, :p3, :p4, :p5, :p6)
+Bindings      : [Oracle Test User,oracle_test_1kBSKwOsFc@example.com,$2y$04$XymHJR8xwH5zQlUKbsUaou4ldOFuk1Xmu73RxdlA707W3bx5zjzxO,driver,1234567890,2026-07-03 21:38:12,2026-07-03 21:38:12]
+ (Connection: oracle, Host: 127.0.0.1, Port: 1521, Database: XE, SQL: insert into "USERS" ("NAME", "EMAIL", "PASSWORD", "ROLE", "PHONE", "CREATED_AT", "UPDATED_AT") values (Oracle Test User, oracle_test_1kBSKwOsFc@example.com, $2y$04$XymHJR8xwH5zQlUKbsUaou4ldOFuk1Xmu73RxdlA707W3bx5zjzxO, driver, 1234567890, 2026-07-03 21:38:12, 2026-07-03 21:38:12))[39;22m
+
+  at [32mvendor\yajra\laravel-pdo-via-oci8\src\Pdo\Oci8\Statement.php[39m:[32m798[39m
+    794Γûò             $message = $message.'Position      : '.$e['offset'].PHP_EOL;
+    795Γûò             $message = $message.'Statement     : '.$e['sqltext'].PHP_EOL;
+    796Γûò             $message = $message.'Bindings      : ['.$this->displayBindings().']'.PHP_EOL;
+    797Γûò 
+  Γ₧£ 798Γûò             throw new Oci8Exception($message, $e['code']);
+    799Γûò         }
+    800Γûò 
+    801Γûò         return $result;
+    802Γûò     }
+
+  [33m1   [39m[39;1mvendor\yajra\laravel-pdo-via-oci8\src\Pdo\Oci8\Statement.php[39;22m:[39;1m798[39;22m
+  [33m2   [39m[39;1mvendor\laravel\framework\src\Illuminate\Database\Connection.php[39;22m:[39;1m601[39;22m
+
+  [31mΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\OwnerParkingLotTest[22m [90m>[39m it creates a parking lot in pending status             
+[39;1m  Failed asserting that '158' is identical to 158.[39;22m
+
+  at [32mtests\Feature\OwnerParkingLotTest.php[39m:[32m74[39m
+     70Γûò 
+     71Γûò     $lot = ParkingLot::query()->where('name', 'New Lot')->first();
+     72Γûò 
+     73Γûò     expect($lot)->not->toBeNull();
+  Γ₧£  74Γûò     expect($lot->owner_id)->toBe($owner->id);
+     75Γûò     expect($lot->verification_status)->toBe(ParkingLotVerificationStatus::Pending);
+     76Γûò });
+     77Γûò 
+     78Γûò it('rejects invalid input when creating a parking lot', function (): void {
+
+  [33m1   [39m[39;1mtests\Feature\OwnerParkingLotTest.php[39;22m:[39;1m74[39;22m
+
+  [31mΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\OwnerParkingLotTest[22m [90m>[39m it updates the parking lot owned by the user           
+[39;1m  Expected response status code [201, 301, 302, 303, 307, 308] but received 403.
+Failed asserting that false is true.[39;22m
+
+  at [32mtests\Feature\OwnerParkingLotTest.php[39m:[32m131[39m
+    127Γûò             'hourly_rate' => 55.00,
+    128Γûò             'total_capacity' => 40,
+    129Γûò             'available_spots' => 20,
+    130Γûò         ])
+  Γ₧£ 131Γûò         ->assertRedirect(route('owner.parking-lots.index'));
+    132Γûò 
+    133Γûò     $lot->refresh();
+    134Γûò 
+    135Γûò     expect($lot->name)->toBe('New Name');
+
+  [31mΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\OwnerParkingLotTest[22m [90m>[39m it deletes a parking lot owned by the user             
+[39;1m  Expected response status code [201, 301, 302, 303, 307, 308] but received 403.
+Failed asserting that false is true.[39;22m
+
+  at [32mtests\Feature\OwnerParkingLotTest.php[39m:[32m155[39m
+    151Γûò     $lot = ParkingLot::factory()->forOwner($owner)->create();
+    152Γûò 
+    153Γûò     $this->actingAs($owner)
+    154Γûò         ->delete(route('owner.parking-lots.destroy', $lot))
+  Γ₧£ 155Γûò         ->assertRedirect(route('owner.parking-lots.index'));
+    156Γûò 
+    157Γûò     expect(ParkingLot::query()->whereKey($lot->id)->exists())->toBeFalse();
+    158Γûò });
+    159Γûò
+
+  [31mΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\ReviewTest[22m [90m>[39m it does not show the review CTA on the booking show page wheΓÇª   
+[39;1m  Expected response status code [200] but received 403.
+Failed asserting that 403 is identical to 200.[39;22m
+
+  at [32mtests\Feature\ReviewTest.php[39m:[32m252[39m
+    248Γûò     ]);
+    249Γûò 
+    250Γûò     $this->actingAs($driver)
+    251Γûò         ->get(route('driver.bookings.show', $booking))
+  Γ₧£ 252Γûò         ->assertOk()
+    253Γûò         ->assertDontSee('Leave a review');
+    254Γûò });
+    255Γûò 
+    256Γûò it('shows the review CTA on the booking show page when the booking is completed', function (): void {
+
+  [31mΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\ReviewTest[22m [90m>[39m it shows the review CTA on the booking show page when the boΓÇª   
+[39;1m  Expected response status code [200] but received 403.
+Failed asserting that 403 is identical to 200.[39;22m
+
+  at [32mtests\Feature\ReviewTest.php[39m:[32m266[39m
+    262Γûò     ]);
+    263Γûò 
+    264Γûò     $this->actingAs($driver)
+    265Γûò         ->get(route('driver.bookings.show', $booking))
+  Γ₧£ 266Γûò         ->assertOk()
+    267Γûò         ->assertSee('Leave a review')
+    268Γûò         ->assertSee(route('driver.reviews.create', $lot));
+    269Γûò });
+    270Γûò
+
+  [31mΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇΓöÇ[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\ReviewTest[22m [90m>[39m it hides the review CTA once the driver has already reviewedΓÇª   
+[39;1m  Expected response status code [200] but received 403.
+Failed asserting that 403 is identical to 200.[39;22m
+
+  at [32mtests\Feature\ReviewTest.php[39m:[32m287[39m
+    283Γûò     ]);
+    284Γûò 
+    285Γûò     $this->actingAs($driver)
+    286Γûò         ->get(route('driver.bookings.show', $booking))
+  Γ₧£ 287Γûò         ->assertOk()
+    288Γûò         ->assertDontSee('Leave a review');
+    289Γûò });
+    290Γûò 
+    291Γûò it('displays the average rating on the public browse page', function (): void {
+
+
+  [90mTests:[39m    [31;1m16 failed[39;22m[90m,[39m[39m [39m[32;1m108 passed[39;22m[90m (344 assertions)[39m
+  [90mDuration:[39m [39m11.77s[39m
+

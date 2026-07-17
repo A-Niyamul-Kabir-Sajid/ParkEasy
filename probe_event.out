@@ -1,0 +1,4 @@
+VAL DD-MON-YYYY: ERR=Error Code : 1841 Error Message : ORA-01841: (full) year must be between -4713 and +9999, and not be 0 Position : 127 Statement : INSERT INTO parking_lot_hours (parking_lot_id, "DATE", 
+VAL YYYY-MM-DD (default): ERR=Error Code : 1841 Error Message : ORA-01841: (full) year must be between -4713 and +9999, and not be 0 Position : 127 Statement : INSERT INTO parking_lot_hours (parking_lot_id, "DATE", 
+VAL ANSI DATE literal: ERR=Error Code : 1841 Error Message : ORA-01841: (full) year must be between -4713 and +9999, and not be 0 Position : 127 Statement : INSERT INTO parking_lot_hours (parking_lot_id, "DATE", 
+VAL explicit format: ERR=Error Code : 1841 Error Message : ORA-01841: (full) year must be between -4713 and +9999, and not be 0 Position : 127 Statement : INSERT INTO parking_lot_hours (parking_lot_id, "DATE", 
