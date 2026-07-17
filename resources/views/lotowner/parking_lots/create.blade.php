@@ -110,6 +110,8 @@
                 Click the map to set the lot's location, or use the locate button. Latitudes must be between -90 and 90, longitudes between -180 and 180.
             </p>
 
+            @include('lotowner.parking_lots._hours', ['lot' => null])
+
             <div class="flex gap-2 pt-2">
                 <button
                     type="submit"

@@ -22,7 +22,9 @@ class EnsureUserHasRole
             return redirect()->route('login');
         }
 
-        $userRole = $user->role instanceof UserRole ? $user->role->value : (string) $user->role;
+        $userRole = $user->role instanceof UserRole ? $user->role->name : (string) $user->role;
+        $userRole = strtolower($userRole);
+        $roles = array_map(static fn (string $r): string => strtolower($r), $roles);
 
         if (! in_array($userRole, $roles, true)) {
             abort(403, 'You do not have permission to access this resource.');

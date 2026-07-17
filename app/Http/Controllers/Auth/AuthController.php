@@ -37,7 +37,7 @@ class AuthController extends Controller
 
         /** @var User $user */
         $user = Auth::user();
-        $role = $user->role instanceof UserRole ? $user->role : UserRole::from((string) $user->role);
+        $role = $user->role instanceof UserRole ? $user->role : UserRole::from((int) $user->role);
 
         return redirect()->intended(route($role->dashboardRouteName()));
     }
@@ -54,7 +54,7 @@ class AuthController extends Controller
     public function showRegister(): View
     {
         return view('auth.register', [
-            'roles' => [UserRole::Owner->value, UserRole::Driver->value],
+            'roles' => [UserRole::Owner, UserRole::Driver],
         ]);
     }
 
@@ -65,7 +65,7 @@ class AuthController extends Controller
             'email' => ['required', 'string', 'email', 'max:191', 'unique:users,email'],
             'phone' => ['nullable', 'string', 'max:32'],
             'password' => ['required', 'confirmed', Password::defaults()],
-            'role' => ['required', 'string', 'in:'.implode(',', [UserRole::Owner->value, UserRole::Driver->value])],
+            'role' => ['required', 'in:'.implode(',', [UserRole::Owner->value, UserRole::Driver->value])],
         ]);
 
         /** @var User $user */

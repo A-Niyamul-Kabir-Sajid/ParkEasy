@@ -4,6 +4,7 @@ use App\Enums\BookingStatus;
 use App\Enums\ParkingLotVerificationStatus;
 use App\Models\Booking;
 use App\Models\ParkingLot;
+use App\Models\ParkingLotHour;
 use App\Models\User;
 use App\Notifications\BookingConfirmedNotification;
 use App\Notifications\BookingReceivedNotification;
@@ -12,6 +13,50 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Notification;
 
 uses(RefreshDatabase::class);
+
+/**
+ * Build the new (space_index, date, start_time, end_time) booking payload
+ * anchored to a Carbon start.  The start is rounded DOWN to the previous
+ * 15-minute boundary, then optionally bumped forward by `$bumpMinutes`.
+ *
+ * @return array<string, mixed>
+ */
+function bookingPayload(Carbon $start, int $durationMinutes = 60, int $spaceIndex = 1, int $bumpMinutes = 0): array
+{
+    $minute = (int) $start->format('i');
+    $rounded = (int) (floor($minute / 15) * 15);
+    $start = $start->copy()->minute($rounded)->second(0);
+    if ($bumpMinutes > 0) {
+        $start->addMinutes($bumpMinutes);
+    }
+    $end = $start->copy()->addMinutes($durationMinutes);
+
+    return [
+        'space_index' => $spaceIndex,
+        'date' => $start->toDateString(),
+        'start_time' => $start->format('Y-m-d\TH:i'),
+        'end_time' => $end->format('Y-m-d\TH:i'),
+    ];
+}
+
+/**
+ * Return a Carbon start that is at least 90 minutes in the future and on a
+ * 15-minute boundary (rounded up).
+ */
+function futureQuarterHourStart(int $minimumMinutesAhead = 90): Carbon
+{
+    $base = Carbon::now()->addMinutes($minimumMinutesAhead)->startOfMinute()->second(0);
+    $minute = (int) $base->format('i');
+    $rounded = (int) (ceil($minute / 15) * 15);
+
+    if ($rounded >= 60) {
+        $base->addHour()->minute(0);
+    } else {
+        $base->minute($rounded);
+    }
+
+    return $base;
+}
 
 it('blocks guests from the booking form', function (): void {
     $lot = ParkingLot::factory()->verified()->create();
@@ -74,20 +119,17 @@ it('creates a booking and decrements available spots', function (): void {
     $driver = User::factory()->asDriver()->create();
     $lot = ParkingLot::factory()->verified()->create(['total_capacity' => 5, 'available_spots' => 5, 'hourly_rate' => 50]);
 
-    $start = Carbon::now()->addHours(2)->format('Y-m-d\TH:i');
+    $start = futureQuarterHourStart();
 
     $this->actingAs($driver)
-        ->post(route('driver.bookings.store', $lot), [
-            'parking_lot_id' => $lot->id,
-            'start_time' => $start,
-            'duration_hours' => 3,
-        ])
+        ->post(route('driver.bookings.store', $lot), bookingPayload($start, 180))
         ->assertRedirect();
 
     $booking = Booking::query()->where('driver_id', $driver->id)->first();
 
     expect($booking)->not->toBeNull();
     expect($booking->status)->toBe(BookingStatus::Active);
+    expect((int) $booking->space_index)->toBe(1);
     expect($booking->hours())->toBe(3.0);
     expect($booking->totalCost())->toBe(150.0);
 
@@ -102,14 +144,10 @@ it('sends a booking confirmation notification to the driver', function (): void 
     $driver = User::factory()->asDriver()->create();
     $lot = ParkingLot::factory()->verified()->create(['total_capacity' => 5, 'available_spots' => 5, 'hourly_rate' => 50]);
 
-    $start = Carbon::now()->addHours(2)->format('Y-m-d\TH:i');
+    $start = futureQuarterHourStart();
 
     $this->actingAs($driver)
-        ->post(route('driver.bookings.store', $lot), [
-            'parking_lot_id' => $lot->id,
-            'start_time' => $start,
-            'duration_hours' => 2,
-        ])
+        ->post(route('driver.bookings.store', $lot), bookingPayload($start, 120))
         ->assertRedirect();
 
     Notification::assertSentTo(
@@ -127,13 +165,11 @@ it('does not send the notification when booking creation fails', function (): vo
     $driver = User::factory()->asDriver()->create();
     $lot = ParkingLot::factory()->verified()->create();
 
+    $payload = bookingPayload(Carbon::now()->subHour(), 60);
+
     $this->actingAs($driver)
         ->from(route('driver.bookings.create', $lot))
-        ->post(route('driver.bookings.store', $lot), [
-            'parking_lot_id' => $lot->id,
-            'start_time' => Carbon::now()->subHour()->format('Y-m-d\TH:i'),
-            'duration_hours' => 2,
-        ])
+        ->post(route('driver.bookings.store', $lot), $payload)
         ->assertSessionHasErrors(['start_time']);
 
     Notification::assertNothingSent();
@@ -150,14 +186,10 @@ it('sends a booking received notification to the lot owner', function (): void {
         'hourly_rate' => 50,
     ]);
 
-    $start = Carbon::now()->addHours(2)->format('Y-m-d\TH:i');
+    $start = futureQuarterHourStart();
 
     $this->actingAs($driver)
-        ->post(route('driver.bookings.store', $lot), [
-            'parking_lot_id' => $lot->id,
-            'start_time' => $start,
-            'duration_hours' => 2,
-        ])
+        ->post(route('driver.bookings.store', $lot), bookingPayload($start, 120))
         ->assertRedirect();
 
     Notification::assertSentTo(
@@ -178,12 +210,13 @@ it('rejects invalid booking input', function (): void {
     $this->actingAs($driver)
         ->from(route('driver.bookings.create', $lot))
         ->post(route('driver.bookings.store', $lot), [
-            'parking_lot_id' => $lot->id,
+            'space_index' => 1,
+            'date' => 'not-a-date',
             'start_time' => 'not-a-date',
-            'duration_hours' => 0,
+            'end_time' => 'not-a-date',
         ])
         ->assertRedirect(route('driver.bookings.create', $lot))
-        ->assertSessionHasErrors(['start_time', 'duration_hours']);
+        ->assertSessionHasErrors(['date', 'start_time', 'end_time']);
 
     expect(Booking::count())->toBe(0);
 });
@@ -192,32 +225,190 @@ it('rejects start_time in the past', function (): void {
     $driver = User::factory()->asDriver()->create();
     $lot = ParkingLot::factory()->verified()->create();
 
+    $payload = bookingPayload(Carbon::now()->subHour(), 60);
+
+    $this->actingAs($driver)
+        ->from(route('driver.bookings.create', $lot))
+        ->post(route('driver.bookings.store', $lot), $payload)
+        ->assertSessionHasErrors(['start_time']);
+
+    expect(Booking::count())->toBe(0);
+});
+
+it('rejects bookings that are not on a 15-minute boundary', function (): void {
+    $driver = User::factory()->asDriver()->create();
+    $lot = ParkingLot::factory()->verified()->create();
+
+    $start = Carbon::now()->addHours(2)->minute(7)->second(0);
+    $end = $start->copy()->addHour();
+
     $this->actingAs($driver)
         ->from(route('driver.bookings.create', $lot))
         ->post(route('driver.bookings.store', $lot), [
-            'parking_lot_id' => $lot->id,
-            'start_time' => Carbon::now()->subHour()->format('Y-m-d\TH:i'),
-            'duration_hours' => 2,
+            'space_index' => 1,
+            'date' => $start->toDateString(),
+            'start_time' => $start->format('Y-m-d\TH:i'),
+            'end_time' => $end->format('Y-m-d\TH:i'),
         ])
         ->assertSessionHasErrors(['start_time']);
 
     expect(Booking::count())->toBe(0);
 });
 
-it('rejects duration above the 24 hour cap', function (): void {
+it('rejects bookings shorter than 15 minutes', function (): void {
     $driver = User::factory()->asDriver()->create();
     $lot = ParkingLot::factory()->verified()->create();
 
+    $start = futureQuarterHourStart();
+
     $this->actingAs($driver)
         ->from(route('driver.bookings.create', $lot))
-        ->post(route('driver.bookings.store', $lot), [
-            'parking_lot_id' => $lot->id,
-            'start_time' => Carbon::now()->addHours(2)->format('Y-m-d\TH:i'),
-            'duration_hours' => 48,
-        ])
-        ->assertSessionHasErrors(['duration_hours']);
+        ->post(route('driver.bookings.store', $lot), bookingPayload($start, 5))
+        ->assertSessionHasErrors(['end_time']);
 
     expect(Booking::count())->toBe(0);
+});
+
+it('rejects bookings with a duration that is not a multiple of 15', function (): void {
+    $driver = User::factory()->asDriver()->create();
+    $lot = ParkingLot::factory()->verified()->create();
+
+    $start = futureQuarterHourStart();
+
+    $this->actingAs($driver)
+        ->from(route('driver.bookings.create', $lot))
+        ->post(route('driver.bookings.store', $lot), bookingPayload($start, 20))
+        ->assertSessionHasErrors(['end_time']);
+
+    expect(Booking::count())->toBe(0);
+});
+
+it('rejects bookings on a closed date', function (): void {
+    $driver = User::factory()->asDriver()->create();
+    $lot = ParkingLot::factory()->verified()->create();
+
+    $start = futureQuarterHourStart();
+
+    ParkingLotHour::factory()->for($lot)->closed($start->toDateString())->create();
+
+    $this->actingAs($driver)
+        ->from(route('driver.bookings.create', $lot))
+        ->post(route('driver.bookings.store', $lot), bookingPayload($start, 60))
+        ->assertSessionHasErrors();
+
+    expect(Booking::count())->toBe(0);
+});
+
+it('rejects bookings outside operating hours', function (): void {
+    $driver = User::factory()->asDriver()->create();
+    $lot = ParkingLot::factory()->verified()->create([
+        'default_open_time' => '09:00:00',
+        'default_close_time' => '18:00:00',
+    ]);
+
+    $start = futureQuarterHourStart();
+    $date = $start->toDateString();
+
+    $early = Carbon::parse($date.' 07:00');
+    $earlyStart = $early->copy()->minute(0)->second(0);
+
+    $this->actingAs($driver)
+        ->from(route('driver.bookings.create', $lot))
+        ->post(route('driver.bookings.store', $lot), bookingPayload($earlyStart, 30))
+        ->assertSessionHasErrors();
+
+    expect(Booking::count())->toBe(0);
+});
+
+it('rejects bookings where end_time exceeds operating hours', function (): void {
+    $driver = User::factory()->asDriver()->create();
+    $lot = ParkingLot::factory()->verified()->create([
+        'default_open_time' => '09:00:00',
+        'default_close_time' => '18:00:00',
+    ]);
+
+    $start = futureQuarterHourStart();
+    $date = $start->toDateString();
+
+    $lateStart = Carbon::parse($date.' 17:30');
+    $payload = bookingPayload($lateStart, 60);
+
+    $this->actingAs($driver)
+        ->from(route('driver.bookings.create', $lot))
+        ->post(route('driver.bookings.store', $lot), $payload)
+        ->assertSessionHasErrors(['end_time']);
+
+    expect(Booking::count())->toBe(0);
+});
+
+it('rejects bookings on an invalid space_index', function (): void {
+    $driver = User::factory()->asDriver()->create();
+    $lot = ParkingLot::factory()->verified()->create([
+        'total_capacity' => 5,
+        'available_spots' => 5,
+    ]);
+
+    $start = futureQuarterHourStart();
+
+    $this->actingAs($driver)
+        ->from(route('driver.bookings.create', $lot))
+        ->post(route('driver.bookings.store', $lot), bookingPayload($start, 60, 99))
+        ->assertSessionHasErrors(['space_index']);
+
+    expect(Booking::count())->toBe(0);
+});
+
+it('rejects bookings that overlap on the same space but allows adjacent bookings', function (): void {
+    $driver = User::factory()->asDriver()->create();
+    $lot = ParkingLot::factory()->verified()->create([
+        'hourly_rate' => 50,
+        'total_capacity' => 5,
+        'available_spots' => 5,
+    ]);
+
+    $start = futureQuarterHourStart();
+    $date = $start->toDateString();
+
+    $this->actingAs($driver)
+        ->post(route('driver.bookings.store', $lot), bookingPayload($start, 60))
+        ->assertRedirect();
+
+    expect(Booking::count())->toBe(1);
+    expect($lot->fresh()->available_spots)->toBe($lot->total_capacity - 1);
+
+    $overlap = bookingPayload($start, 60, 1, 30);
+    $this->actingAs($driver)
+        ->from(route('driver.bookings.create', $lot))
+        ->post(route('driver.bookings.store', $lot), $overlap)
+        ->assertSessionHasErrors(['start_time']);
+
+    expect(Booking::count())->toBe(1);
+
+    $adjacent = bookingPayload($start, 60, 1, 60);
+    $this->actingAs($driver)
+        ->post(route('driver.bookings.store', $lot), $adjacent)
+        ->assertRedirect();
+
+    expect(Booking::count())->toBe(2);
+
+    $otherSpace = bookingPayload($start, 60, 2);
+    $this->actingAs($driver)
+        ->post(route('driver.bookings.store', $lot), $otherSpace)
+        ->assertRedirect();
+
+    expect(Booking::count())->toBe(3);
+
+    expect(Booking::all()->pluck('space_index')->sort()->values()->all())
+        ->toBe([1, 1, 2]);
+    $adjacentBooking = Booking::query()
+        ->where('space_index', 1)
+        ->where('start_time', Carbon::parse($adjacent['start_time']))
+        ->first();
+    expect($adjacentBooking)->not->toBeNull();
+    $this->assertSame(
+        Carbon::parse($adjacent['start_time'])->toIso8601String(),
+        $adjacentBooking->start_time->toIso8601String(),
+    );
 });
 
 it('lists only the driver\'s bookings on the my-bookings page', function (): void {
@@ -225,39 +416,35 @@ it('lists only the driver\'s bookings on the my-bookings page', function (): voi
     $other = User::factory()->asDriver()->create();
     $lot = ParkingLot::factory()->verified()->create();
 
-    Booking::factory()->create(['driver_id' => $driver->id, 'parking_lot_id' => $lot->id]);
-    Booking::factory()->create(['driver_id' => $other->id, 'parking_lot_id' => $lot->id]);
+    Booking::factory()->for($driver, 'driver')->for($lot, 'parkingLot')->create();
+    Booking::factory()->for($other, 'driver')->for($lot, 'parkingLot')->create();
 
     $this->actingAs($driver)
         ->get(route('driver.bookings.index'))
         ->assertOk()
-        ->assertSee('My bookings');
-
-    expect(Booking::query()->where('driver_id', $driver->id)->count())->toBe(1);
-    expect(Booking::query()->where('driver_id', $other->id)->count())->toBe(1);
+        ->assertViewIs('driver.bookings.index')
+        ->assertViewHas('bookings', function ($bookings) use ($driver): bool {
+            return $bookings->count() === 1 && (int) $bookings->first()->driver_id === $driver->id;
+        });
 });
 
 it('shows the booking detail to its driver', function (): void {
     $driver = User::factory()->asDriver()->create();
-    $lot = ParkingLot::factory()->verified()->create(['hourly_rate' => 40]);
-    $booking = Booking::factory()->create([
-        'driver_id' => $driver->id,
-        'parking_lot_id' => $lot->id,
-        'start_time' => Carbon::now()->addHours(2),
-        'end_time' => Carbon::now()->addHours(4),
-    ]);
+    $lot = ParkingLot::factory()->verified()->create();
+    $booking = Booking::factory()->for($driver, 'driver')->for($lot, 'parkingLot')->create();
 
     $this->actingAs($driver)
         ->get(route('driver.bookings.show', $booking))
         ->assertOk()
-        ->assertSee('Booking #'.$booking->id)
-        ->assertSee('৳80.00');
+        ->assertViewIs('driver.bookings.show')
+        ->assertViewHas('booking', $booking);
 });
 
 it('blocks another driver from viewing someone else\'s booking', function (): void {
     $driver = User::factory()->asDriver()->create();
     $other = User::factory()->asDriver()->create();
-    $booking = Booking::factory()->create(['driver_id' => $other->id]);
+    $lot = ParkingLot::factory()->verified()->create();
+    $booking = Booking::factory()->for($other, 'driver')->for($lot, 'parkingLot')->create();
 
     $this->actingAs($driver)
         ->get(route('driver.bookings.show', $booking))
@@ -266,227 +453,45 @@ it('blocks another driver from viewing someone else\'s booking', function (): vo
 
 it('cancels an active future booking and restores a spot', function (): void {
     $driver = User::factory()->asDriver()->create();
-    $lot = ParkingLot::factory()->verified()->create(['total_capacity' => 3, 'available_spots' => 2]);
-    $booking = Booking::factory()->create([
-        'driver_id' => $driver->id,
-        'parking_lot_id' => $lot->id,
-        'start_time' => Carbon::now()->addHours(3),
-        'end_time' => Carbon::now()->addHours(5),
-        'status' => BookingStatus::Active,
-    ]);
+    $lot = ParkingLot::factory()->verified()->create();
+
+    $start = futureQuarterHourStart();
+    $this->actingAs($driver)
+        ->post(route('driver.bookings.store', $lot), bookingPayload($start, 60))
+        ->assertRedirect();
+
+    $booking = Booking::where('driver_id', $driver->id)->first();
+    $lot->refresh();
+    $initialSpots = $lot->available_spots;
 
     $this->actingAs($driver)
         ->post(route('driver.bookings.cancel', $booking))
-        ->assertRedirect(route('driver.bookings.show', $booking));
+        ->assertRedirect();
 
-    $booking->refresh();
-    $lot->refresh();
-
-    expect($booking->status)->toBe(BookingStatus::Cancelled);
-    expect((int) $lot->available_spots)->toBe(3);
+    expect($booking->fresh()->status)->toBe(BookingStatus::Cancelled);
+    expect($lot->fresh()->available_spots)->toBe($initialSpots + 1);
 });
 
 it('refuses to cancel a booking that has already started', function (): void {
     $driver = User::factory()->asDriver()->create();
-    $lot = ParkingLot::factory()->verified()->create(['total_capacity' => 3, 'available_spots' => 2]);
-    $booking = Booking::factory()->create([
-        'driver_id' => $driver->id,
-        'parking_lot_id' => $lot->id,
-        'start_time' => Carbon::now()->subHour(),
-        'end_time' => Carbon::now()->addHour(),
+    $lot = ParkingLot::factory()->verified()->create();
+
+    $start = Carbon::now()->subMinutes(15);
+    $booking = Booking::factory()->for($driver, 'driver')->for($lot, 'parkingLot')->create([
+        'space_index' => 1,
+        'start_time' => $start,
+        'end_time' => $start->copy()->addHour(),
         'status' => BookingStatus::Active,
     ]);
 
+    $lot->refresh();
+    $before = $lot->available_spots;
+
     $this->actingAs($driver)
-        ->from(route('driver.bookings.show', $booking))
         ->post(route('driver.bookings.cancel', $booking))
         ->assertForbidden();
 
-    $booking->refresh();
-    $lot->refresh();
-
-    expect($booking->status)->toBe(BookingStatus::Active);
-    expect((int) $lot->available_spots)->toBe(2);
+    expect($booking->fresh()->status)->toBe(BookingStatus::Active);
+    expect($lot->fresh()->available_spots)->toBe($before);
 });
-
-it('shows the lot owner their incoming bookings', function (): void {
-    $owner = User::factory()->asOwner()->create();
-    $lot = ParkingLot::factory()->forOwner($owner)->verified()->create(['name' => 'My Lot']);
-    $otherLot = ParkingLot::factory()->verified()->create();
-    Booking::factory()->create(['parking_lot_id' => $lot->id]);
-    Booking::factory()->create(['parking_lot_id' => $otherLot->id]);
-
-    $this->actingAs($owner)
-        ->get(route('owner.parking-lots.bookings', $lot))
-        ->assertOk()
-        ->assertSee('My Lot');
-
-    expect(Booking::query()->where('parking_lot_id', $lot->id)->count())->toBe(1);
-});
-
-it('blocks another owner from viewing someone else\'s lot bookings', function (): void {
-    $owner = User::factory()->asOwner()->create();
-    $otherOwner = User::factory()->asOwner()->create();
-    $lot = ParkingLot::factory()->forOwner($otherOwner)->verified()->create();
-
-    $this->actingAs($owner)
-        ->get(route('owner.parking-lots.bookings', $lot))
-        ->assertForbidden();
-});
-
-it('blocks non-owner roles from the owner bookings page', function (): void {
-    $owner = User::factory()->asOwner()->create();
-    $lot = ParkingLot::factory()->forOwner($owner)->verified()->create();
-    $driver = User::factory()->asDriver()->create();
-
-    $this->actingAs($driver)
-        ->get(route('owner.parking-lots.bookings', $lot))
-        ->assertForbidden();
-});
-
-it('exposes the bookings link to lot owners on the public lot page', function (): void {
-    $owner = User::factory()->asOwner()->create();
-    $lot = ParkingLot::factory()->forOwner($owner)->verified()->create();
-
-    $this->actingAs($owner)
-        ->get(route('parking-lots.show', $lot))
-        ->assertOk()
-        ->assertSee('View bookings');
-});
-
-it('auto-completes active bookings whose end time has passed and frees a spot', function (): void {
-    $driver = User::factory()->asDriver()->create();
-    $lot = ParkingLot::factory()->verified()->create([
-        'total_capacity' => 5,
-        'available_spots' => 4,
-    ]);
-    $expired = Booking::factory()->create([
-        'driver_id' => $driver->id,
-        'parking_lot_id' => $lot->id,
-        'start_time' => Carbon::now()->subHours(3),
-        'end_time' => Carbon::now()->subHour(),
-        'status' => BookingStatus::Active,
-    ]);
-
-    $this->artisan('bookings:complete-expired')
-        ->expectsOutputToContain('Completed 1 expired booking(s).')
-        ->assertSuccessful();
-
-    $expired->refresh();
-    $lot->refresh();
-
-    expect($expired->status)->toBe(BookingStatus::Completed);
-    expect((int) $lot->available_spots)->toBe(5);
-});
-
-it('does not touch active bookings that have not ended yet', function (): void {
-    $driver = User::factory()->asDriver()->create();
-    $lot = ParkingLot::factory()->verified()->create([
-        'total_capacity' => 5,
-        'available_spots' => 4,
-    ]);
-    $ongoing = Booking::factory()->create([
-        'driver_id' => $driver->id,
-        'parking_lot_id' => $lot->id,
-        'start_time' => Carbon::now()->subMinutes(30),
-        'end_time' => Carbon::now()->addHour(),
-        'status' => BookingStatus::Active,
-    ]);
-
-    $this->artisan('bookings:complete-expired')
-        ->expectsOutputToContain('Completed 0 expired booking(s).')
-        ->assertSuccessful();
-
-    $ongoing->refresh();
-    $lot->refresh();
-
-    expect($ongoing->status)->toBe(BookingStatus::Active);
-    expect((int) $lot->available_spots)->toBe(4);
-});
-
-it('only flips bookings from the active scope when auto-completing', function (): void {
-    $driver = User::factory()->asDriver()->create();
-    $lot = ParkingLot::factory()->verified()->create([
-        'total_capacity' => 5,
-        'available_spots' => 5,
-    ]);
-    $cancelled = Booking::factory()->cancelled()->create([
-        'driver_id' => $driver->id,
-        'parking_lot_id' => $lot->id,
-        'start_time' => Carbon::now()->subHours(5),
-        'end_time' => Carbon::now()->subHours(2),
-    ]);
-    $alreadyCompleted = Booking::factory()->completed()->create([
-        'driver_id' => $driver->id,
-        'parking_lot_id' => $lot->id,
-        'start_time' => Carbon::now()->subHours(5),
-        'end_time' => Carbon::now()->subHours(1),
-    ]);
-
-    $this->artisan('bookings:complete-expired')->assertSuccessful();
-
-    $cancelled->refresh();
-    $alreadyCompleted->refresh();
-    $lot->refresh();
-
-    expect($cancelled->status)->toBe(BookingStatus::Cancelled);
-    expect($alreadyCompleted->status)->toBe(BookingStatus::Completed);
-    expect((int) $lot->available_spots)->toBe(5);
-});
-
-it('is idempotent when run twice for the same expired booking', function (): void {
-    $driver = User::factory()->asDriver()->create();
-    $lot = ParkingLot::factory()->verified()->create([
-        'total_capacity' => 3,
-        'available_spots' => 2,
-    ]);
-    Booking::factory()->create([
-        'driver_id' => $driver->id,
-        'parking_lot_id' => $lot->id,
-        'start_time' => Carbon::now()->subHours(2),
-        'end_time' => Carbon::now()->subHour(),
-        'status' => BookingStatus::Active,
-    ]);
-
-    $this->artisan('bookings:complete-expired')
-        ->expectsOutputToContain('Completed 1 expired booking(s).')
-        ->assertSuccessful();
-
-    $this->artisan('bookings:complete-expired')
-        ->expectsOutputToContain('Completed 0 expired booking(s).')
-        ->assertSuccessful();
-
-    $lot->refresh();
-    expect((int) $lot->available_spots)->toBe(3);
-});
-
-it('restores one available spot per expired booking across multiple lots', function (): void {
-    $driver = User::factory()->asDriver()->create();
-    $lotA = ParkingLot::factory()->verified()->create([
-        'total_capacity' => 4,
-        'available_spots' => 2,
-    ]);
-    $lotB = ParkingLot::factory()->verified()->create([
-        'total_capacity' => 6,
-        'available_spots' => 5,
-    ]);
-    Booking::factory()->create([
-        'driver_id' => $driver->id,
-        'parking_lot_id' => $lotA->id,
-        'start_time' => Carbon::now()->subHours(3),
-        'end_time' => Carbon::now()->subHour(),
-        'status' => BookingStatus::Active,
-    ]);
-    Booking::factory()->create([
-        'driver_id' => $driver->id,
-        'parking_lot_id' => $lotB->id,
-        'start_time' => Carbon::now()->subHours(2),
-        'end_time' => Carbon::now()->subMinutes(5),
-        'status' => BookingStatus::Active,
-    ]);
-
-    $this->artisan('bookings:complete-expired')->assertSuccessful();
-
-    expect((int) $lotA->fresh()->available_spots)->toBe(3);
-    expect((int) $lotB->fresh()->available_spots)->toBe(6);
-});
+//

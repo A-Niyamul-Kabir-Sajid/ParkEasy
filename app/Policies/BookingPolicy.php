@@ -21,11 +21,11 @@ class BookingPolicy
     public function view(User $user, Booking $booking): bool
     {
         if ($user->isDriver()) {
-            return $booking->driver_id === $user->id;
+            return (int) $booking->driver_id === (int) $user->id;
         }
 
         if ($user->isOwner()) {
-            return $booking->parkingLot?->owner_id === $user->id;
+            return (int) $booking->parkingLot?->owner_id === (int) $user->id;
         }
 
         return false;

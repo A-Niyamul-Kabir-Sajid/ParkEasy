@@ -14,7 +14,7 @@ class ParkingLotPolicy
 
     public function view(User $user, ParkingLot $parkingLot): bool
     {
-        return $user->isOwner() && $user->id === $parkingLot->owner_id;
+        return $user->isOwner() && (int) $user->id === (int) $parkingLot->owner_id;
     }
 
     public function create(User $user): bool
@@ -24,12 +24,12 @@ class ParkingLotPolicy
 
     public function update(User $user, ParkingLot $parkingLot): bool
     {
-        return $user->isOwner() && $user->id === $parkingLot->owner_id;
+        return $user->isOwner() && (int) $user->id === (int) $parkingLot->owner_id;
     }
 
     public function delete(User $user, ParkingLot $parkingLot): bool
     {
-        return $user->isOwner() && $user->id === $parkingLot->owner_id;
+        return $user->isOwner() && (int) $user->id === (int) $parkingLot->owner_id;
     }
 
     public function verify(User $user, ParkingLot $parkingLot): bool

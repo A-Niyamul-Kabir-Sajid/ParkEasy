@@ -6,10 +6,10 @@
     </div>
 
     @php
-        $statusStyles = match ($booking->status->value) {
-            'active' => 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-100',
-            'cancelled' => 'bg-rose-100 text-rose-800 dark:bg-rose-900 dark:text-rose-100',
-            'completed' => 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200',
+        $statusStyles = match ($booking->status) {
+            App\Enums\BookingStatus::Active => 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-100',
+            App\Enums\BookingStatus::Cancelled => 'bg-rose-100 text-rose-800 dark:bg-rose-900 dark:text-rose-100',
+            App\Enums\BookingStatus::Completed => 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200',
             default => 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200',
         };
     @endphp
@@ -27,7 +27,7 @@
                 @endif
             </div>
             <span class="inline-flex rounded px-2 py-1 text-xs font-medium {{ $statusStyles }}">
-                {{ ucfirst($booking->status->value) }}
+                {{ ucfirst($booking->status->name) }}
             </span>
         </div>
 
@@ -58,14 +58,14 @@
                     Cancel booking
                 </button>
             </form>
-        @elseif ($booking->status->value === 'cancelled')
+        @elseif ($booking->status === App\Enums\BookingStatus::Cancelled)
             <p class="mt-6 text-sm text-slate-500 dark:text-slate-400">This booking has been cancelled.</p>
         @else
             <p class="mt-6 text-sm text-slate-500 dark:text-slate-400">This booking can no longer be cancelled because it has already started.</p>
         @endif
 
         @php
-            $canReview = $booking->status->value === 'completed'
+            $canReview = $booking->status === App\Enums\BookingStatus::Completed
                 && $booking->parkingLot !== null
                 && ! auth()->user()?->reviews()->where('parking_lot_id', $booking->parking_lot_id)->exists();
         @endphp

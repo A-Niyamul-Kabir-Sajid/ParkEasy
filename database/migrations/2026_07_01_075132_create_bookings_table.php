@@ -14,7 +14,8 @@ return new class extends Migration
             $table->foreignId('parking_lot_id')->constrained('parking_lots')->cascadeOnDelete();
             $table->dateTime('start_time');
             $table->dateTime('end_time');
-            $table->string('status')->default('active');
+            // FK to booking_statuses.id at the application layer. 10 = 'active'.
+            $table->unsignedTinyInteger('status')->default(10);
             $table->timestamps();
 
             $table->index(['parking_lot_id', 'status']);

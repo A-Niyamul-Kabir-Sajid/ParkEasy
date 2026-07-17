@@ -1,6 +1,7 @@
 <?php
 
 use App\Enums\BookingStatus;
+use App\Enums\ParkingLotVerificationStatus;
 use App\Enums\UserRole;
 use App\Models\Booking;
 use App\Models\ParkingLot;
@@ -25,7 +26,7 @@ it('seeds at least one verified lot per owner', function (): void {
     foreach (User::query()->where('role', UserRole::Owner->value)->get() as $owner) {
         $verifiedCount = ParkingLot::query()
             ->whereBelongsTo($owner, 'owner')
-            ->where('verification_status', 'verified')
+            ->where('verification_status', ParkingLotVerificationStatus::Verified->value)
             ->count();
 
         expect($verifiedCount)->toBeGreaterThanOrEqual(1);
@@ -81,7 +82,7 @@ it('produces available_spots counts that are internally consistent for verified 
     $this->seed(DatabaseSeeder::class);
 
     ParkingLot::query()
-        ->where('verification_status', 'verified')
+        ->where('verification_status', ParkingLotVerificationStatus::Verified->value)
         ->get()
         ->each(function (ParkingLot $lot): void {
             $booked = Booking::query()

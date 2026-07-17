@@ -56,8 +56,8 @@ it('allows a user to log out', function (): void {
 it('renders the registration page with role options', function (): void {
     $this->get(route('register'))
         ->assertOk()
-        ->assertSee('value="owner"', false)
-        ->assertSee('value="driver"', false)
+        ->assertSee('value="Owner"', false)
+        ->assertSee('value="Driver"', false)
         ->assertSee('List my parking lot')
         ->assertSee('Find parking');
 });

@@ -2,6 +2,7 @@
 
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
@@ -19,6 +20,12 @@ return new class extends Migration
             $table->unique(['driver_id', 'parking_lot_id']);
             $table->index(['parking_lot_id', 'rating']);
         });
+
+        // Oracle CHECK constraint equivalent — Laravel's Schema builder doesn't
+        // expose check() on every driver, so we add the constraint via raw SQL.
+        if (Schema::getConnection()->getDriverName() !== 'sqlite') {
+            DB::statement('ALTER TABLE reviews ADD CONSTRAINT reviews_rating_chk CHECK (rating BETWEEN 1 AND 5)');
+        }
     }
 
     public function down(): void

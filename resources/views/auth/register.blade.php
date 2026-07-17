@@ -27,15 +27,15 @@
                 <div>
                     <label class="label">I want to</label>
                     <div class="grid grid-cols-2 gap-3">
-                        @foreach ($roles as $roleValue)
+                        @foreach ($roles as $role)
                             <label class="flex cursor-pointer flex-col gap-0.5 rounded-xl border border-slate-300 px-3.5 py-3 text-sm transition has-[:checked]:border-brand-500 has-[:checked]:bg-brand-50 has-[:checked]:shadow-sm dark:border-slate-700 dark:has-[:checked]:border-brand-400 dark:has-[:checked]:bg-brand-950/40">
                                 <span class="flex items-center gap-2">
-                                    <input type="radio" name="role" value="{{ $roleValue }}" {{ old('role', 'driver') === $roleValue ? 'checked' : '' }} required
+                                    <input type="radio" name="role" value="{{ $role->name }}" {{ old('role', 'driver') === $role->name ? 'checked' : '' }} required
                                         class="border-slate-300 text-brand-600 focus:ring-brand-500">
-                                    <span class="font-semibold capitalize">{{ $roleValue }}</span>
+                                    <span class="font-semibold capitalize">{{ $role->name }}</span>
                                 </span>
                                 <span class="text-xs muted">
-                                    {{ $roleValue === 'owner' ? 'List my parking lot' : 'Find parking' }}
+                                    {{ $role->name === 'Owner' ? 'List my parking lot' : 'Find parking' }}
                                 </span>
                             </label>
                         @endforeach

@@ -9,7 +9,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('users', function (Blueprint $table) {
-            $table->string('role', 16)->default('driver')->index();
+            // FK to user_roles.id at the application layer (lookup table
+            // created in a later migration). 30 = 'driver' (UserRole::Driver).
+            $table->unsignedTinyInteger('role')->default(30)->index();
             $table->string('phone', 32)->nullable();
         });
     }

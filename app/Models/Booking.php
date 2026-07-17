@@ -3,6 +3,7 @@
 namespace App\Models;
 
 use App\Enums\BookingStatus;
+use Carbon\CarbonInterface;
 use Database\Factories\BookingFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -14,6 +15,7 @@ use Illuminate\Support\Carbon;
  * @property int $id
  * @property int $driver_id
  * @property int $parking_lot_id
+ * @property int $space_index
  * @property Carbon $start_time
  * @property Carbon $end_time
  * @property BookingStatus $status
@@ -26,6 +28,7 @@ class Booking extends Model
     protected $fillable = [
         'driver_id',
         'parking_lot_id',
+        'space_index',
         'start_time',
         'end_time',
         'status',
@@ -37,6 +40,7 @@ class Booking extends Model
     protected function casts(): array
     {
         return [
+            'space_index' => 'integer',
             'start_time' => 'datetime',
             'end_time' => 'datetime',
             'status' => BookingStatus::class,
@@ -44,7 +48,8 @@ class Booking extends Model
     }
 
     protected $attributes = [
-        'status' => 'active',
+        'status' => 10, // BookingStatus::Active
+        'space_index' => 1,
     ];
 
     /**
@@ -96,5 +101,25 @@ class Booking extends Model
     public function scopeActive(Builder $query): Builder
     {
         return $query->where('status', BookingStatus::Active->value);
+    }
+
+    /**
+     * Restrict to bookings that overlap the given window for the same space.
+     *
+     * Uses the standard overlap test:
+     *   existing_start < new_end AND existing_end > new_start
+     *
+     * Only active bookings count. Cancelled/completed are free for re-booking.
+     *
+     * @param  Builder<Booking>  $query
+     * @return Builder<Booking>
+     */
+    public function scopeOverlapping(Builder $query, int $spaceIndex, CarbonInterface $start, CarbonInterface $end): Builder
+    {
+        return $query
+            ->where('space_index', $spaceIndex)
+            ->where('status', BookingStatus::Active->value)
+            ->where('start_time', '<', $end)
+            ->where('end_time', '>', $start);
     }
 }

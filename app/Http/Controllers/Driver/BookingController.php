@@ -21,28 +21,35 @@ class BookingController extends Controller
     public function create(Request $request, ParkingLot $parking_lot): View
     {
         abort_unless($parking_lot->verification_status === ParkingLotVerificationStatus::Verified, 404);
-
         if ((int) $parking_lot->available_spots < 1) {
             return view('driver.bookings.unavailable', [
                 'parkingLot' => $parking_lot,
             ]);
         }
 
+        $today = CarbonImmutable::today();
+        $date = $today;
+        $window = $parking_lot->operatingWindowFor($date);
+        $isOpen = $parking_lot->isOpenOn($date);
+
         return view('driver.bookings.create', [
             'parkingLot' => $parking_lot,
-            'minStart' => CarbonImmutable::now()->addMinutes(15)->format('Y-m-d\TH:i'),
+            'defaultDate' => $today->toDateString(),
+            'slotMinutes' => 15,
+            'window' => $window,
+            'isOpen' => $isOpen,
         ]);
     }
 
     public function store(StoreBookingRequest $request, ParkingLot $parking_lot): RedirectResponse
     {
         abort_unless($parking_lot->verification_status === ParkingLotVerificationStatus::Verified, 404);
-
         $validated = $request->validated();
         $start = CarbonImmutable::parse($validated['start_time']);
-        $end = $start->addHours((int) $validated['duration_hours']);
+        $end = CarbonImmutable::parse($validated['end_time']);
+        $spaceIndex = (int) $validated['space_index'];
 
-        $booking = DB::transaction(function () use ($request, $parking_lot, $start, $end): Booking {
+        $booking = DB::transaction(function () use ($request, $parking_lot, $start, $end, $spaceIndex): Booking {
             $lot = ParkingLot::query()
                 ->whereKey($parking_lot->id)
                 ->lockForUpdate()
@@ -50,16 +57,26 @@ class BookingController extends Controller
 
             abort_if($lot === null, 404);
             abort_unless($lot->verification_status === ParkingLotVerificationStatus::Verified, 404);
-            abort_if((int) $lot->available_spots < 1, 409, 'No spots available for this lot.');
+            abort_if($spaceIndex < 1 || $spaceIndex > $lot->spaceCount(), 422, 'Invalid space index.');
+
+            $hasConflict = Booking::query()
+                ->where('parking_lot_id', $lot->id)
+                ->overlapping($spaceIndex, $start, $end)
+                ->exists();
+
+            abort_if($hasConflict, 409, 'That slot was just booked. Please pick another.');
 
             $booking = Booking::query()->create([
                 'driver_id' => $request->user()->id,
                 'parking_lot_id' => $lot->id,
+                'space_index' => $spaceIndex,
                 'start_time' => $start,
                 'end_time' => $end,
                 'status' => BookingStatus::Active,
             ]);
 
+            // The lot-level counter is a coarse-grained proxy; it stays at zero
+            // when the lot is fully booked by an end-of-day grid.
             $lot->decrement('available_spots');
 
             return $booking;

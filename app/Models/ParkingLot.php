@@ -2,7 +2,9 @@
 
 namespace App\Models;
 
+use App\Casts\TimeOnly;
 use App\Enums\ParkingLotVerificationStatus;
+use Carbon\CarbonInterface;
 use Database\Factories\ParkingLotFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -36,6 +38,8 @@ class ParkingLot extends Model
         'hourly_rate',
         'total_capacity',
         'available_spots',
+        'default_open_time',
+        'default_close_time',
         'verification_status',
         'rejection_reason',
     ];
@@ -46,17 +50,46 @@ class ParkingLot extends Model
     protected function casts(): array
     {
         return [
+            'owner_id' => 'integer',
             'latitude' => 'decimal:7',
             'longitude' => 'decimal:7',
             'hourly_rate' => 'decimal:2',
+            'total_capacity' => 'integer',
+            'available_spots' => 'integer',
+            'default_open_time' => TimeOnly::class,
+            'default_close_time' => TimeOnly::class,
             'verification_status' => ParkingLotVerificationStatus::class,
         ];
     }
 
     protected $attributes = [
-        'verification_status' => 'pending',
+        'verification_status' => 10, // ParkingLotVerificationStatus::Pending
         'available_spots' => 0,
+        'default_open_time' => '06:00:00',
+        'default_close_time' => '23:00:00',
     ];
+
+    /**
+     * Mutate the `$attributes` defaults into the right DB representation
+     * for the current driver. Oracle stores time-only values in DATE
+     * columns, so the bound value must include a date portion.
+     *
+     * @return array<string, mixed>
+     */
+    public function getAttributes(): array
+    {
+        $attrs = parent::getAttributes();
+
+        if (config('database.default') === 'oracle') {
+            foreach (['default_open_time', 'default_close_time'] as $key) {
+                if (isset($attrs[$key]) && preg_match('/^\d{2}:\d{2}(:\d{2})?$/', $attrs[$key])) {
+                    $attrs[$key] = '1900-01-01 '.$attrs[$key];
+                }
+            }
+        }
+
+        return $attrs;
+    }
 
     /**
      * @return BelongsTo<User, $this>
@@ -106,5 +139,77 @@ class ParkingLot extends Model
     public function reviewCount(): int
     {
         return (int) $this->reviews()->count();
+    }
+
+    /**
+     * Per-date operating-hour overrides for the lot.
+     *
+     * @return HasMany<ParkingLotHour, $this>
+     */
+    public function operatingHours(): HasMany
+    {
+        return $this->hasMany(ParkingLotHour::class);
+    }
+
+    /**
+     * Number of bookable spaces the lot exposes in the slot grid.
+     * Capped at 200 to keep the grid responsive.
+     */
+    public function spaceCount(): int
+    {
+        return max(0, min((int) $this->total_capacity, 200));
+    }
+
+    /**
+     * Get the operating-hour override for a given date, if any.
+     */
+    public function operatingHourFor(string|Carbon\Carbon $date): ?ParkingLotHour
+    {
+        $dateString = $date instanceof CarbonInterface
+            ? $date->toDateString()
+            : $date;
+
+        return $this->operatingHours()
+            ->where('date', $dateString)
+            ->first();
+    }
+
+    /**
+     * Whether the lot is open at all on the given date.
+     */
+    public function isOpenOn(CarbonInterface $date): bool
+    {
+        $override = $this->operatingHourFor($date);
+
+        if ($override !== null) {
+            return ! $override->is_closed;
+        }
+
+        return true;
+    }
+
+    /**
+     * Operating window for the given date.
+     *
+     * @return array{0: \Carbon\Carbon, 1: \Carbon\Carbon}|null
+     */
+    public function operatingWindowFor(CarbonInterface $date): ?array
+    {
+        $override = $this->operatingHourFor($date);
+
+        if ($override !== null) {
+            return $override->windowForDate($date);
+        }
+
+        $openTime = $this->default_open_time instanceof CarbonInterface
+            ? $this->default_open_time->format('H:i:s')
+            : (string) $this->default_open_time;
+        $closeTime = $this->default_close_time instanceof CarbonInterface
+            ? $this->default_close_time->format('H:i:s')
+            : (string) $this->default_close_time;
+        $open = $date->copy()->setTimeFromTimeString($openTime);
+        $close = $date->copy()->setTimeFromTimeString($closeTime);
+
+        return [$open, $close];
     }
 }

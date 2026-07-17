@@ -2,17 +2,25 @@
 
 namespace App\Enums;
 
-enum BookingStatus: string
+enum BookingStatus: int
 {
-    case Active = 'active';
-    case Cancelled = 'cancelled';
-    case Completed = 'completed';
+    case Active = 10;
+    case Completed = 20;
+    case Cancelled = 30;
+
+    /**
+     * @return array<int, int>
+     */
+    public static function values(): array
+    {
+        return array_map(static fn (self $case): int => $case->value, self::cases());
+    }
 
     /**
      * @return array<int, string>
      */
-    public static function values(): array
+    public static function names(): array
     {
-        return array_map(static fn (self $case): string => $case->value, self::cases());
+        return array_map(static fn (self $case): string => $case->name, self::cases());
     }
 }

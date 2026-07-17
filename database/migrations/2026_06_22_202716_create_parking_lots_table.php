@@ -31,11 +31,9 @@ return new class extends Migration
 
             $table->integer('available_spots');
 
-            $table->enum('verification_status', [
-                'pending',
-                'verified',
-                'rejected',
-            ])->default('pending');
+            // FK to parking_lot_verification_statuses.id at the application layer
+            // (the lookup table is created in a later migration).
+            $table->unsignedTinyInteger('verification_status')->default(10);
 
             $table->timestamps();
         });
