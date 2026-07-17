@@ -28,7 +28,7 @@ class RegisterRequest extends FormRequest
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'lowercase', 'email', 'max:255', 'unique:'.User::class],
             'phone' => ['nullable', 'string', 'max:32'],
-            'role' => ['required', Rule::enum(UserRole::class)->only(UserRole::Owner, UserRole::Driver)],
+            'role' => ['required', Rule::enum(UserRole::class)->only([UserRole::Owner, UserRole::Driver])],
             'password' => ['required', 'confirmed', Rules\Password::defaults()],
         ];
     }

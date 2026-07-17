@@ -21,13 +21,14 @@ it('logs a user in with valid credentials', function (): void {
         'password' => bcrypt('secret-pw'),
     ]);
 
-    $response = $this->post(route('login'), [
+    $this->post(route('login'), [
         'email' => $user->email,
         'password' => 'secret-pw',
-    ]);
+    ])->assertRedirect(route('dashboard'));
 
-    $response->assertRedirect(route('driver.dashboard'));
     $this->assertAuthenticatedAs($user);
+
+    $this->get(route('dashboard'))->assertRedirect(route('driver.dashboard'));
 });
 
 it('rejects invalid credentials', function (): void {
@@ -56,8 +57,8 @@ it('allows a user to log out', function (): void {
 it('renders the registration page with role options', function (): void {
     $this->get(route('register'))
         ->assertOk()
-        ->assertSee('value="Owner"', false)
-        ->assertSee('value="Driver"', false)
+        ->assertSee('value="'.UserRole::Owner->value.'"', false)
+        ->assertSee('value="'.UserRole::Driver->value.'"', false)
         ->assertSee('List my parking lot')
         ->assertSee('Find parking');
 });
@@ -72,26 +73,32 @@ it('registers a new owner and logs them in', function (): void {
         'password_confirmation' => 'secret-pw',
     ]);
 
-    $response->assertRedirect(route('owner.dashboard'));
+    $response->assertRedirect(route('dashboard'));
 
     $user = User::query()->where('email', 'owner@example.com')->first();
     expect($user)->not->toBeNull();
     expect($user->role)->toBe(UserRole::Owner);
 
     $this->assertAuthenticatedAs($user);
+
+    $this->get(route('dashboard'))->assertRedirect(route('owner.dashboard'));
 });
 
 it('registers a new driver and logs them in', function (): void {
-    $this->post(route('register'), [
+    $response = $this->post(route('register'), [
         'name' => 'Driver Person',
         'email' => 'driver@example.com',
         'role' => UserRole::Driver->value,
         'password' => 'secret-pw',
         'password_confirmation' => 'secret-pw',
-    ])->assertRedirect(route('driver.dashboard'));
+    ]);
+
+    $response->assertRedirect(route('dashboard'));
 
     expect(User::query()->where('email', 'driver@example.com')->firstOrFail()->role)
         ->toBe(UserRole::Driver);
+
+    $this->get(route('dashboard'))->assertRedirect(route('driver.dashboard'));
 });
 
 it('rejects registration with mismatched passwords', function (): void {

@@ -28,13 +28,10 @@ class RegisteredUserController extends Controller
     public function store(RegisterRequest $request): RedirectResponse
     {
         $request->ensureRoleIsAllowed();
-
         $user = $request->persist();
-
         event(new Registered($user));
-
         Auth::login($user);
 
-        return redirect()->intended(route('dashboard', absolute: false));
+        return redirect()->route('dashboard');
     }
 }
