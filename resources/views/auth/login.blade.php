@@ -1,38 +1,47 @@
-<x-layout title="Log in">
-    <div class="mx-auto max-w-md animate-rise">
-        <div class="card">
-            <h1 class="section-title mb-1">Welcome back</h1>
-            <p class="muted mb-6 text-sm">Log in to manage your bookings or parking lots.</p>
+<x-guest-layout>
+    <!-- Session Status -->
+    <x-auth-session-status class="mb-4" :status="session('status')" />
 
-            <form method="POST" action="{{ route('login') }}" class="space-y-4">
-                @csrf
+    <form method="POST" action="{{ route('login') }}">
+        @csrf
 
-                <div>
-                    <label for="email" class="label">Email</label>
-                    <input id="email" name="email" type="email" value="{{ old('email') }}" required autofocus
-                        class="input" />
-                </div>
-
-                <div>
-                    <label for="password" class="label">Password</label>
-                    <input id="password" name="password" type="password" required
-                        class="input" />
-                </div>
-
-                <label class="flex items-center gap-2 text-sm muted">
-                    <input type="checkbox" name="remember" value="1" class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
-                    Remember me
-                </label>
-
-                <button type="submit" class="btn btn-primary w-full">
-                    Log in
-                </button>
-            </form>
-
-            <p class="muted mt-6 text-center text-sm">
-                Don't have an account?
-                <a href="{{ route('register') }}" class="font-semibold text-brand-600 hover:underline dark:text-brand-400">Sign up</a>
-            </p>
+        <!-- Email Address -->
+        <div>
+            <x-input-label for="email" :value="__('Email')" />
+            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email')" required autofocus autocomplete="username" />
+            <x-input-error :messages="$errors->get('email')" class="mt-2" />
         </div>
-    </div>
-</x-layout>
+
+        <!-- Password -->
+        <div class="mt-4">
+            <x-input-label for="password" :value="__('Password')" />
+
+            <x-text-input id="password" class="block mt-1 w-full"
+                            type="password"
+                            name="password"
+                            required autocomplete="current-password" />
+
+            <x-input-error :messages="$errors->get('password')" class="mt-2" />
+        </div>
+
+        <!-- Remember Me -->
+        <div class="block mt-4">
+            <label for="remember_me" class="inline-flex items-center">
+                <input id="remember_me" type="checkbox" class="rounded dark:bg-gray-900 border-gray-300 dark:border-gray-700 text-indigo-600 shadow-sm focus:ring-indigo-500 dark:focus:ring-indigo-600 dark:focus:ring-offset-gray-800" name="remember">
+                <span class="ms-2 text-sm text-gray-600 dark:text-gray-400">{{ __('Remember me') }}</span>
+            </label>
+        </div>
+
+        <div class="flex items-center justify-end mt-4">
+            @if (Route::has('password.request'))
+                <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800" href="{{ route('password.request') }}">
+                    {{ __('Forgot your password?') }}
+                </a>
+            @endif
+
+            <x-primary-button class="ms-3">
+                {{ __('Log in') }}
+            </x-primary-button>
+        </div>
+    </form>
+</x-guest-layout>
