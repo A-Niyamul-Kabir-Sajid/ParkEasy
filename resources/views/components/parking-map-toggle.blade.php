@@ -354,25 +354,27 @@
         The trigger is meant to live next to a search form. The map and empty
         state, however, must take a full row of their own — otherwise they
         become narrow flex items in the host's flex row. We force a row break
-        with `basis-full` on both, so the map renders below the search row at
-        full width regardless of where the component is dropped in.
+        with `basis-full` on the trigger too, so all three pieces stack below
+        the search row at full width regardless of where the component is
+        dropped in. The `findContainerForTrigger` JS still locates the
+        container via a sibling/parent scan, so this layout change is safe.
     --}}
     <button
         type="button"
         data-toggle-map
-        class="rounded border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+        class="mt-2 w-full basis-full rounded border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-900 hover:bg-slate-100 sm:mt-0 sm:w-auto"
     >
         Show on map
     </button>
 
     <div
         data-map-container
-        class="mt-4 hidden h-[420px] w-full basis-full overflow-hidden rounded border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
+        class="mt-4 hidden h-[420px] w-full basis-full overflow-hidden rounded border border-slate-200 bg-white"
     ></div>
 
     <div
         data-map-empty
-        class="mt-4 hidden w-full basis-full rounded border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-600 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-400"
+        class="mt-4 hidden w-full basis-full rounded border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-600"
     >
         No verified parking lots are available yet.
     </div>
