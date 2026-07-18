@@ -8,7 +8,9 @@
     <article class="mx-auto max-w-xl rounded border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
         <h1 class="text-xl font-semibold">Leave a review</h1>
         <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            You completed a booking at <span class="font-medium">{{ $parkingLot->name }}</span>. Tell other drivers what you thought.
+            You completed a booking at
+            <a href="{{ route('parking-lots.show', $parkingLot) }}" class="font-medium underline">{{ $parkingLot->name }}</a>.
+            Tell other drivers what you thought.
         </p>
 
         @if ($errors->any())

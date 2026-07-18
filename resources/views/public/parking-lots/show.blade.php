@@ -72,7 +72,7 @@
                             href="{{ route('driver.bookings.create', $lot) }}"
                             class="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300"
                         >
-                            Book this spot
+                            Book a slot
                         </a>
                     @else
                         <span class="rounded bg-slate-200 px-4 py-2 text-sm font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
@@ -105,6 +105,251 @@
             @endauth
         </div>
     </article>
+
+    <section class="mt-8 rounded border border-slate-800 bg-slate-950 p-4 text-slate-100">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <h2 class="text-lg font-semibold">Parking spaces</h2>
+            <div class="flex flex-wrap items-center gap-3 text-xs">
+                <span class="inline-flex items-center gap-1">
+                    <span class="inline-block h-3 w-3 rounded-sm bg-emerald-500"></span> Free
+                </span>
+                <span class="inline-flex items-center gap-1">
+                    <span class="inline-block h-3 w-3 rounded-sm bg-rose-700"></span> Booked
+                </span>
+                <span class="inline-flex items-center gap-1">
+                    <span class="inline-block h-3 w-3 rounded-sm bg-slate-700"></span> Closed / Past
+                </span>
+            </div>
+        </div>
+
+        @if ($spaces->isEmpty())
+            <p class="rounded bg-slate-900 px-3 py-6 text-center text-sm text-slate-400">
+                No parking spaces have been configured for this lot yet.
+            </p>
+        @else
+            <div class="overflow-x-auto">
+                <table class="w-full min-w-full border-separate border-spacing-0 text-sm">
+                    <thead>
+                        <tr>
+                            <th class="sticky left-0 z-10 w-32 border-b border-slate-800 bg-slate-900 px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide">
+                                Space
+                            </th>
+                            <th class="w-28 border-b border-slate-800 bg-slate-900 px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide">
+                                Type
+                            </th>
+                            <th class="border-b border-slate-800 bg-slate-900 px-3 py-2 text-center text-xs font-semibold uppercase tracking-wide">
+                                Status
+                            </th>
+                            @if ($slotGrid !== null && ($slotGrid['spaces'][0]['slots'] ?? []) !== [])
+                                @foreach ($slotGrid['spaces'][0]['slots'] as $slot)
+                                    <th class="border-b border-slate-800 px-2 py-2 text-xs font-medium tabular-nums">
+                                        {{ \Illuminate\Support\Str::substr($slot['start'], 11, 5) }}
+                                    </th>
+                                @endforeach
+                            @else
+                                <th class="border-b border-slate-800 px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide">
+                                    Time slots (15 min)
+                                </th>
+                            @endif
+                            <th class="sticky right-0 z-10 w-28 border-b border-slate-800 bg-slate-900 px-2 py-2 text-xs font-semibold uppercase tracking-wide">
+                                Action
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($spaces as $space)
+                            @php
+                                $isMaintenance = $space->status === \App\Enums\ParkingSpaceStatus::Maintenance;
+                                $spaceSlots = collect($slotGrid['spaces'] ?? [])
+                                    ->firstWhere('space_index', (int) $space->space_index)['slots'] ?? [];
+                                $firstFree = null;
+                                foreach ($spaceSlots as $slot) {
+                                    if ($slot['status'] === 'free') {
+                                        $firstFree = $slot;
+                                        break;
+                                    }
+                                }
+                            @endphp
+                            <tr>
+                                <td class="sticky left-0 z-10 border-b border-slate-800 bg-slate-900 px-3 py-2 text-xs font-semibold">
+                                    Parking No {{ str_pad((string) $space->space_index, 2, '0', STR_PAD_LEFT) }}
+                                </td>
+                                <td class="border-b border-slate-800 bg-slate-900 px-3 py-2 text-xs">
+                                    <span class="rounded bg-slate-800 px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide text-slate-200">
+                                        {{ \Illuminate\Support\Str::headline($space->size) }}
+                                    </span>
+                                </td>
+                                <td class="border-b border-slate-800 bg-slate-900 px-3 py-2 text-center text-xs">
+                                    <span @class([
+                                        'rounded px-2 py-0.5 text-[11px] font-medium',
+                                        'bg-emerald-900 text-emerald-200' => ! $isMaintenance,
+                                        'bg-amber-900 text-amber-200' => $isMaintenance,
+                                    ])>
+                                        {{ $space->status->label() }}
+                                    </span>
+                                </td>
+                                @forelse ($spaceSlots as $slot)
+                                    <td @class([
+                                        'border-b border-slate-800 px-2 py-2 text-center text-xs tabular-nums',
+                                        'bg-emerald-500 text-emerald-950' => $slot['status'] === 'free',
+                                        'bg-rose-700 text-rose-50' => $slot['status'] === 'booked',
+                                        'bg-slate-700 text-slate-400' => in_array($slot['status'], ['closed', 'past'], true),
+                                    ])>
+                                        @if ($slot['status'] === 'booked')
+                                            Booked
+                                        @elseif ($slot['status'] === 'free')
+                                            Free
+                                        @endif
+                                    </td>
+                                @empty
+                                    <td class="border-b border-slate-800 px-3 py-2 text-xs text-slate-400">
+                                        @if (! ($slotGrid['is_open'] ?? false))
+                                            Lot closed today.
+                                        @else
+                                            No slots today.
+                                        @endif
+                                    </td>
+                                @endforelse
+                                <td class="sticky right-0 z-10 border-b border-slate-800 bg-slate-900 px-2 py-2 text-center">
+                                    @auth
+                                        @if (auth()->user()->isDriver() && ! $isMaintenance && $firstFree !== null)
+                                            <a
+                                                href="{{ route('driver.bookings.create', ['parking_lot' => $lot, 'date' => $slotGridDate, 'space_index' => $space->space_index, 'start_time' => $firstFree['start'], 'end_time' => $firstFree['end']]) }}"
+                                                class="inline-block rounded bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-700"
+                                            >
+                                                Book
+                                            </a>
+                                        @elseif (auth()->user()->isDriver())
+                                            <span class="inline-block rounded bg-slate-700 px-3 py-1 text-xs font-medium text-slate-400">
+                                                Full
+                                            </span>
+                                        @elseif (auth()->user()->isOwner())
+                                            <span class="inline-block rounded bg-slate-700 px-3 py-1 text-xs font-medium text-slate-400">
+                                                Owner view
+                                            </span>
+                                        @endif
+                                    @else
+                                        <a
+                                            href="{{ route('login') }}"
+                                            class="inline-block rounded bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-700"
+                                        >
+                                            Log in
+                                        </a>
+                                    @endauth
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+            <p class="mt-3 text-xs text-slate-400">
+                Each row shows one parking space with its size, status, and today's 15-minute slots. Drivers can book the next free slot directly; guests will be asked to log in.
+            </p>
+        @endif
+    </section>
+
+    @auth
+        @if (auth()->user()->isDriver() && $slotGrid !== null)
+            @php
+                $firstSpaceSlots = $slotGrid['spaces'][0]['slots'] ?? [];
+            @endphp
+
+            <section class="mt-8 rounded border border-slate-800 bg-slate-950 p-4 text-slate-100">
+                <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+                    <h2 class="text-lg font-semibold">Today's availability</h2>
+                    <div class="flex flex-wrap items-center gap-3 text-xs">
+                        <span class="inline-flex items-center gap-1">
+                            <span class="inline-block h-3 w-3 rounded-sm bg-emerald-500"></span> Free
+                        </span>
+                        <span class="inline-flex items-center gap-1">
+                            <span class="inline-block h-3 w-3 rounded-sm bg-rose-700"></span> Booked
+                        </span>
+                        <span class="inline-flex items-center gap-1">
+                            <span class="inline-block h-3 w-3 rounded-sm bg-slate-700"></span> Closed / Past
+                        </span>
+                    </div>
+                </div>
+
+                @if (! $slotGrid['is_open'])
+                    <p class="rounded bg-slate-900 px-3 py-6 text-center text-sm text-slate-400">
+                        This lot is closed today.
+                    </p>
+                @elseif ($slotGrid['space_count'] === 0)
+                    <p class="rounded bg-slate-900 px-3 py-6 text-center text-sm text-slate-400">
+                        No spaces configured for this lot yet.
+                    </p>
+                @else
+                    <div class="overflow-x-auto">
+                        <table class="w-full min-w-full border-separate border-spacing-0 text-sm">
+                            <thead>
+                                <tr>
+                                    <th class="sticky left-0 z-10 w-32 border-b border-slate-800 bg-slate-900 px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide">
+                                        Space
+                                    </th>
+                                    @foreach ($firstSpaceSlots as $slot)
+                                        <th class="border-b border-slate-800 px-2 py-2 text-xs font-medium tabular-nums">
+                                            {{ \Illuminate\Support\Str::substr($slot['start'], 11, 5) }}
+                                        </th>
+                                    @endforeach
+                                    <th class="sticky right-0 z-10 w-28 border-b border-slate-800 bg-slate-900 px-2 py-2 text-xs font-semibold uppercase tracking-wide">
+                                        Action
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach ($slotGrid['spaces'] as $space)
+                                    @php
+                                        $firstFree = null;
+                                        foreach ($space['slots'] as $slot) {
+                                            if ($slot['status'] === 'free') {
+                                                $firstFree = $slot;
+                                                break;
+                                            }
+                                        }
+                                    @endphp
+                                    <tr>
+                                        <td class="sticky left-0 z-10 border-b border-slate-800 bg-slate-900 px-3 py-2 text-xs font-semibold">
+                                            {{ $space['label'] }}
+                                        </td>
+                                        @foreach ($space['slots'] as $slot)
+                                            <td @class([
+                                                'border-b border-slate-800 px-2 py-2 text-center text-xs tabular-nums',
+                                                'bg-emerald-500 text-emerald-950' => $slot['status'] === 'free',
+                                                'bg-rose-700 text-rose-50' => $slot['status'] === 'booked',
+                                                'bg-slate-700 text-slate-400' => in_array($slot['status'], ['closed', 'past'], true),
+                                            ])>
+                                                @if ($slot['status'] === 'booked')
+                                                    Booked
+                                                @endif
+                                            </td>
+                                        @endforeach
+                                        <td class="sticky right-0 z-10 border-b border-slate-800 bg-slate-900 px-2 py-2 text-center">
+                                            @if ($firstFree !== null)
+                                                <a
+                                                    href="{{ route('driver.bookings.create', ['parking_lot' => $lot, 'date' => $slotGridDate, 'space_index' => $space['space_index'], 'start_time' => $firstFree['start'], 'end_time' => $firstFree['end']]) }}"
+                                                    class="inline-block rounded bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-700"
+                                                >
+                                                    Book
+                                                </a>
+                                            @else
+                                                <span class="inline-block rounded bg-slate-700 px-3 py-1 text-xs font-medium text-slate-400">
+                                                    Full
+                                                </span>
+                                            @endif
+                                        </td>
+                                    </tr>
+                                @endforeach
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="mt-3 text-xs text-slate-400">
+                        Each Book button pre-selects the next free 15-minute slot for that space on
+                        {{ $slotGrid['date'] }} ({{ $slotGrid['open_time'] }}–{{ $slotGrid['close_time'] }}). For drag-to-select multi-hour ranges, open the full picker.
+                    </p>
+                @endif
+            </section>
+        @endif
+    @endauth
 
     @php
         $recentReviews = $lot->reviews()->with('driver')->latest()->limit(5)->get();

@@ -75,7 +75,9 @@
                 <tbody>
                     @foreach ($lots->take(5) as $row)
                         <tr class="border-t border-slate-200 dark:border-slate-800">
-                            <td class="px-4 py-2">{{ $row->name }}</td>
+                            <td class="px-4 py-2">
+                                <a href="{{ route('owner.parking-lots.show', $row) }}" class="font-medium underline">{{ $row->name }}</a>
+                            </td>
                             <td class="px-4 py-2">&#2547;{{ number_format((float) $row->hourly_rate, 2) }}</td>
                             <td class="px-4 py-2">{{ (int) $row->available_spots }} / {{ (int) $row->total_capacity }}</td>
                             <td class="px-4 py-2">{{ ucfirst($row->verification_status->value) }}</td>

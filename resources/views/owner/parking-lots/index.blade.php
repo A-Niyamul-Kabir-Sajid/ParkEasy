@@ -28,15 +28,17 @@
                 <tbody>
                     @foreach ($lots as $row)
                         <tr class="border-t border-slate-200 dark:border-slate-800">
-                            <td class="px-4 py-2">{{ $row->name }}</td>
+                            <td class="px-4 py-2">
+                                <a href="{{ route('owner.parking-lots.show', $row) }}" class="font-medium underline">{{ $row->name }}</a>
+                            </td>
                             <td class="px-4 py-2">৳{{ number_format((float) $row->hourly_rate, 2) }}</td>
                             <td class="px-4 py-2">{{ (int) $row->available_spots }} / {{ (int) $row->total_capacity }}</td>
                             <td class="px-4 py-2">
                                 @php
-                                    $statusStyles = match ($row->verification_status->value) {
-                                        'verified' => 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-100',
-                                        'rejected' => 'bg-rose-100 text-rose-800 dark:bg-rose-900 dark:text-rose-100',
-                                        default    => 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-100',
+                                    $statusStyles = match ($row->verification_status) {
+                                        \App\Enums\ParkingLotVerificationStatus::Verified => 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-100',
+                                        \App\Enums\ParkingLotVerificationStatus::Rejected => 'bg-rose-100 text-rose-800 dark:bg-rose-900 dark:text-rose-100',
+                                        default => 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-100',
                                     };
                                 @endphp
                                 <span class="inline-flex rounded px-2 py-0.5 text-xs font-medium {{ $statusStyles }}">

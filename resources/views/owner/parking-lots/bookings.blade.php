@@ -5,11 +5,20 @@
         </a>
     </div>
 
-    <div class="mb-6">
-        <h1 class="text-2xl font-semibold">{{ $parkingLot->name }}</h1>
-        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            Incoming and past bookings on this lot.
-        </p>
+    <div class="mb-6 flex flex-wrap items-start justify-between gap-3">
+        <div>
+            <h1 class="text-2xl font-semibold">
+                <a href="{{ route('owner.parking-lots.show', $parkingLot) }}" class="hover:underline">{{ $parkingLot->name }}</a>
+            </h1>
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                Incoming and past bookings on this lot.
+            </p>
+        </div>
+        <a href="{{ route('owner.parking-lots.show', $parkingLot) }}"
+            class="rounded border border-slate-300 px-3 py-1.5 text-sm underline dark:border-slate-700">
+            View lot details
+        </a>
+    </div>
         <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
             {{ (int) $parkingLot->available_spots }} / {{ (int) $parkingLot->total_capacity }} spots currently available.
         </p>

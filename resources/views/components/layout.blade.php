@@ -10,10 +10,10 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
     @stack('head')
 </head>
-<body class="min-h-screen text-slate-900 antialiased dark:text-slate-100">
-    <header class="app-header">
+<body class="flex min-h-screen flex-col bg-slate-100 text-slate-900 antialiased dark:bg-slate-950 dark:text-slate-100">
+    <header class="app-header border-b border-slate-800 bg-slate-900 text-slate-100 shadow-sm dark:border-slate-700">
         <div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">
-            <a href="{{ route('home') }}" class="brand-link">
+            <a href="{{ route('home') }}" class="brand-link text-slate-100">
                 <span class="brand-mark">P</span>
                 <span>ParkEasy</span>
             </a>
@@ -37,7 +37,8 @@
         </div>
     </header>
 
-    <main class="mx-auto max-w-5xl px-4 py-10 animate-fade-in">
+    <main class="mx-auto w-full max-w-5xl flex-1 px-4 py-10 animate-fade-in">
+        <div class="rounded-lg border border-slate-200 bg-white p-6 shadow-sm dark:border-slate-800 dark:bg-slate-900">
         @if (session('status'))
             <div class="alert alert-success">{{ session('status') }}</div>
         @endif
@@ -53,7 +54,10 @@
         @endif
 
         {{ $slot }}
+        </div>
     </main>
+
+    <x-footer />
 
     @stack('scripts')
 </body>

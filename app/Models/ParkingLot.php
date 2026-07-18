@@ -4,6 +4,7 @@ namespace App\Models;
 
 use App\Casts\TimeOnly;
 use App\Enums\ParkingLotVerificationStatus;
+use App\Enums\ParkingSpaceStatus;
 use Carbon\CarbonInterface;
 use Database\Factories\ParkingLotFactory;
 use Illuminate\Database\Eloquent\Builder;
@@ -38,6 +39,7 @@ class ParkingLot extends Model
         'hourly_rate',
         'total_capacity',
         'available_spots',
+        'default_space_size',
         'default_open_time',
         'default_close_time',
         'verification_status',
@@ -63,8 +65,9 @@ class ParkingLot extends Model
     }
 
     protected $attributes = [
-        'verification_status' => 10, // ParkingLotVerificationStatus::Pending
+        'verification_status' => ParkingLotVerificationStatus::Pending->value,
         'available_spots' => 0,
+        'default_space_size' => 'standard',
         'default_open_time' => '06:00:00',
         'default_close_time' => '23:00:00',
     ];
@@ -127,6 +130,58 @@ class ParkingLot extends Model
     public function bookings(): HasMany
     {
         return $this->hasMany(Booking::class);
+    }
+
+    /**
+     * @return HasMany<ParkingSpace, $this>
+     */
+    public function spaces(): HasMany
+    {
+        return $this->hasMany(ParkingSpace::class);
+    }
+
+    /**
+     * Reconcile the lot's ParkingSpace rows with `total_capacity`.
+     *
+     * - Trims excess spaces (the highest space_index values) when capacity shrinks.
+     * - Appends new spaces with the lot's `default_space_size` when capacity grows.
+     * - No-op when `total_capacity` is unchanged.
+     */
+    public function syncSpaces(): void
+    {
+        $desired = max(0, (int) $this->total_capacity);
+        $existing = $this->spaces()->orderBy('space_index')->get();
+        $current = $existing->count();
+
+        if ($current === $desired) {
+            return;
+        }
+
+        if ($current > $desired) {
+            $this->spaces()
+                ->where('space_index', '>', $desired)
+                ->delete();
+
+            return;
+        }
+
+        $nextIndex = $current + 1;
+        $rows = [];
+        $now = now();
+        for ($i = $nextIndex; $i <= $desired; $i++) {
+            $rows[] = [
+                'parking_lot_id' => $this->id,
+                'space_index' => $i,
+                'size' => $this->default_space_size,
+                'status' => ParkingSpaceStatus::Open->value,
+                'created_at' => $now,
+                'updated_at' => $now,
+            ];
+        }
+
+        if ($rows !== []) {
+            ParkingSpace::insert($rows);
+        }
     }
 
     public function averageRating(): ?float

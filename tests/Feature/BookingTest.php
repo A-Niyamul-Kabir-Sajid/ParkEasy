@@ -358,7 +358,7 @@ it('rejects bookings on an invalid space_index', function (): void {
     expect(Booking::count())->toBe(0);
 });
 
-it('rejects bookings that overlap on the same space but allows adjacent bookings', function (): void {
+it('rejects bookings that overlap on the same space but allows sufficiently spaced bookings', function (): void {
     $driver = User::factory()->asDriver()->create();
     $lot = ParkingLot::factory()->verified()->create([
         'hourly_rate' => 50,
@@ -384,31 +384,176 @@ it('rejects bookings that overlap on the same space but allows adjacent bookings
 
     expect(Booking::count())->toBe(1);
 
+    // Back-to-back (0 min gap) on the same space: blocked by the 15-minute
+    // driver gap rule that applies across every space in the lot.
     $adjacent = bookingPayload($start, 60, 1, 60);
     $this->actingAs($driver)
+        ->from(route('driver.bookings.create', $lot))
         ->post(route('driver.bookings.store', $lot), $adjacent)
+        ->assertSessionHasErrors(['start_time']);
+
+    expect(Booking::count())->toBe(1);
+
+    // Far enough (>= 15 min after the first booking ends) on the same space: ok.
+    $laterSameSpace = bookingPayload($start, 60, 1, 75);
+    $this->actingAs($driver)
+        ->post(route('driver.bookings.store', $lot), $laterSameSpace)
         ->assertRedirect();
 
     expect(Booking::count())->toBe(2);
 
+    // Parallel on a different space at the same time: blocked by the
+    // 15-minute driver gap rule (any booking at the same lot).
     $otherSpace = bookingPayload($start, 60, 2);
     $this->actingAs($driver)
+        ->from(route('driver.bookings.create', $lot))
         ->post(route('driver.bookings.store', $lot), $otherSpace)
+        ->assertSessionHasErrors(['start_time']);
+
+    expect(Booking::count())->toBe(2);
+
+    // Parallel on a different space at a safe distance: ok. Needs to be at
+    // least 15 minutes after the previous same-driver booking at this lot
+    // (`$laterSameSpace` ends at start + 135).
+    $otherSpaceLater = bookingPayload($start, 60, 2, 150);
+    $this->actingAs($driver)
+        ->post(route('driver.bookings.store', $lot), $otherSpaceLater)
         ->assertRedirect();
 
     expect(Booking::count())->toBe(3);
 
     expect(Booking::all()->pluck('space_index')->sort()->values()->all())
         ->toBe([1, 1, 2]);
-    $adjacentBooking = Booking::query()
+    $laterBooking = Booking::query()
         ->where('space_index', 1)
-        ->where('start_time', Carbon::parse($adjacent['start_time']))
+        ->where('start_time', Carbon::parse($laterSameSpace['start_time']))
         ->first();
-    expect($adjacentBooking)->not->toBeNull();
+    expect($laterBooking)->not->toBeNull();
     $this->assertSame(
-        Carbon::parse($adjacent['start_time'])->toIso8601String(),
-        $adjacentBooking->start_time->toIso8601String(),
+        Carbon::parse($laterSameSpace['start_time'])->toIso8601String(),
+        $laterBooking->start_time->toIso8601String(),
     );
+});
+
+it('rejects back-to-back bookings from the same driver on different spaces within 15 minutes', function (): void {
+    $driver = User::factory()->asDriver()->create();
+    $lot = ParkingLot::factory()->verified()->create([
+        'total_capacity' => 5,
+        'available_spots' => 5,
+    ]);
+
+    $start = futureQuarterHourStart();
+
+    $this->actingAs($driver)
+        ->post(route('driver.bookings.store', $lot), bookingPayload($start, 60, 1))
+        ->assertRedirect();
+
+    expect(Booking::count())->toBe(1);
+
+    // Same driver, different space, ends exactly 15 minutes after the first
+    // booking ends — still inside the gap window, must be rejected.
+    $backToBackOtherSpace = bookingPayload($start, 60, 2, 60);
+    $this->actingAs($driver)
+        ->from(route('driver.bookings.create', $lot))
+        ->post(route('driver.bookings.store', $lot), $backToBackOtherSpace)
+        ->assertSessionHasErrors(['start_time']);
+
+    expect(Booking::count())->toBe(1);
+
+    // Same driver, different space, starts 15 minutes after the first booking
+    // ends — outside the gap window, allowed.
+    $afterGapOtherSpace = bookingPayload($start, 60, 2, 75);
+    $this->actingAs($driver)
+        ->post(route('driver.bookings.store', $lot), $afterGapOtherSpace)
+        ->assertRedirect();
+
+    expect(Booking::count())->toBe(2);
+});
+
+it('does not apply the driver gap rule across different lots', function (): void {
+    $driver = User::factory()->asDriver()->create();
+    $lotA = ParkingLot::factory()->verified()->create([
+        'total_capacity' => 5,
+        'available_spots' => 5,
+    ]);
+    $lotB = ParkingLot::factory()->verified()->create([
+        'total_capacity' => 5,
+        'available_spots' => 5,
+    ]);
+
+    $start = futureQuarterHourStart();
+
+    $this->actingAs($driver)
+        ->post(route('driver.bookings.store', $lotA), bookingPayload($start, 60))
+        ->assertRedirect();
+
+    expect(Booking::count())->toBe(1);
+
+    // The 15-minute gap only scopes to the same lot, so a different lot at the
+    // same time is permitted.
+    $this->actingAs($driver)
+        ->post(route('driver.bookings.store', $lotB), bookingPayload($start, 60))
+        ->assertRedirect();
+
+    expect(Booking::count())->toBe(2);
+});
+
+it('applies the lot-wide 15-minute buffer across different drivers', function (): void {
+    $alice = User::factory()->asDriver()->create();
+    $bob = User::factory()->asDriver()->create();
+    $lot = ParkingLot::factory()->verified()->create([
+        'total_capacity' => 5,
+        'available_spots' => 5,
+    ]);
+
+    $start = futureQuarterHourStart();
+
+    $this->actingAs($alice)
+        ->post(route('driver.bookings.store', $lot), bookingPayload($start, 60, 1))
+        ->assertRedirect();
+
+    // Different driver, different space, same start time — overlapping the
+    // 15-minute buffer enforced across every active booking on the lot.
+    $this->actingAs($bob)
+        ->from(route('driver.bookings.create', $lot))
+        ->post(route('driver.bookings.store', $lot), bookingPayload($start, 60, 2))
+        ->assertSessionHasErrors(['start_time']);
+
+    expect(Booking::count())->toBe(1);
+
+    // Bob can still book once he is at least 15 minutes away from Alice's
+    // booking on a different space.
+    $later = bookingPayload($start, 60, 2, 75);
+    $this->actingAs($bob)
+        ->post(route('driver.bookings.store', $lot), $later)
+        ->assertRedirect();
+
+    expect(Booking::count())->toBe(2);
+});
+
+it('does not apply the lot-wide 15-minute buffer to cancelled bookings', function (): void {
+    $alice = User::factory()->asDriver()->create();
+    $bob = User::factory()->asDriver()->create();
+    $lot = ParkingLot::factory()->verified()->create([
+        'total_capacity' => 5,
+        'available_spots' => 5,
+    ]);
+
+    $start = futureQuarterHourStart();
+
+    $this->actingAs($alice)
+        ->post(route('driver.bookings.store', $lot), bookingPayload($start, 60, 1))
+        ->assertRedirect();
+
+    Booking::query()->first()->update(['status' => BookingStatus::Cancelled->value]);
+
+    // Cancelled bookings do not occupy a buffer slot, so Bob is free to
+    // book the exact same window on a different space.
+    $this->actingAs($bob)
+        ->post(route('driver.bookings.store', $lot), bookingPayload($start, 60, 2))
+        ->assertRedirect();
+
+    expect(Booking::count())->toBe(2);
 });
 
 it('lists only the driver\'s bookings on the my-bookings page', function (): void {

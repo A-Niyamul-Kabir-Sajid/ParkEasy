@@ -36,4 +36,26 @@
                 class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900" />
         </div>
     </div>
+
+    <div>
+        <label for="default_space_size" class="mb-1 block text-sm font-medium">Default space size</label>
+        @php
+            $sizeOptions = [
+                'compact' => 'Compact (motorcycle / small car)',
+                'standard' => 'Standard (sedan)',
+                'large' => 'Large (SUV / van)',
+                'oversize' => 'Oversize (truck / bus)',
+            ];
+            $currentSize = old('default_space_size', $lot->default_space_size ?? 'standard');
+        @endphp
+        <select id="default_space_size" name="default_space_size"
+            class="w-full rounded border border-slate-300 px-3 py-2 text-sm focus:border-slate-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900">
+            @foreach ($sizeOptions as $value => $label)
+                <option value="{{ $value }}" @selected($currentSize === $value)>{{ $label }}</option>
+            @endforeach
+        </select>
+        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
+            Applied to each parking space. You can edit individual spaces later.
+        </p>
+    </div>
 </div>

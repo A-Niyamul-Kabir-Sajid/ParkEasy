@@ -128,7 +128,7 @@ it('updates the parking lot owned by the user', function (): void {
             'total_capacity' => 40,
             'available_spots' => 20,
         ])
-        ->assertRedirect(route('owner.parking-lots.index'));
+        ->assertRedirect(route('owner.parking-lots.show', $lot));
 
     $lot->refresh();
 

@@ -11,6 +11,7 @@ use App\Http\Controllers\Driver\SlotGridController as DriverSlotGridController;
 use App\Http\Controllers\LotOwner\BookingController as LotOwnerBookingController;
 use App\Http\Controllers\LotOwner\HoursController as LotOwnerHoursController;
 use App\Http\Controllers\LotOwner\ParkingLotController as LotOwnerParkingLotController;
+use App\Http\Controllers\LotOwner\ParkingSpaceController as LotOwnerParkingSpaceController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
 
@@ -46,10 +47,16 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/parking-lots', [LotOwnerParkingLotController::class, 'index'])->name('parking-lots.index');
         Route::get('/parking-lots/create', [LotOwnerParkingLotController::class, 'create'])->name('parking-lots.create');
         Route::post('/parking-lots', [LotOwnerParkingLotController::class, 'store'])->name('parking-lots.store');
+        Route::get('/parking-lots/{parking_lot}', [LotOwnerParkingLotController::class, 'show'])->name('parking-lots.show');
         Route::get('/parking-lots/{parking_lot}/edit', [LotOwnerParkingLotController::class, 'edit'])->name('parking-lots.edit');
         Route::put('/parking-lots/{parking_lot}', [LotOwnerParkingLotController::class, 'update'])->name('parking-lots.update');
         Route::delete('/parking-lots/{parking_lot}', [LotOwnerParkingLotController::class, 'destroy'])->name('parking-lots.destroy');
         Route::get('/parking-lots/{parking_lot}/bookings', [LotOwnerBookingController::class, 'index'])->name('parking-lots.bookings');
+
+        Route::get('/parking-lots/{parking_lot}/spaces/{space}/bookings', [LotOwnerParkingSpaceController::class, 'bookings'])->name('parking-lots.spaces.bookings');
+        Route::get('/parking-lots/{parking_lot}/spaces/{space}/edit', [LotOwnerParkingSpaceController::class, 'edit'])->name('parking-lots.spaces.edit');
+        Route::put('/parking-lots/{parking_lot}/spaces/{space}', [LotOwnerParkingSpaceController::class, 'update'])->name('parking-lots.spaces.update');
+        Route::delete('/parking-lots/{parking_lot}/spaces/{space}', [LotOwnerParkingSpaceController::class, 'destroy'])->name('parking-lots.spaces.destroy');
 
         Route::post('/parking-lots/{parking_lot}/hours', [LotOwnerHoursController::class, 'store'])->name('parking-lots.hours.store');
         Route::delete('/parking-lots/{parking_lot}/hours/{hour}', [LotOwnerHoursController::class, 'destroy'])->name('parking-lots.hours.destroy');

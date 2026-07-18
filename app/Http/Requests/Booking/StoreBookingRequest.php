@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests\Booking;
 
+use App\Enums\BookingStatus;
 use App\Enums\ParkingLotVerificationStatus;
 use App\Models\Booking;
 use App\Models\ParkingLot;
@@ -111,6 +112,29 @@ class StoreBookingRequest extends FormRequest
                 $validator->errors()->add(
                     'start_time',
                     'That slot is already booked. Please pick another time or space.',
+                );
+
+                return;
+            }
+
+            // Lot-wide buffer: any active booking at this lot must be at
+            // least 15 minutes away from the requested window. Enforced
+            // across every driver and every space so drivers cannot be
+            // scheduled back-to-back with another driver's booking.
+            $gapStart = $start->copy()->subMinutes(15);
+            $gapEnd = $end->copy()->addMinutes(15);
+
+            $bufferConflict = Booking::query()
+                ->where('parking_lot_id', $lot->id)
+                ->where('status', BookingStatus::Active->value)
+                ->where('start_time', '<', $gapEnd)
+                ->where('end_time', '>', $gapStart)
+                ->exists();
+
+            if ($bufferConflict) {
+                $validator->errors()->add(
+                    'start_time',
+                    'There must be at least a 15-minute gap between any two bookings at this lot.',
                 );
             }
         });

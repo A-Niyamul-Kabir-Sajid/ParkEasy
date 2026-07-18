@@ -2,18 +2,18 @@
 
 namespace App\Enums;
 
-enum ParkingLotVerificationStatus: int
+enum ParkingLotVerificationStatus: string
 {
-    case Pending = 10;
-    case Verified = 20;
-    case Rejected = 30;
+    case Pending = 'pending';
+    case Verified = 'verified';
+    case Rejected = 'rejected';
 
     /**
-     * @return array<int, int>
+     * @return array<int, string>
      */
     public static function values(): array
     {
-        return array_map(static fn (self $case): int => $case->value, self::cases());
+        return array_map(static fn (self $case): string => $case->value, self::cases());
     }
 
     /**

@@ -32,13 +32,61 @@ class BookingController extends Controller
         $window = $parking_lot->operatingWindowFor($date);
         $isOpen = $parking_lot->isOpenOn($date);
 
+        $prefill = $this->resolvePrefill($request, $parking_lot, $today);
+
         return view('driver.bookings.create', [
             'parkingLot' => $parking_lot,
-            'defaultDate' => $today->toDateString(),
+            'defaultDate' => $prefill['date'],
             'slotMinutes' => 15,
             'window' => $window,
             'isOpen' => $isOpen,
+            'prefill' => $prefill,
         ]);
+    }
+
+    /**
+     * Accept ?date=YYYY-MM-DD&space_index=N&start_time=ISO&end_time=ISO from
+     * the public lot show page so drivers land with their slot pre-selected.
+     *
+     * @return array{date: string, space_index: ?int, start_time: ?string, end_time: ?string}
+     */
+    private function resolvePrefill(Request $request, ParkingLot $parking_lot, CarbonImmutable $today): array
+    {
+        $result = [
+            'date' => $today->toDateString(),
+            'space_index' => null,
+            'start_time' => null,
+            'end_time' => null,
+        ];
+
+        $date = (string) $request->query('date', '');
+        if ($date !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) === 1) {
+            try {
+                $parsed = CarbonImmutable::parse($date)->startOfDay();
+                if ($parsed->gte($today->startOfDay())) {
+                    $result['date'] = $parsed->toDateString();
+                }
+            } catch (\Throwable) {
+                // ignore malformed date and fall back to today
+            }
+        }
+
+        $spaceIndex = $request->query('space_index');
+        if (is_numeric($spaceIndex)) {
+            $space = (int) $spaceIndex;
+            if ($space >= 1 && $space <= $parking_lot->spaceCount()) {
+                $result['space_index'] = $space;
+            }
+        }
+
+        foreach (['start_time', 'end_time'] as $key) {
+            $value = $request->query($key);
+            if (is_string($value) && $value !== '') {
+                $result[$key] = $value;
+            }
+        }
+
+        return $result;
     }
 
     public function store(StoreBookingRequest $request, ParkingLot $parking_lot): RedirectResponse

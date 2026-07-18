@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\LotOwner;
 
+use App\Enums\BookingStatus;
 use App\Enums\ParkingLotVerificationStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreParkingLotRequest;
@@ -34,8 +35,9 @@ class ParkingLotController extends Controller
         $data = $request->validated();
         $data['owner_id'] = $request->user()->id;
         $data['verification_status'] = ParkingLotVerificationStatus::Pending->value;
+        $data['default_space_size'] = $data['default_space_size'] ?? 'standard';
 
-        $lot = ParkingLot::create($data);
+        ParkingLot::create($data);
 
         return redirect()
             ->route('owner.parking-lots.index')
@@ -51,6 +53,29 @@ class ParkingLotController extends Controller
         return view('owner.parking-lots.edit', compact('lot'));
     }
 
+    public function show(Request $request, ParkingLot $parking_lot): View
+    {
+        $this->authorize('view', $parking_lot);
+
+        $parking_lot->load([
+            'spaces' => fn ($query) => $query->orderBy('space_index'),
+            'bookings' => fn ($query) => $query->latest('start_time')->limit(50),
+        ]);
+
+        $spaceIds = $parking_lot->spaces->pluck('space_index');
+        $spaceBookings = $parking_lot->bookings()
+            ->whereIn('space_index', $spaceIds)
+            ->where('status', BookingStatus::Active->value)
+            ->where('end_time', '>', now())
+            ->orderBy('start_time')
+            ->get()
+            ->groupBy('space_index');
+
+        $lot = $parking_lot;
+
+        return view('owner.parking-lots.show', compact('lot', 'spaceBookings'));
+    }
+
     public function update(UpdateParkingLotRequest $request, ParkingLot $parking_lot): RedirectResponse
     {
         $this->authorize('update', $parking_lot);
@@ -58,7 +83,7 @@ class ParkingLotController extends Controller
         $parking_lot->update($request->validated());
 
         return redirect()
-            ->route('owner.parking-lots.index')
+            ->route('owner.parking-lots.show', $parking_lot)
             ->with('status', 'Parking lot updated.');
     }
 

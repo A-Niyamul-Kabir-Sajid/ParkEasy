@@ -45,8 +45,7 @@
                 </div>
             </div>
 
-            <div id="slot-picker" data-lot-id="{{ $parkingLot->id }}" data-slot-url="{{ route('driver.bookings.slots', $parkingLot) }}" data-store-url="{{ route('driver.bookings.store', $parkingLot) }}"
-                 class="overflow-hidden rounded border border-slate-800 bg-slate-950 text-slate-100">
+            <div id="slot-picker" data-lot-id="{{ $parkingLot->id }}" data-slot-url="{{ route('driver.bookings.slots', $parkingLot) }}" data-store-url="{{ route('driver.bookings.store', $parkingLot) }}" @if (! empty($prefill['space_index'])) data-prefill-space="{{ (int) $prefill['space_index'] }}" data-prefill-start="{{ $prefill['start_time'] }}" data-prefill-end="{{ $prefill['end_time'] }}" @endif class="overflow-hidden rounded border border-slate-800 bg-slate-950 text-slate-100">
                 <div id="slot-picker-scroll" class="max-h-[420px] overflow-y-auto">
                     <table class="w-full border-separate border-spacing-0 text-sm">
                         <thead id="slot-picker-head" class="sticky top-0 z-20 bg-slate-900">
@@ -82,9 +81,9 @@
                 </div>
             </div>
 
-            <input type="hidden" name="space_index" id="space_index" value="{{ old('space_index') }}">
-            <input type="hidden" name="start_time" id="start_time" value="{{ old('start_time') }}">
-            <input type="hidden" name="end_time" id="end_time" value="{{ old('end_time') }}">
+            <input type="hidden" name="space_index" id="space_index" value="{{ old('space_index', $prefill['space_index']) }}">
+            <input type="hidden" name="start_time" id="start_time" value="{{ old('start_time', $prefill['start_time']) }}">
+            <input type="hidden" name="end_time" id="end_time" value="{{ old('end_time', $prefill['end_time']) }}">
 
             @error('space_index')
                 <p class="text-xs text-rose-600 dark:text-rose-400">{{ $message }}</p>
@@ -178,6 +177,9 @@
 
             let gridData = null;
             let selection = null;
+            const prefillSpace = picker.dataset.prefillSpace ? parseInt(picker.dataset.prefillSpace, 10) : null;
+            const prefillStart = picker.dataset.prefillStart || null;
+            const prefillEnd = picker.dataset.prefillEnd || null;
 
             function formatHM(iso) {
                 return iso.slice(11, 16);
@@ -262,6 +264,25 @@
                     end: firstFree.end,
                 };
                 paintSelection();
+            }
+
+            function applyPrefill() {
+                if (!prefillSpace || !prefillStart || !prefillEnd) {
+                    return;
+                }
+                const target = gridData.spaces.find((s) => s.space_index === prefillSpace);
+                if (!target) {
+                    return;
+                }
+                const cell = target.slots.find((s) => s.start === prefillStart && s.end === prefillEnd);
+                if (!cell || cell.status !== 'free') {
+                    return;
+                }
+                selection = {
+                    space: prefillSpace,
+                    start: prefillStart,
+                    end: prefillEnd,
+                };
             }
 
             function paintSelection() {
@@ -400,6 +421,7 @@
                     const slots = gridData.spaces[0].slots;
                     renderHeader(slots);
                     renderBody(gridData.spaces);
+                    applyPrefill();
                     syncHorizontalScroll();
                     paintSelection();
                 } catch (err) {

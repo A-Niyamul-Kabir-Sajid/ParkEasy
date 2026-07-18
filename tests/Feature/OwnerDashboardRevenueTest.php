@@ -20,6 +20,30 @@ it('shows zero revenue for an owner with no lots', function (): void {
     $response->assertSee('Total lots', false);
 });
 
+it('links each recent lot name on the owner dashboard to its detail page', function (): void {
+    $owner = User::factory()->asOwner()->create();
+    $lot = ParkingLot::factory()->forOwner($owner)->verified()->create(['name' => 'Garage One']);
+
+    $response = $this->actingAs($owner)->get(route('owner.dashboard'));
+
+    $response->assertOk();
+    $response->assertSee(
+        '<a href="'.route('owner.parking-lots.show', $lot).'" class="font-medium underline">Garage One</a>',
+        false,
+    );
+});
+
+it('links the lot heading on the owner lot-bookings page to the lot detail page', function (): void {
+    $owner = User::factory()->asOwner()->create();
+    $lot = ParkingLot::factory()->forOwner($owner)->verified()->create(['name' => 'Garage Two']);
+
+    $response = $this->actingAs($owner)->get(route('owner.parking-lots.bookings', $lot));
+
+    $response->assertOk();
+    $response->assertSee('href="'.route('owner.parking-lots.show', $lot).'"', false);
+    $response->assertSee('View lot details', false);
+});
+
 it('sums lifetime revenue from completed bookings across all of the owner lots', function (): void {
     $owner = User::factory()->asOwner()->create();
     $lotA = ParkingLot::factory()->forOwner($owner)->verified()->create(['hourly_rate' => '100.00']);
