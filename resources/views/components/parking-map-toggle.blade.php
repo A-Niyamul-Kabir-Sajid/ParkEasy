@@ -88,17 +88,18 @@
                     `;
                 }
 
-                function loadIntoContainer(mapEl, emptyEl) {
+                    function loadIntoContainer(mapEl, emptyEl) {
                     // Avoid re-instantiating MapLibre on repeated toggles.
                     const already = mapEl.dataset.mapInitialized === '1';
-                    if (already) {
-                        return;
-                    }
-                    mapEl.dataset.mapInitialized = '1';
+                    // mark initialized flag immediately for first-run
+                    if (!already) mapEl.dataset.mapInitialized = '1';
 
-                    const map = new maplibregl.Map({
-                        container: mapEl,
-                        style: {
+                    // create or reuse the MapLibre instance
+                    let map;
+                    if (!already) {
+                        map = new maplibregl.Map({
+                            container: mapEl,
+                            style: {
                             version: 8,
                             sources: {
                                 osm: {
@@ -113,16 +114,19 @@
                         center: [90.4125, 23.8103],
                         zoom: 12,
                     });
-                    // expose map instance on container for external focus actions
-                    mapEl._mapInstance = map;
-                    map.addControl(new maplibregl.NavigationControl());
-                    map.addControl(
-                        new maplibregl.GeolocateControl({
-                            positionOptions: { enableHighAccuracy: true },
-                            showUserHeading: true,
-                        }),
-                        'top-right',
-                    );
+                        // expose map instance on container for external focus actions
+                        mapEl._mapInstance = map;
+                        map.addControl(new maplibregl.NavigationControl());
+                        map.addControl(
+                            new maplibregl.GeolocateControl({
+                                positionOptions: { enableHighAccuracy: true },
+                                showUserHeading: true,
+                            }),
+                            'top-right',
+                        );
+                    } else {
+                        map = mapEl._mapInstance;
+                    }
 
                     const bounds = new maplibregl.LngLatBounds();
                     let placed = 0;
@@ -130,6 +134,9 @@
                     let clusterPopup = null;
                     // map of lot id -> marker object for quick lookup when focusing
                     mapEl._markersById = {};
+                    // keep references to all markers/popups so we can remove them on re-render
+                    mapEl._allMarkers = [];
+                    mapEl._allPopups = [];
 
                     function pixelDistance(a, b) {
                         const p1 = map.project(a);
@@ -213,14 +220,35 @@
                     }
 
                     function placeMarkers(lots) {
-                        if (clusterMarker) {
-                            clusterMarker.remove();
-                            clusterMarker = null;
+                        // Remove any existing markers/popups we previously added.
+                        try {
+                            // Remove any DOM marker remnants (covers markers created before this code landed)
+                            const container = map.getContainer ? map.getContainer() : document;
+                            const leftover = container.querySelectorAll('.parking-map-marker');
+                            leftover.forEach((el) => {
+                                const wrap = el.closest('.mapboxgl-marker, .maplibregl-marker');
+                                if (wrap && wrap.parentElement) wrap.parentElement.removeChild(wrap);
+                                else if (el.parentElement) el.parentElement.removeChild(el);
+                            });
+                            // Remove any raw popups
+                            const popups = container.querySelectorAll('.maplibregl-popup');
+                            popups.forEach((p) => p.remove());
+                        } catch (e) {}
+
+                        if (Array.isArray(mapEl._allMarkers)) {
+                            mapEl._allMarkers.forEach((m) => {
+                                try { m.remove(); } catch (e) {}
+                            });
                         }
-                        if (clusterPopup) {
-                            clusterPopup.remove();
-                            clusterPopup = null;
+                        if (Array.isArray(mapEl._allPopups)) {
+                            mapEl._allPopups.forEach((p) => {
+                                try { p.remove(); } catch (e) {}
+                            });
                         }
+                        mapEl._allMarkers = [];
+                        mapEl._allPopups = [];
+                        mapEl._markersById = {};
+
                         const clusters = clusterLots(lots, 30);
                         clusters.forEach((cluster) => {
                             if (cluster.lots.length === 1) {
@@ -231,20 +259,25 @@
                                     .setLngLat(cluster.center)
                                     .setPopup(popup)
                                     .addTo(map);
+                                // keep references for cleanup
+                                mapEl._allMarkers.push(marker);
+                                mapEl._allPopups.push(popup);
                                 // attach id for later lookup
                                 try { el.dataset.lotId = String(lot.id ?? ''); } catch (e) {}
                                 if (lot.id) mapEl._markersById[String(lot.id)] = marker;
                                 el.addEventListener('click', (e) => {
                                     e.stopPropagation();
                                     map.flyTo({ center: cluster.center, zoom: Math.max(map.getZoom(), 15), speed: 1.2 });
-                                    if (!popup.isOpen()) marker.togglePopup();
+                                    try { if (!popup.isOpen()) marker.togglePopup(); } catch (er) {}
                                 });
                             } else {
                                 const winner = pickClusterWinner(cluster.lots);
                                 const el = makeMarkerEl(winner, { cluster: cluster.lots.length });
-                                clusterMarker = new maplibregl.Marker({ element: el })
+                                const marker = new maplibregl.Marker({ element: el })
                                     .setLngLat(cluster.center)
                                     .addTo(map);
+                                // track cluster marker so it can be removed later
+                                mapEl._allMarkers.push(marker);
                                 el.title = `${cluster.lots.length} lots here. Cheapest: ${winner.name}`
                                     + ` — ৳${Number(winner.hourly_rate).toFixed(0)}/h`
                                     + (winner.avg_rating !== null ? ` — ★ ${Number(winner.avg_rating).toFixed(1)}` : '')
@@ -255,11 +288,11 @@
                                     const currentZoom = map.getZoom();
                                     const targetZoom = Math.min(currentZoom + 2, effectiveMax);
                                     if (targetZoom >= effectiveMax - 0.01) {
-                                        if (clusterPopup) clusterPopup.remove();
-                                        clusterPopup = new maplibregl.Popup({ offset: 22, maxWidth: '280px' })
+                                        const popup = new maplibregl.Popup({ offset: 22, maxWidth: '280px' })
                                             .setLngLat(cluster.center)
                                             .setHTML(buildClusterPopupHtml(cluster.lots))
                                             .addTo(map);
+                                        mapEl._allPopups.push(popup);
                                     } else {
                                         map.flyTo({
                                             center: cluster.center,

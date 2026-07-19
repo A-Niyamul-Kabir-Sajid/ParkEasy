@@ -16,14 +16,26 @@ it('seeds one admin, two owners, and three drivers with deterministic accounts',
     $this->seed(DatabaseSeeder::class);
 
     expect(User::query()->where('role', UserRole::Admin->value)->count())->toBe(1);
-    expect(User::query()->where('role', UserRole::Owner->value)->count())->toBe(2);
-    expect(User::query()->where('role', UserRole::Driver->value)->count())->toBe(3);
+
+    // Bulk owners/drivers are added on top of the curated accounts; the
+    // contract is that the curated ones are present, not that they're the
+    // only ones.
+    expect(User::query()->where('email', 'admin@parkeasy.test')->count())->toBe(1);
+    expect(User::query()->whereIn('email', ['owner.aisha@parkeasy.test', 'owner.tanvir@parkeasy.test'])->count())->toBe(2);
+    expect(User::query()->whereIn('email', ['driver.rumi@parkeasy.test', 'driver.sabbir@parkeasy.test', 'driver.mehzabin@parkeasy.test'])->count())->toBe(3);
+    expect(User::query()->where('role', UserRole::Owner->value)->count())->toBeGreaterThanOrEqual(2);
+    expect(User::query()->where('role', UserRole::Driver->value)->count())->toBeGreaterThanOrEqual(3);
 });
 
-it('seeds at least one verified lot per owner', function (): void {
+it('seeds at least one verified lot per curated owner', function (): void {
     $this->seed(DatabaseSeeder::class);
 
-    foreach (User::query()->where('role', UserRole::Owner->value)->get() as $owner) {
+    // Only the curated demo owners are guaranteed a curated verified lot —
+    // bulk owners get randomly distributed lots, which may or may not be
+    // verified.
+    $curatedOwnerEmails = ['owner.aisha@parkeasy.test', 'owner.tanvir@parkeasy.test'];
+
+    foreach (User::query()->whereIn('email', $curatedOwnerEmails)->get() as $owner) {
         $verifiedCount = ParkingLot::query()
             ->whereBelongsTo($owner, 'owner')
             ->where('verification_status', ParkingLotVerificationStatus::Verified->value)
@@ -67,14 +79,26 @@ it('creates an active future booking for the upcoming driver', function (): void
     expect($booking->start_time->isFuture())->toBeTrue();
 });
 
-it('is idempotent and can be re-run without duplicating accounts', function (): void {
+it('is idempotent for curated accounts and can be re-run to add another wave of bulk data', function (): void {
     $this->seed(DatabaseSeeder::class);
+    $firstCount = User::query()->count();
+    expect($firstCount)->toBeGreaterThanOrEqual(1 + 2 + 3);
+
     $this->seed(DatabaseSeeder::class);
 
-    expect(User::query()->count())->toBe(1 + 2 + 3);
+    // Curated accounts are still unique — re-running must not duplicate them.
+    expect(User::query()->where('email', 'admin@parkeasy.test')->count())->toBe(1);
+    expect(User::query()->whereIn('email', ['owner.aisha@parkeasy.test', 'owner.tanvir@parkeasy.test'])->count())->toBe(2);
+    expect(User::query()->whereIn('email', ['driver.rumi@parkeasy.test', 'driver.sabbir@parkeasy.test', 'driver.mehzabin@parkeasy.test'])->count())->toBe(3);
+
+    // The second pass is allowed to add a fresh wave of bulk data — assert
+    // it grew but didn't collapse to a single wave.
+    expect(User::query()->count())->toBeGreaterThan($firstCount);
 
     $primary = User::query()->where('email', 'driver.rumi@parkeasy.test')->firstOrFail();
 
+    // Reviews are pinned to the unique (driver_id, parking_lot_id) pair, so
+    // the curated review must remain exactly one.
     expect(Review::query()->whereBelongsTo($primary, 'driver')->count())->toBe(1);
 });
 
