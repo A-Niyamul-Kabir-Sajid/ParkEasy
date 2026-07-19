@@ -1,55 +1,58 @@
 <x-layout title="My bookings">
-    <div class="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-white/5">
         <div>
-            <h1 class="text-2xl font-semibold">My bookings</h1>
-            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                All your reservations, from the next upcoming one to past visits.
+            <h1 class="text-2xl font-black text-white">My Reservations</h1>
+            <p class="mt-1 text-sm text-[#9ca3af]">
+                All your parking space bookings and logs.
             </p>
         </div>
         <x-parking-map-toggle />
     </div>
 
     @if ($bookings->isEmpty())
-        <div class="mt-8 rounded border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
-            You have no bookings yet. <a href="{{ route('parking-lots.browse') }}" class="underline">Find a parking lot</a> to get started.
+        <div class="mt-8 rounded-xl border border-dashed border-white/20 bg-white/5 p-8 text-center text-sm text-[#9ca3af]">
+            <i class="fa-solid fa-receipt text-2xl text-[#06b6d4] mb-2 block"></i>
+            You have no bookings yet. <a href="{{ route('parking-lots.browse') }}" class="text-[#6366f1] hover:underline font-semibold">Find a parking lot</a> to get started.
         </div>
     @else
-        <div class="mt-6 overflow-x-auto rounded border border-slate-200 dark:border-slate-800">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+        <div class="mt-6 overflow-x-auto rounded-xl border border-white/10 bg-[#121824]/40">
+            <table class="data-table-custom">
+                <thead>
                     <tr>
-                        <th class="px-4 py-2 font-medium">Parking lot</th>
-                        <th class="px-4 py-2 font-medium">Start</th>
-                        <th class="px-4 py-2 font-medium">End</th>
-                        <th class="px-4 py-2 font-medium">Status</th>
-                        <th class="px-4 py-2 font-medium text-right">Actions</th>
+                        <th>Parking lot</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>Status</th>
+                        <th class="text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($bookings as $booking)
                         @php
-                            $statusStyles = match ($booking->status) {
-                                App\Enums\BookingStatus::Active => 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-100',
-                                App\Enums\BookingStatus::Cancelled => 'bg-rose-100 text-rose-800 dark:bg-rose-900 dark:text-rose-100',
-                                App\Enums\BookingStatus::Completed => 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200',
-                                default => 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200',
+                            $statusClass = match ($booking->status) {
+                                App\Enums\BookingStatus::Active => 'badge-success',
+                                App\Enums\BookingStatus::Cancelled => 'badge-danger',
+                                App\Enums\BookingStatus::Completed => 'badge-info',
+                                default => 'badge-warning',
                             };
                         @endphp
-                        <tr class="border-t border-slate-200 dark:border-slate-800">
-                            <td class="px-4 py-2">
-                                <a href="{{ route('parking-lots.show', $booking->parkingLot) }}" class="underline">
+                        <tr>
+                            <td>
+                                <a href="{{ route('parking-lots.show', $booking->parkingLot) }}" class="font-bold text-white hover:text-[#6366f1] hover:underline">
                                     {{ $booking->parkingLot?->name ?? 'Lot removed' }}
                                 </a>
                             </td>
-                            <td class="px-4 py-2">{{ $booking->start_time->format('M j, Y g:i A') }}</td>
-                            <td class="px-4 py-2">{{ $booking->end_time->format('M j, Y g:i A') }}</td>
-                            <td class="px-4 py-2">
-                                <span class="inline-flex rounded px-2 py-0.5 text-xs font-medium {{ $statusStyles }}">
+                            <td class="text-xs text-[#9ca3af]">{{ $booking->start_time->format('M j, Y g:i A') }}</td>
+                            <td class="text-xs text-[#9ca3af]">{{ $booking->end_time->format('M j, Y g:i A') }}</td>
+                            <td>
+                                <span class="badge-custom {{ $statusClass }}">
                                     {{ ucfirst($booking->status->name) }}
                                 </span>
                             </td>
-                            <td class="px-4 py-2 text-right">
-                                <a href="{{ route('driver.bookings.show', $booking) }}" class="underline">View</a>
+                            <td class="text-right">
+                                <a href="{{ route('driver.bookings.show', $booking) }}" class="btn-secondary-custom px-3 py-1.5 text-xs font-bold">
+                                    <i class="fa-solid fa-eye"></i> View
+                                </a>
                             </td>
                         </tr>
                     @endforeach
@@ -57,8 +60,58 @@
             </table>
         </div>
 
-        <div class="mt-4">
+        <div class="mt-6" id="bookings-pagination">
             {{ $bookings->links() }}
         </div>
+
+        <script>
+            (function () {
+                const container = document.querySelector('div.overflow-x-auto');
+                const tbody = container.querySelector('tbody');
+                const pager = document.getElementById('bookings-pagination');
+
+                async function loadPage(url) {
+                    try {
+                        const res = await fetch(url, { headers: { Accept: 'application/json' } });
+                        if (!res.ok) throw new Error('Failed');
+                        const json = await res.json();
+                        tbody.innerHTML = '';
+                        (json.data || []).forEach(b => {
+                            const tr = document.createElement('tr');
+                            
+                            let statusBadgeClass = 'badge-warning';
+                            if (b.status.toLowerCase() === 'active') statusBadgeClass = 'badge-success';
+                            if (b.status.toLowerCase() === 'cancelled') statusBadgeClass = 'badge-danger';
+                            if (b.status.toLowerCase() === 'completed') statusBadgeClass = 'badge-info';
+
+                            tr.innerHTML = `
+                                <td><a href="${b.lot_url || '#'}" class="font-bold text-white hover:text-[#6366f1] hover:underline">${b.lot_name}</a></td>
+                                <td class="text-xs text-[#9ca3af]">${new Date(b.start).toLocaleString()}</td>
+                                <td class="text-xs text-[#9ca3af]">${new Date(b.end).toLocaleString()}</td>
+                                <td><span class="badge-custom ${statusBadgeClass}">${b.status}</span></td>
+                                <td class="text-right"><a href="${b.show_url}" class="btn-secondary-custom px-3 py-1.5 text-xs font-bold"><i class="fa-solid fa-eye"></i> View</a></td>
+                            `;
+                            tbody.appendChild(tr);
+                        });
+
+                        // update pager links to point to JSON endpoints
+                        if (pager) {
+                            const links = pager.querySelectorAll('a');
+                            links.forEach(a => {
+                                a.addEventListener('click', (ev) => {
+                                    ev.preventDefault();
+                                    loadPage(a.href);
+                                });
+                            });
+                        }
+                    } catch (e) { console.error(e); alert('Unable to load bookings'); }
+                }
+
+                // hijack initial pager links
+                if (pager) {
+                    pager.querySelectorAll('a').forEach(a => a.addEventListener('click', (ev) => { ev.preventDefault(); loadPage(a.href); }));
+                }
+            })();
+        </script>
     @endif
 </x-layout>

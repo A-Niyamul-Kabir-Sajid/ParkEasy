@@ -102,6 +102,40 @@ it('is idempotent for curated accounts and can be re-run to add another wave of 
     expect(Review::query()->whereBelongsTo($primary, 'driver')->count())->toBe(1);
 });
 
+it('seeds Bangladesh-only lots whose coordinates stay inside the country bounding box', function (): void {
+    $this->seed(DatabaseSeeder::class);
+
+    // The BD layer prefixes the per-run wave tag into the lot name (e.g.
+    // "Cox's Bazar Garage bd2sgv0wn-001"), so we can fish out just the
+    // Bangladesh lots without re-running the bounding-box math first.
+    $bdLots = ParkingLot::query()
+        ->where('name', 'like', '%bd%')
+        ->get();
+
+    // 8 divisions × 6 lots/division default → 48, but the seeder only
+    // creates lots for divisions that resolve to a district this wave,
+    // so we assert a generous lower bound instead of equality.
+    expect($bdLots->count())->toBeGreaterThanOrEqual(8);
+
+    $bdLots->each(function (ParkingLot $lot): void {
+        expect((float) $lot->latitude)->toBeGreaterThanOrEqual(20.5);
+        expect((float) $lot->latitude)->toBeLessThanOrEqual(26.6);
+        expect((float) $lot->longitude)->toBeGreaterThanOrEqual(88.0);
+        expect((float) $lot->longitude)->toBeLessThanOrEqual(92.7);
+    });
+
+    // BD lots tag their division in the description (e.g. "Chattogram
+    // Division"), so confirm more than one division actually shipped this
+    // wave rather than the rotation collapsing to a single district.
+    $divisions = $bdLots
+        ->map(fn (ParkingLot $lot): ?string => preg_match('/([A-Za-z]+)\s+Division\)/', (string) $lot->description, $m) ? $m[1] : null)
+        ->filter()
+        ->unique()
+        ->values();
+
+    expect($divisions->count())->toBeGreaterThan(1);
+});
+
 it('produces available_spots counts that are internally consistent for verified lots', function (): void {
     $this->seed(DatabaseSeeder::class);
 

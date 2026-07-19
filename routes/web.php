@@ -25,6 +25,8 @@ Route::get('/welcome', function () {
 
 Route::get('/parking-lots', [ParkingLotController::class, 'index'])->name('parking-lots.browse');
 Route::get('/parking-lots/{parking_lot}', [ParkingLotController::class, 'show'])->name('parking-lots.show');
+// Public JSON reviews endpoint (used for AJAX "load more" on lot show pages)
+Route::get('/parking-lots/{parking_lot}/reviews', [DriverReviewController::class, 'index'])->name('parking-lots.reviews');
 
 Route::get('/parking-lots-map/data', [DriverMapController::class, 'data'])->name('parking-lots.map-data');
 

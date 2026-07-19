@@ -42,4 +42,32 @@ class ReviewController extends Controller
         return to_route('parking-lots.show', $parking_lot)
             ->with('status', 'Thanks for your review!');
     }
+
+    /**
+     * Return paged reviews for a parking lot as JSON (used by AJAX on public pages).
+     */
+    public function index(Request $request, ParkingLot $parking_lot)
+    {
+        $perPage = max(1, (int) $request->query('per_page', 5));
+        $page = max(1, (int) $request->query('page', 1));
+
+        $query = $parking_lot->reviews()->with('driver')->latest();
+        $paginator = $query->forPage($page, $perPage)->get();
+
+        $data = $paginator->map(function ($r) {
+            return [
+                'id' => $r->id,
+                'driver' => $r->driver?->name ?? 'Anonymous',
+                'rating' => $r->rating,
+                'comment' => $r->comment,
+                'created_at' => $r->created_at->toDateTimeString(),
+            ];
+        });
+
+        return response()->json([
+            'reviews' => $data,
+            'page' => $page,
+            'per_page' => $perPage,
+        ]);
+    }
 }

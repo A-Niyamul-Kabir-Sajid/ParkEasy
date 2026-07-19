@@ -1,67 +1,81 @@
 <x-layout title="Welcome">
-    <section class="rounded border border-slate-200 bg-white p-8 text-center dark:border-slate-800 dark:bg-slate-900">
-        <h1 class="text-3xl font-semibold tracking-tight">Find parking without the hassle</h1>
-        <p class="mx-auto mt-3 max-w-xl text-sm text-slate-600 dark:text-slate-400">
+    <section class="text-center py-10">
+        <h1 class="text-4xl font-extrabold tracking-tight text-white sm:text-5xl leading-tight">
+            Find parking <span class="text-[#6366f1] filter drop-shadow-[0_0_10px_rgba(99,102,241,0.4)]">without the hassle</span>
+        </h1>
+        <p class="mx-auto mt-4 max-w-xl text-base text-[#9ca3af] leading-relaxed">
             ParkEasy helps drivers discover verified parking lots nearby and gives lot owners
             a simple way to list their spots. Browse the available lots and reserve a spot in
             seconds.
         </p>
 
-        <div class="mt-6 flex flex-wrap justify-center gap-3">
+        <div class="mt-8 flex flex-wrap justify-center items-center gap-4">
             <a
                 href="{{ route('parking-lots.browse') }}"
-                class="rounded bg-slate-900 px-5 py-2 text-sm font-medium text-white hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300"
+                class="btn-primary-custom px-6 py-3 font-bold text-sm"
             >
-                Browse parking lots
+                <i class="fa-solid fa-magnifying-glass"></i> Browse parking lots
             </a>
+            
             <x-parking-map-toggle variant="inline-buttons" />
+            
             @guest
                 <a
                     href="{{ route('register') }}"
-                    class="rounded border border-slate-300 px-5 py-2 text-sm font-medium hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+                    class="btn-secondary-custom px-6 py-3 font-bold text-sm"
                 >
-                    Create an account
+                    <i class="fa-solid fa-user-plus"></i> Create an account
                 </a>
             @else
                 <a
                     href="{{ route('dashboard') }}"
-                    class="rounded border border-slate-300 px-5 py-2 text-sm font-medium hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+                    class="btn-secondary-custom px-6 py-3 font-bold text-sm"
                 >
-                    Go to dashboard
+                    <i class="fa-solid fa-gauge-high"></i> Go to dashboard
                 </a>
             @endguest
         </div>
 
         <div
             data-map-container
-            class="mt-4 hidden w-full overflow-hidden rounded border border-slate-200 bg-white" style="height: 420px;"
+            class="mt-8 hidden w-full overflow-hidden rounded-xl border border-white/10 bg-[#121824]/50 shadow-2xl" style="height: 420px;"
         ></div>
 
         <div
             data-map-empty
-            class="mt-4 hidden w-full rounded border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-600"
+            class="mt-8 hidden w-full rounded-xl border border-dashed border-white/20 bg-white/5 px-4 py-12 text-center text-sm text-[#9ca3af]"
         >
+            <i class="fa-solid fa-triangle-exclamation text-2xl text-amber-500 mb-2 block"></i>
             No verified parking lots are available yet.
         </div>
     </section>
 
-    <section class="mt-8 grid gap-4 sm:grid-cols-3">
-        <div class="rounded border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-            <h2 class="text-sm font-semibold">For drivers</h2>
-            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                Search verified parking lots by name and see live availability.
+    <section class="mt-12 grid gap-6 sm:grid-cols-3">
+        <div class="rounded-xl border border-white/10 bg-white/5 p-6 transition-all duration-300 hover:border-white/20 hover:bg-white/10 hover:-translate-y-0.5">
+            <div class="h-10 w-10 rounded-lg bg-[#6366f1]/15 text-[#6366f1] flex items-center justify-center text-lg mb-4 border border-[#6366f1]/20">
+                <i class="fa-solid fa-car"></i>
+            </div>
+            <h2 class="text-base font-bold text-white mb-2">For drivers</h2>
+            <p class="text-sm text-[#9ca3af] leading-relaxed">
+                Search verified parking lots by name, view real-time availability on the map, and book spots.
             </p>
         </div>
-        <div class="rounded border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-            <h2 class="text-sm font-semibold">For lot owners</h2>
-            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                Add your lot, set your hourly rate, and reach more drivers.
+        <div class="rounded-xl border border-white/10 bg-white/5 p-6 transition-all duration-300 hover:border-white/20 hover:bg-white/10 hover:-translate-y-0.5">
+            <div class="h-10 w-10 rounded-lg bg-[#06b6d4]/15 text-[#06b6d4] flex items-center justify-center text-lg mb-4 border border-[#06b6d4]/20">
+                <i class="fa-solid fa-building"></i>
+            </div>
+            <h2 class="text-base font-bold text-white mb-2">For lot owners</h2>
+            <p class="text-sm text-[#9ca3af] leading-relaxed">
+                Add your lot, configure specific spaces, specify opening hours, and monitor booking revenues.
             </p>
         </div>
-        <div class="rounded border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-            <h2 class="text-sm font-semibold">Verified listings</h2>
-            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                Every public lot is reviewed by our admin team before going live.
+        <div class="rounded-xl border border-white/10 bg-white/5 p-6 transition-all duration-300 hover:border-white/20 hover:bg-white/10 hover:-translate-y-0.5">
+            <div class="h-10 w-10 rounded-lg bg-[#10b981]/15 text-[#10b981] flex items-center justify-center text-lg mb-4 border border-[#10b981]/20">
+                <i class="fa-solid fa-shield-check"></i>
+            </div>
+            <h2 class="text-base font-bold text-white mb-2">Verified listings</h2>
+            <p class="text-sm text-[#9ca3af] leading-relaxed">
+                Every public lot goes through admin verification and reviews to ensure safety and security.
             </p>
         </div>
     </section>

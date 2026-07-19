@@ -29,18 +29,21 @@
             <div class="mt-2 grid grid-cols-2 gap-3">
                 @php
                     $roleOptions = [
-                        ['value' => '20', 'name' => 'owner', 'label' => 'Owner', 'hint' => 'List my parking lot'],
-                        ['value' => '30', 'name' => 'driver', 'label' => 'Driver', 'hint' => 'Find parking'],
+                        ['value' => '20', 'name' => 'owner', 'label' => 'Owner', 'hint' => 'List my parking lot', 'icon' => 'fa-building-user'],
+                        ['value' => '30', 'name' => 'driver', 'label' => 'Driver', 'hint' => 'Find parking', 'icon' => 'fa-car-side'],
                     ];
                 @endphp
                 @foreach ($roleOptions as $option)
-                    <label class="flex cursor-pointer flex-col gap-0.5 rounded-md border border-gray-300 dark:border-gray-700 px-3 py-2 text-sm transition has-[:checked]:border-indigo-500 has-[:checked]:bg-indigo-50 dark:has-[:checked]:border-indigo-400 dark:has-[:checked]:bg-indigo-900/40">
+                    <label class="flex cursor-pointer flex-col gap-1 rounded-md border border-white/10 bg-white/5 px-3.5 py-3 text-sm transition-all duration-300 hover:border-white/20 has-[:checked]:border-[#6366f1] has-[:checked]:bg-[#6366f1]/15">
                         <span class="flex items-center gap-2">
                             <input type="radio" name="role" value="{{ $option['value'] }}" {{ (string) old('role', '30') === $option['value'] ? 'checked' : '' }} required
-                                class="border-gray-300 text-indigo-600 focus:ring-indigo-500 dark:border-gray-700 dark:bg-gray-900 dark:focus:ring-indigo-600 dark:focus:ring-offset-gray-800">
-                            <span class="font-semibold">{{ $option['label'] }}</span>
+                                class="border-white/10 bg-white/5 text-[#6366f1] focus:ring-[#6366f1] focus:ring-offset-0">
+                            <span class="font-bold text-white flex items-center gap-1.5">
+                                <i class="fa-solid {{ $option['icon'] }} text-xs text-[#6366f1]"></i>
+                                {{ $option['label'] }}
+                            </span>
                         </span>
-                        <span class="text-xs text-gray-500 dark:text-gray-400">{{ $option['hint'] }}</span>
+                        <span class="text-[11px] text-[#9ca3af] ml-5">{{ $option['hint'] }}</span>
                     </label>
                 @endforeach
             </div>
@@ -70,12 +73,12 @@
             <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
         </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <a class="underline text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 rounded-md focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 dark:focus:ring-offset-gray-800" href="{{ route('login') }}">
+        <div class="flex items-center justify-between mt-6">
+            <a class="underline text-sm text-[#9ca3af] hover:text-white rounded-md focus:outline-none" href="{{ route('login') }}">
                 {{ __('Already registered?') }}
             </a>
 
-            <x-primary-button class="ms-4">
+            <x-primary-button>
                 {{ __('Register') }}
             </x-primary-button>
         </div>

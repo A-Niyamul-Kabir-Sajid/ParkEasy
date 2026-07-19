@@ -19,21 +19,26 @@
     data-map-picker
     data-initial-lat="{{ $initialLat }}"
     data-initial-lng="{{ $initialLng }}"
-    class="space-y-3"
+    class="space-y-4 bg-white/5 p-5 rounded-xl border border-white/10"
 >
-    <h2 class="text-sm font-semibold">Select Parking Lot Location</h2>
+    <h2 class="text-base font-bold text-white flex items-center gap-1.5">
+        <i class="fa-solid fa-map-location-dot text-[#06b6d4]"></i> Select Parking Lot Location
+    </h2>
 
     <div class="flex flex-col gap-2 sm:flex-row">
-        <input
-            type="text"
-            id="searchBox"
-            placeholder="Search a place (e.g. KUET, Dhaka)"
-            class="flex-1 rounded border border-slate-300 bg-white px-3 py-2 text-sm focus:border-slate-500 focus:outline-none dark:border-slate-700 dark:bg-slate-900"
-        >
+        <div class="relative flex-1">
+            <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-gray-500"></i>
+            <input
+                type="text"
+                id="searchBox"
+                placeholder="Search a place (e.g. KUET, Dhaka)"
+                class="w-full rounded border border-white/10 bg-[#0b0f19] pl-9 pr-3 py-2 text-sm text-white focus:border-[#6366f1] focus:ring-0 focus:outline-none"
+            >
+        </div>
         <button
             type="button"
             id="searchLocationBtn"
-            class="rounded border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
+            class="btn-secondary-custom px-4 py-2 text-sm font-semibold shrink-0"
         >
             Search
         </button>
@@ -41,12 +46,13 @@
 
     <div
         id="map"
-        style="height:500px;width:100%;"
+        class="rounded-lg border border-white/10 overflow-hidden shadow-2xl"
+        style="height:400px;width:100%;"
     ></div>
 
     <div class="grid grid-cols-2 gap-4">
         <div>
-            <label for="latitude" class="mb-1 block text-sm font-medium">Latitude</label>
+            <label for="latitude" class="block font-bold text-xs text-[#9ca3af] tracking-wide uppercase mb-1.5">Latitude</label>
             <input
                 type="text"
                 id="latitude"
@@ -54,11 +60,11 @@
                 value="{{ $initialLat }}"
                 required
                 readonly
-                class="block w-full rounded border border-slate-300 bg-slate-100 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                class="block w-full rounded border border-white/10 bg-[#121824]/50 px-3 py-2 text-sm text-gray-400 cursor-not-allowed"
             >
         </div>
         <div>
-            <label for="longitude" class="mb-1 block text-sm font-medium">Longitude</label>
+            <label for="longitude" class="block font-bold text-xs text-[#9ca3af] tracking-wide uppercase mb-1.5">Longitude</label>
             <input
                 type="text"
                 id="longitude"
@@ -66,16 +72,17 @@
                 value="{{ $initialLng }}"
                 required
                 readonly
-                class="block w-full rounded border border-slate-300 bg-slate-100 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-800"
+                class="block w-full rounded border border-white/10 bg-[#121824]/50 px-3 py-2 text-sm text-gray-400 cursor-not-allowed"
             >
         </div>
     </div>
 
-    <p class="text-xs text-slate-500 dark:text-slate-400">
-        Click the map to set the lot's location, or use the locate button. Latitudes must be between -90 and 90, longitudes between -180 and 180.
+    <p class="text-xs text-gray-500 flex items-center gap-1.5 leading-relaxed">
+        <i class="fa-solid fa-circle-question text-xs text-[#6366f1]"></i>
+        Click the map to set the lot's location coordinates. You can also search above or use your device GPS.
     </p>
 
-    <p id="geoError" class="hidden text-xs text-rose-600 dark:text-rose-400" role="alert">
+    <p id="geoError" class="hidden text-xs text-[#ef4444] font-semibold" role="alert">
         Location access was denied or unavailable. You can still pick a spot by clicking the map or searching above.
     </p>
 </div>

@@ -1,150 +1,210 @@
 <x-layout title="{{ $lot->name }}">
-    <div class="mb-4">
-        <a href="{{ route('parking-lots.browse') }}" class="text-sm text-slate-600 hover:underline dark:text-slate-400">
-            &larr; Back to browse
+    <div class="mb-6">
+        <a href="{{ route('parking-lots.browse') }}" class="text-sm text-[#9ca3af] hover:text-white transition duration-150 flex items-center gap-1.5">
+            <i class="fa-solid fa-arrow-left"></i> Back to browse
         </a>
     </div>
 
     <x-parking-lot-summary :lot="$lot">
         <x-slot name="details">
             <dl class="mt-6 grid gap-4 sm:grid-cols-2">
-                <div class="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950">
-                    <dt class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Hourly rate</dt>
-                    <dd class="mt-1 text-lg font-semibold">৳{{ number_format((float) $lot->hourly_rate, 2) }}</dd>
+                <div class="rounded-lg border border-white/5 bg-white/5 p-3.5">
+                    <dt class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">Hourly rate</dt>
+                    <dd class="mt-1 text-lg font-black text-[#06b6d4]">৳{{ number_format((float) $lot->hourly_rate, 2) }}</dd>
                 </div>
-                <div class="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950">
-                    <dt class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Latitude</dt>
-                    <dd class="mt-1 text-sm font-medium">{{ $lot->latitude }}</dd>
+                <div class="rounded-lg border border-white/5 bg-white/5 p-3.5">
+                    <dt class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">Latitude</dt>
+                    <dd class="mt-1 text-sm font-medium text-[#f3f4f6]">{{ $lot->latitude }}</dd>
                 </div>
-                <div class="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950">
-                    <dt class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Capacity</dt>
-                    <dd class="mt-1 text-sm font-medium">{{ (int) $lot->available_spots }} / {{ (int) $lot->total_capacity }}</dd>
+                <div class="rounded-lg border border-white/5 bg-white/5 p-3.5">
+                    <dt class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">Capacity</dt>
+                    <dd id="lot-available-spots" class="mt-1 text-sm font-semibold text-[#10b981]">{{ (int) $lot->available_spots }} / {{ (int) $lot->total_capacity }}</dd>
                 </div>
-                <div class="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950">
-                    <dt class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Longitude</dt>
-                    <dd class="mt-1 text-sm font-medium">{{ $lot->longitude }}</dd>
+                <div class="rounded-lg border border-white/5 bg-white/5 p-3.5">
+                    <dt class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">Longitude</dt>
+                    <dd class="mt-1 text-sm font-medium text-[#f3f4f6]">{{ $lot->longitude }}</dd>
                 </div>
             </dl>
         </x-slot>
 
         <x-slot name="actions">
             <div class="flex flex-wrap items-center gap-3">
-                <button
-                    type="button"
-                    data-toggle-map
-                    data-lot-latitude="{{ $lot->latitude }}"
-                    data-lot-longitude="{{ $lot->longitude }}"
-                    data-lot-id="{{ $lot->id }}"
-                    class="rounded border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-900 hover:bg-slate-100"
-                >
-                    Show on map
-                </button>
-
                 @auth
                     @if (auth()->user()->isDriver())
                         @if ((int) $lot->available_spots > 0)
-                            <a
-                                href="{{ route('driver.bookings.create', $lot) }}"
-                                class="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300"
+                            <button
+                                type="button"
+                                onclick="window.location='{{ route('driver.bookings.create', $lot) }}'"
+                                class="btn-primary-custom px-5 py-2.5 text-xs font-bold"
                             >
-                                Book a slot
-                            </a>
+                                <i class="fa-solid fa-credit-card"></i> Book Spot
+                            </button>
                         @else
-                            <span class="rounded bg-slate-200 px-4 py-2 text-sm font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300">
+                            <span class="badge-custom badge-danger">
                                 No spots available
                             </span>
                         @endif
-                        <a href="{{ route('driver.bookings.index') }}" class="text-sm underline">
+                        <a href="{{ route('driver.bookings.index') }}" class="text-xs text-[#9ca3af] hover:text-white underline font-semibold transition duration-150">
                             My bookings
                         </a>
                     @elseif (auth()->user()->isOwner())
-                        <a href="{{ route('owner.parking-lots.bookings', $lot) }}" class="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300">
-                            View bookings
+                        <a href="{{ route('owner.parking-lots.bookings', $lot) }}" class="btn-primary-custom px-5 py-2.5 text-xs font-bold">
+                            <i class="fa-solid fa-list-check"></i> View bookings
                         </a>
                     @else
-                        <span class="text-sm text-slate-500 dark:text-slate-400">Bookings are only available to drivers.</span>
+                        <span class="text-xs text-[#9ca3af]">Bookings are only available to drivers.</span>
                     @endif
                 @else
-                    <a
-                        href="{{ route('login') }}"
-                        class="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300"
-                    >
-                        Log in to book
-                    </a>
+                    <form action="{{ route('login') }}" method="GET" class="m-0">
+                        <button
+                            type="submit"
+                            class="btn-primary-custom px-5 py-2.5 text-xs font-bold"
+                        >
+                            <i class="fa-solid fa-square-parking"></i> Book Spot
+                        </button>
+                    </form>
                 @endauth
             </div>
         </x-slot>
     </x-parking-lot-summary>
 
-    <div data-map-container class="mt-4 hidden w-full overflow-hidden rounded border border-slate-200 bg-white" style="height: 420px;"></div>
-    <div data-map-empty class="mt-4 hidden w-full rounded border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-600">No parking lots available.</div>
+    <script>
+        // Expose a minimal lot object for map updates
+        window.__parkingLotInfo = {!! json_encode([
+            'id' => $lot->id,
+            'name' => $lot->name,
+            'latitude' => $lot->latitude,
+            'longitude' => $lot->longitude,
+            'hourly_rate' => $lot->hourly_rate,
+            'total_capacity' => $lot->total_capacity,
+            'available_spots' => $lot->available_spots,
+            'show_url' => route('parking-lots.show', $lot),
+        ]) !!};
+            // Reviews: load more handler
+            (function () {
+                const btn = document.getElementById('load-more-reviews');
+                if (!btn) return;
+                let page = 2;
+                btn.addEventListener('click', async () => {
+                    btn.disabled = true;
+                    try {
+                        const url = new URL('{{ route('parking-lots.reviews', $lot) }}', window.location.origin);
+                        url.searchParams.set('page', page);
+                        url.searchParams.set('per_page', 5);
+                        const res = await fetch(url.toString(), { headers: { Accept: 'application/json' } });
+                        if (!res.ok) throw new Error('Failed');
+                        const data = await res.json();
+                        if (!data.reviews || data.reviews.length === 0) {
+                            btn.textContent = 'No more reviews';
+                            return;
+                        }
+                        const ul = document.querySelector('section.mt-8 ul');
+                        data.reviews.forEach(r => {
+                            const li = document.createElement('li');
+                            li.className = 'rounded-lg border border-white/5 bg-white/5 p-4';
+                            li.innerHTML = `<div class="flex items-center justify-between text-sm"><span class="font-bold text-white">${escapeHtml(r.driver)}</span><span class="text-amber-400"><i class="fa-solid fa-star text-xs mr-0.5"></i>${r.rating}</span></div>${r.comment?`<p class="mt-2 text-xs text-[#9ca3af]">${escapeHtml(r.comment)}</p>`:''}`;
+                            ul.appendChild(li);
+                        });
+                        page += 1;
+                    } catch (e) {
+                        console.error(e);
+                        alert('Unable to load more reviews');
+                    } finally { btn.disabled = false; }
+                });
+
+                function escapeHtml(s) { return String(s||'').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":"&#39;"})[c]); }
+            })();
+    </script>
+    
+    <div class="mt-6 flex gap-3">
+        <button
+            type="button"
+            data-toggle-map
+            data-lot-latitude="{{ $lot->latitude }}"
+            data-lot-longitude="{{ $lot->longitude }}"
+            data-lot-id="{{ $lot->id }}"
+            class="btn-secondary-custom px-4 py-2 text-xs font-semibold"
+        >
+            <i class="fa-solid fa-map-location-dot text-[#6366f1]"></i> Show on map
+        </button>
+    </div>
+
+    <div data-map-container data-map-endpoint="{{ route('parking-lots.map-data') }}" data-csrf="{{ csrf_token() }}" class="mt-4 hidden w-full overflow-hidden rounded-lg border border-white/10 bg-[#121824]/50" style="height: 420px;"></div>
+    <div data-map-empty class="mt-4 hidden w-full rounded-lg border border-dashed border-white/20 bg-white/5 px-4 py-8 text-center text-sm text-[#9ca3af]">No parking lots available.</div>
 
     {{-- Ensure parking map scripts are available even when using a custom trigger button above. Hidden instance pushes scripts. --}}
     <div class="hidden">
         <x-parking-map-toggle />
     </div>
 
-
     @php
         $spacesByIndex = $spaces->keyBy('space_index');
     @endphp
-
-    <section class="mt-8 rounded border border-slate-800 bg-slate-950 p-4 text-slate-100">
-        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+    
+    <section class="mt-10 rounded-xl border border-white/10 bg-white/5 p-6">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-4">
             <div>
-                <h2 class="text-lg font-semibold">Parking Spaces</h2>
-                
+                <h2 class="text-xl font-bold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-table-cells text-[#06b6d4]"></i> Parking Spaces Grid
+                </h2>
+                <p class="text-xs text-[#9ca3af] mt-1">Check availability by selecting date/time ranges.</p>
             </div>
-            <div class="flex items-center gap-3 text-sm">
+            <div class="flex flex-wrap items-center gap-3 text-xs">
                 <div class="flex items-center gap-2">
-                    <label for="slot-grid-date-input" class="text-slate-300">Date</label>
+                    <label for="slot-grid-date-input" class="text-[#9ca3af] font-semibold">Date</label>
                     <input
                         id="slot-grid-date-input"
                         name="date"
                         type="date"
                         value="{{ $selectedDate }}"
                         onchange="loadSlotGrid(this.value)"
-                        class="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100"
+                        class="rounded border border-white/10 bg-[#0b0f19] px-2.5 py-1 text-white focus:border-[#6366f1] focus:ring-0 text-xs"
                     />
                 </div>
                 <div class="flex items-center gap-2">
-                    <label for="slot-grid-row-count" class="text-slate-300">Rows</label>
-                    <select id="slot-grid-row-count" onchange="setSlotGridRowCount(this.value)" class="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100">
+                    <label for="slot-grid-row-count" class="text-[#9ca3af] font-semibold">Rows</label>
+                    <select id="slot-grid-row-count" onchange="setSlotGridRowCount(this.value)" class="rounded border border-white/10 bg-[#0b0f19] px-2.5 py-1 text-white focus:border-[#6366f1] focus:ring-0 text-xs">
                         <option value="5">5</option>
                         <option value="10" selected>10</option>
                         <option value="20">20</option>
                         <option value="all">All</option>
                     </select>
+                    <div id="slot-grid-pager" class="ml-2 inline-flex items-center gap-1">
+                        <button id="slot-grid-prev" type="button" class="btn-secondary-custom px-2 py-1 text-xs disabled:opacity-50">&larr;</button>
+                        <span id="slot-grid-page-display" class="font-bold px-1.5 text-white">1</span>
+                        <button id="slot-grid-next" type="button" class="btn-secondary-custom px-2 py-1 text-xs">&rarr;</button>
+                    </div>
                 </div>
-                <span id="slot-grid-loading" class="hidden text-slate-300">Loading...</span>
+                <span id="slot-grid-loading" class="hidden text-sm text-[#06b6d4] font-semibold"><i class="fa-solid fa-spinner animate-spin"></i></span>
             </div>
         </div>
-        <div class="flex flex-wrap items-center gap-3 text-xs">
-            <span class="inline-flex items-center gap-1">
-                <span class="inline-block h-3 w-3 rounded-sm" style="background-color: #275f46;"></span> Free
+        
+        <div class="flex flex-wrap items-center gap-4 text-xs mb-5 py-2 border-y border-white/5">
+            <span class="inline-flex items-center gap-1.5 text-[#9ca3af]">
+                <span class="inline-block h-3.5 w-3.5 rounded bg-[#275f46] border border-[#275f46]/30"></span> Free Slot
             </span>
-            <span class="inline-flex items-center gap-1">
-                <span class="inline-block h-3 w-3 rounded-sm bg-rose-700"></span> Booked
+            <span class="inline-flex items-center gap-1.5 text-[#9ca3af]">
+                <span class="inline-block h-3.5 w-3.5 rounded bg-rose-700 border border-rose-800"></span> Booked Slot
             </span>
-            <span class="inline-flex items-center gap-1">
-                <span class="inline-block h-3 w-3 rounded-sm bg-slate-700"></span> Closed / Past
+            <span class="inline-flex items-center gap-1.5 text-[#9ca3af]">
+                <span class="inline-block h-3.5 w-3.5 rounded bg-slate-700 border border-slate-800"></span> Closed / Past
             </span>
         </div>
 
-        <div id="slot-grid-scroll-container" class="overflow-x-auto overflow-y-auto mt-4">
-            <table id="slot-grid-table" class="border-separate border-spacing-0 text-sm" style="width: max-content;">
+        <div id="slot-grid-scroll-container" data-slot-endpoint="{{ route('driver.bookings.slots', $lot) }}" data-store-url-template="{{ route('driver.bookings.store', $lot) }}" class="overflow-x-auto overflow-y-auto mt-4 rounded-lg border border-white/10 bg-[#121824]/40">
+            <table id="slot-grid-table" class="border-separate border-spacing-0 text-xs w-full" style="width: max-content;">
                 <thead>
                     <tr>
-                        <th class="sticky left-0 top-0 z-30 border-r border-slate-800 bg-slate-900 px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide" style="width: 192px; min-width: 192px; border-bottom-width: 3px;">
-                            Space
+                        <th class="sticky left-0 top-0 z-30 border-r border-white/10 bg-[#121824] px-4 py-3 text-left text-xs font-bold uppercase tracking-wider text-[#9ca3af]" style="width: 192px; min-width: 192px; border-bottom-width: 2px;">
+                            Space Index
                         </th>
                         @foreach ($slotGrid['spaces'][0]['slots'] ?? [] as $slot)
-                            <th class="sticky top-0 z-20 border-r border-slate-800 bg-slate-900 px-2 py-2 text-center text-xs font-semibold uppercase tracking-wide tabular-nums overflow-hidden" style="width: 50px; min-width: 50px; border-bottom-width: 3px;">
+                            <th class="sticky top-0 z-20 border-r border-white/10 bg-[#121824] px-2 py-3 text-center text-xs font-bold uppercase tracking-wider text-[#9ca3af] tabular-nums" style="width: 60px; min-width: 60px; border-bottom-width: 2px;">
                                 {{ \Illuminate\Support\Str::substr($slot['start'], 11, 5) }}
                             </th>
                         @endforeach
-                        <th class="sticky right-0 top-0 z-30 border-slate-800 bg-slate-900 px-2 py-2 text-xs font-semibold uppercase tracking-wide" style="width: 144px; min-width: 144px; border-bottom-width: 3px;">
-                            Actions
+                        <th class="sticky right-0 top-0 z-30 border-white/10 bg-[#121824] px-3 py-3 text-xs font-bold uppercase tracking-wider text-[#9ca3af]" style="width: 144px; min-width: 144px; border-bottom-width: 2px;">
+                            Instant Booking
                         </th>
                     </tr>
                 </thead>
@@ -160,53 +220,51 @@
                                 }
                             }
                         @endphp
-                        <tr>
-                            <td class="sticky left-0 z-10 border-r border-slate-800 bg-slate-900 px-3 py-2 text-xs font-semibold" style="width: 192px; min-width: 192px; border-bottom-width: 3px;">
+                        <tr class="hover:bg-white/5 transition duration-150">
+                            <td class="sticky left-0 z-10 border-r border-white/10 bg-[#121824] px-4 py-3 text-xs font-bold text-white" style="width: 192px; min-width: 192px; border-bottom-width: 1px;">
                                 <div>{{ $space['label'] }}</div>
-                                <div class="mt-1 text-[11px] text-slate-400">
+                                <div class="mt-1 text-[10px] text-[#9ca3af] font-medium">
                                     Size: {{ $spaceInfo?->size ?? 'standard' }} · {{ $spaceInfo?->status?->label() ?? 'Open' }}
                                 </div>
                             </td>
 
                             @foreach ($space['slots'] as $slot)
                                 <td @class([
-                                    'border-r border-slate-800 px-2 py-2 text-center text-xs tabular-nums overflow-hidden',
-                                    'bg-rose-700 text-rose-50' => $slot['status'] === 'booked',
-                                    'bg-slate-700 text-slate-400' => in_array($slot['status'], ['closed', 'past'], true),
-                                ]) style="@if ($slot['status'] === 'free')background-color: #275f46; color: #f1f5f9;@endif width: 50px; min-width: 50px; border-bottom-width: 3px;">
+                                    'border-r border-white/10 px-2 py-3 text-center text-xs font-semibold tabular-nums',
+                                    'bg-rose-700/80 text-rose-100 border-b border-white/10' => $slot['status'] === 'booked',
+                                    'bg-slate-700/80 text-[#9ca3af] border-b border-white/10' => in_array($slot['status'], ['closed', 'past'], true),
+                                ]) style="@if ($slot['status'] === 'free')background-color: #275f46; color: #f1f5f9; border-bottom: 1px solid rgba(255,255,255,0.1);@endif width: 60px; min-width: 60px;">
                                     @if ($slot['status'] === 'booked')
                                         Booked
                                     @endif
                                 </td>
                             @endforeach
 
-                            <td class="sticky right-0 z-10 border-b border-slate-800 bg-slate-900 px-2 py-2 text-center" style="width: 144px; min-width: 144px;">
+                            <td class="sticky right-0 z-10 border-b border-white/10 bg-[#121824] px-3 py-3 text-center" style="width: 144px; min-width: 144px;">
                                 @if ($firstFree !== null)
                                     @auth
                                         @if (auth()->user()->isDriver())
-                                            <a
-                                                href="{{ route('driver.bookings.create', ['parking_lot' => $lot, 'date' => $slotGrid['date'], 'space_index' => $space['space_index'], 'start_time' => $firstFree['start'], 'end_time' => $firstFree['end']]) }}"
-                                                class="inline-block rounded bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-700"
+                                            <button
+                                                type="button"
+                                                class="inline-block ajax-book-btn rounded bg-[#6366f1] hover:bg-[#4f46e5] px-3 py-1.5 text-xs font-bold text-white transition duration-150 cursor-pointer shadow-md"
+                                                data-store-url="{{ route('driver.bookings.store', $lot) }}"
+                                                data-date="{{ $slotGrid['date'] ?? $selectedDate }}"
+                                                data-space-index="{{ $space['space_index'] }}"
+                                                data-start="{{ $firstFree['start'] }}"
+                                                data-end="{{ $firstFree['end'] }}"
                                             >
                                                 Book
-                                            </a>
+                                            </button>
                                         @else
-                                            <span class="inline-block rounded bg-slate-700 px-3 py-1 text-xs font-medium text-slate-400">
-                                                Drivers only
-                                            </span>
+                                            <span class="inline-block rounded bg-white/5 border border-white/10 px-2.5 py-1 text-[10px] font-semibold text-[#9ca3af]">Not a driver</span>
                                         @endif
                                     @else
-                                        <a
-                                            href="{{ route('login') }}"
-                                            class="inline-block rounded bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-700"
-                                        >
-                                            Book
-                                        </a>
+                                        <form action="{{ route('login') }}" method="GET" class="m-0">
+                                            <button type="submit" class="inline-block rounded bg-white/5 border border-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/10">BOOK</button>
+                                        </form>
                                     @endauth
                                 @else
-                                    <span class="inline-block rounded bg-slate-700 px-3 py-1 text-xs font-medium text-slate-400">
-                                        Full
-                                    </span>
+                                    <span class="inline-block rounded bg-white/5 border border-white/10 px-2.5 py-1 text-[10px] font-semibold text-[#9ca3af]">Full</span>
                                 @endif
                             </td>
                         </tr>
@@ -214,283 +272,19 @@
                 </tbody>
             </table>
         </div>
+
+        {{-- Minimal booking confirmation modal expected by slot-grid.js --}}
+        <div id="booking-modal" class="hidden fixed inset-0 z-50 items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+            <div class="glass-card max-w-md w-full p-6 shadow-2xl relative border border-white/10">
+                <h3 class="text-base font-bold text-white mb-3 flex items-center gap-1.5">
+                    <i class="fa-solid fa-circle-question text-[#6366f1]"></i> Confirm Booking Slot
+                </h3>
+                <div id="booking-modal-details" class="mb-6 text-sm text-[#9ca3af] leading-relaxed"></div>
+                <div class="flex justify-end gap-3 pt-4 border-t border-white/5">
+                    <button id="booking-modal-cancel" class="btn-secondary-custom px-4 py-2 text-xs font-bold">Cancel</button>
+                    <button id="booking-modal-confirm" class="btn-primary-custom px-4 py-2 text-xs font-bold">Confirm</button>
+                </div>
+            </div>
+        </div>
     </section>
-
-    @php
-        $recentReviews = $lot->reviews()->with('driver')->latest()->limit(5)->get();
-    @endphp
-
-    @if ($recentReviews->isNotEmpty())
-        <section class="mt-8">
-            <div><h2 class="text-lg font-semibold">Recent reviews</h2></div>
-            
-            <ul class="mt-3 space-y-3">
-                @foreach ($recentReviews as $review)
-                    <li class="rounded border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
-                        <div class="flex items-center justify-between text-sm">
-                            <span class="font-medium">{{ $review->driver?->name ?? 'Anonymous' }}</span>
-                            <span class="text-amber-500" aria-label="Rating">
-                                @for ($i = 1; $i <= 5; $i++)
-                                    <span @class(['text-slate-300 dark:text-slate-600' => $i > $review->rating])>&#9733;</span>
-                                @endfor
-                            </span>
-                        </div>
-                        @if ($review->comment)
-                            <p class="mt-2 text-sm text-slate-700 dark:text-slate-300">{{ $review->comment }}</p>
-                        @endif
-                    </li>
-                @endforeach
-            </ul>
-        </section>
-    @endif
-    <script>
-        let slotGridRowLimit = 10;
-
-        function setSlotGridRowCount(value) {
-            slotGridRowLimit = value === 'all' ? Infinity : Number(value);
-            updateSlotGridScrollHeight();
-        }
-
-        function updateSlotGridScrollHeight() {
-            const container = document.getElementById('slot-grid-scroll-container');
-            const table = document.getElementById('slot-grid-table');
-            if (! container || ! table) {
-                return;
-            }
-
-            const firstRow = table.querySelector('tbody tr');
-            const header = table.querySelector('thead');
-            if (! firstRow || ! header) {
-                container.style.maxHeight = 'none';
-                return;
-            }
-
-            const rowHeight = firstRow.getBoundingClientRect().height;
-            const headerHeight = header.getBoundingClientRect().height;
-            if (slotGridRowLimit === Infinity) {
-                container.style.maxHeight = 'none';
-            } else {
-                container.style.maxHeight = `${Math.ceil(headerHeight + rowHeight * slotGridRowLimit)}px`;
-            }
-        }
-
-        async function loadSlotGrid(date) {
-            const loading = document.getElementById('slot-grid-loading');
-            const table = document.getElementById('slot-grid-table');
-
-            if (! table) {
-                return;
-            }
-
-            loading.classList.remove('hidden');
-
-            try {
-                const url = new URL("{{ route('driver.bookings.slots', $lot) }}", window.location.origin);
-                url.searchParams.set('date', date);
-
-                const response = await fetch(url.toString(), {
-                    headers: {
-                        Accept: 'application/json',
-                    },
-                });
-
-                if (! response.ok) {
-                    throw new Error('Failed to load availability.');
-                }
-
-                const slotGrid = await response.json();
-                renderSlotGrid(slotGrid);
-                updateSlotGridScrollHeight();
-            } catch (error) {
-                console.error(error);
-                alert('Unable to load availability for the selected date.');
-            } finally {
-                loading.classList.add('hidden');
-            }
-        }
-
-        function renderSlotGrid(slotGrid) {
-            const table = document.getElementById('slot-grid-table');
-            const slotGridContainer = document.getElementById('slot-grid-scroll-container');
-            const thead = table.querySelector('thead');
-            const tbody = table.querySelector('tbody');
-
-            const headerRows = thead.querySelectorAll('tr');
-            const firstHeader = headerRows[0];
-            const secondHeader = headerRows[1];
-
-            firstHeader.innerHTML = `
-                <th class="sticky left-0 top-0 z-30 w-48 border-r border-slate-800 bg-slate-900 px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide" rowspan="2" style="border-bottom-width: 3px;">
-                    Space
-                </th>
-                <th class="sticky top-0 z-20 border-slate-800 bg-slate-900 px-2 py-2 text-center text-xs font-semibold uppercase tracking-wide" colspan="${slotGrid.spaces[0]?.slots.length ?? 0}" style="border-bottom-width: 3px;">
-                    ${slotGrid.date}
-                </th>
-                <th class="sticky right-0 top-0 z-30 w-36 border-slate-800 bg-slate-900 px-2 py-2 text-xs font-semibold uppercase tracking-wide" rowspan="2" style="border-bottom-width: 3px;">
-                    Actions
-                </th>
-            `;
-
-            let slotHeaders = '';
-            for (const slot of slotGrid.spaces[0]?.slots ?? []) {
-                slotHeaders += `
-                    <th class="sticky top-0 z-10 border-r border-slate-800 bg-slate-900 px-2 py-2 text-xs font-medium tabular-nums" style="border-bottom-width: 3px;">
-                        ${slot.start.slice(11, 16)}
-                    </th>
-                `;
-            }
-            secondHeader.innerHTML = slotHeaders;
-
-            // ensure the second header row sits below the first header row to avoid overlap
-            const firstHeaderHeight = firstHeader.getBoundingClientRect().height;
-            secondHeader.querySelectorAll('th').forEach(th => {
-                th.style.top = `${firstHeaderHeight}px`;
-                // make sure slot headers sit under the date header but above body cells
-                th.style.zIndex = '20';
-            });
-
-            // enable horizontal scrolling when mouse is over the header (translate wheel vertical -> horizontal)
-            const tableHead = table.querySelector('thead');
-            if (tableHead && slotGridContainer && tableHead.dataset.hScrollBound !== '1') {
-                tableHead.addEventListener('wheel', (event) => {
-                    // only intercept vertical wheel events to convert to horizontal
-                    if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
-                        event.preventDefault();
-                        slotGridContainer.scrollLeft += event.deltaY > 0 ? 50 : -50;
-                    }
-                }, { passive: false });
-                tableHead.dataset.hScrollBound = '1';
-            }
-
-            const bookingBase = `{{ route('driver.bookings.create', $lot) }}`;
-            let bodyRows = '';
-            for (const space of slotGrid.spaces) {
-                let firstFree = null;
-                for (const slot of space.slots) {
-                    if (slot.status === 'free') {
-                        firstFree = slot;
-                        break;
-                    }
-                }
-
-                let cells = '';
-                for (const slot of space.slots) {
-                    const classes = [
-                        'border-r',
-                        'border-slate-800',
-                        'px-2',
-                        'py-2',
-                        'text-center',
-                        'text-xs',
-                        'tabular-nums',
-                        slot.status === 'free' ? 'bg-emerald-500 text-emerald-950' : '',
-                        slot.status === 'booked' ? 'bg-rose-700 text-rose-50' : '',
-                        ['closed', 'past'].includes(slot.status) ? 'bg-slate-700 text-slate-400' : '',
-                    ].filter(Boolean).join(' ');
-
-                    let style = `width: 50px; min-width: 50px; border-bottom-width: 3px;`;
-                    if (slot.status === 'free') {
-                        style = `background-color: #275f46; color: #f1f5f9; ${style}`;
-                    }
-
-                    cells += `<td class="${classes}" style="${style}">${slot.status === 'booked' ? 'Booked' : ''}</td>`;
-                }
-
-                const action = firstFree !== null
-                    ? `<a href="${bookingBase}?${new URLSearchParams({ date: slotGrid.date, space_index: space.space_index, start_time: firstFree.start, end_time: firstFree.end }).toString()}" class="inline-block rounded bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-700">Book</a>`
-                    : '<span class="inline-block rounded bg-slate-700 px-3 py-1 text-xs font-medium text-slate-400">Full</span>';
-
-                bodyRows += `
-                    <tr>
-                        <td class="sticky left-0 z-10 border-b border-slate-800 bg-slate-900 px-3 py-2 text-xs font-semibold">
-                            <div>${space.label}</div>
-                        </td>
-                        ${cells}
-                        <td class="sticky right-0 z-10 border-b border-slate-800 bg-slate-900 px-2 py-2 text-center">
-                            ${action}
-                        </td>
-                    </tr>
-                `;
-            }
-
-            tbody.innerHTML = bodyRows;
-            updateSlotGridScrollHeight();
-        }
-
-        // Enable horizontal scrolling with mouse wheel and sync header
-        const slotGridContainer = document.getElementById('slot-grid-scroll-container');
-        if (slotGridContainer) {
-            slotGridContainer.style.cursor = 'grab';
-
-            slotGridContainer.addEventListener('wheel', (event) => {
-                if (event.shiftKey || event.deltaY === 0) {
-                    event.preventDefault();
-                    slotGridContainer.scrollLeft += (event.deltaY || event.deltaX) > 0 ? 50 : -50;
-                }
-            }, { passive: false });
-
-            // also bind wheel on the static table header so wheel over the header scrolls horizontally
-            const staticTableHead = document.querySelector('#slot-grid-table thead');
-            if (staticTableHead && staticTableHead.dataset.hScrollBound !== '1') {
-                staticTableHead.addEventListener('wheel', (event) => {
-                    if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
-                        event.preventDefault();
-                        slotGridContainer.scrollLeft += event.deltaY > 0 ? 50 : -50;
-                    }
-                }, { passive: false });
-                staticTableHead.dataset.hScrollBound = '1';
-            }
-
-            // Click-and-drag / touch panning using Pointer Events for reliability
-            let isPointerDown = false;
-            let pointerId = null;
-            let startX = 0;
-            let scrollLeftStart = 0;
-
-            slotGridContainer.addEventListener('pointerdown', (e) => {
-                if (!e.isPrimary) return;
-                isPointerDown = true;
-                pointerId = e.pointerId;
-                slotGridContainer.setPointerCapture(pointerId);
-                slotGridContainer.style.cursor = 'grabbing';
-                startX = e.clientX;
-                scrollLeftStart = slotGridContainer.scrollLeft;
-                document.body.style.userSelect = 'none';
-            });
-
-            slotGridContainer.addEventListener('pointermove', (e) => {
-                if (!isPointerDown || e.pointerId !== pointerId) return;
-                const dx = e.clientX - startX;
-                slotGridContainer.scrollLeft = scrollLeftStart - dx;
-            });
-
-            function endPointerDrag(e) {
-                if (!isPointerDown) return;
-                isPointerDown = false;
-                try { slotGridContainer.releasePointerCapture(pointerId); } catch (err) {}
-                pointerId = null;
-                slotGridContainer.style.cursor = 'grab';
-                document.body.style.userSelect = '';
-            }
-
-            slotGridContainer.addEventListener('pointerup', endPointerDrag);
-            slotGridContainer.addEventListener('pointercancel', endPointerDrag);
-        }
-
-        document.addEventListener('DOMContentLoaded', () => {
-            updateSlotGridScrollHeight();
-            // fallback: ensure header wheel listener is attached after DOM is ready
-            const sc = document.getElementById('slot-grid-scroll-container');
-            const th = document.querySelector('#slot-grid-table thead');
-            if (th && sc && th.dataset.hScrollBound !== '1') {
-                th.addEventListener('wheel', (event) => {
-                    if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
-                        event.preventDefault();
-                        sc.scrollLeft += event.deltaY > 0 ? 50 : -50;
-                    }
-                }, { passive: false });
-                th.dataset.hScrollBound = '1';
-            }
-        });
-    </script>
 </x-layout>

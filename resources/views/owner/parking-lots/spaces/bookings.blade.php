@@ -1,77 +1,79 @@
 <x-layout title="Bookings for Space #{{ $space->space_index }}">
-    <div class="mb-4">
-        <a href="{{ route('owner.parking-lots.show', $parkingLot) }}" class="text-sm text-slate-600 hover:underline dark:text-slate-400">
-            &larr; Back to {{ $parkingLot->name }}
+    <div class="mb-6">
+        <a href="{{ route('owner.parking-lots.show', $parkingLot) }}" class="text-sm text-[#9ca3af] hover:text-white transition duration-150 flex items-center gap-1.5">
+            <i class="fa-solid fa-arrow-left"></i> Back to {{ $parkingLot->name }}
         </a>
     </div>
 
-    <x-parking-lot-summary :lot="$parkingLot" :title="'Space #'.$space->space_index">
+    <x-parking-lot-summary :lot="$parkingLot" :title="'Space #' . $space->space_index">
         <x-slot name="details">
-            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                Bookings on space #{{ $space->space_index }} at
-                <a href="{{ route('owner.parking-lots.show', $parkingLot) }}" class="underline">{{ $parkingLot->name }}</a>.
-            </p>
+            <div class="mt-4 text-xs text-[#9ca3af]">
+                Bookings specifically on space #{{ $space->space_index }} at
+                <a href="{{ route('owner.parking-lots.show', $parkingLot) }}" class="font-bold text-[#6366f1] hover:underline">{{ $parkingLot->name }}</a>.
+            </div>
         </x-slot>
 
         <x-slot name="actions">
-            <a href="{{ route('owner.parking-lots.spaces.edit', ['parking_lot' => $parkingLot, 'space' => $space]) }}"
-                class="rounded border border-slate-300 px-3 py-1.5 text-sm underline dark:border-slate-700">
-                Edit space
-            </a>
-            <a href="{{ route('owner.parking-lots.bookings', $parkingLot) }}"
-                class="rounded border border-slate-300 px-3 py-1.5 text-sm underline dark:border-slate-700">
-                All lot bookings
-            </a>
+            <div class="flex items-center gap-3">
+                <a href="{{ route('owner.parking-lots.spaces.edit', ['parking_lot' => $parkingLot, 'space' => $space]) }}"
+                    class="btn-secondary-custom px-4 py-2 text-xs font-bold">
+                    <i class="fa-solid fa-pen-to-square"></i> Edit Space
+                </a>
+                <a href="{{ route('owner.parking-lots.bookings', $parkingLot) }}"
+                    class="btn-primary-custom px-4 py-2 text-xs font-bold">
+                    <i class="fa-solid fa-receipt"></i> All Lot Bookings
+                </a>
+            </div>
         </x-slot>
     </x-parking-lot-summary>
 
     @if ($bookings->isEmpty())
-        <div class="rounded border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
-            No bookings yet for space #{{ $space->space_index }}.
+        <div class="mt-8 rounded-xl border border-dashed border-white/20 bg-white/5 p-8 text-center text-sm text-[#9ca3af]">
+            No bookings logged yet for space #{{ $space->space_index }}.
         </div>
     @else
-        <div class="overflow-x-auto rounded border border-slate-200 dark:border-slate-800">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+        <div class="mt-8 overflow-x-auto rounded-xl border border-white/10 bg-[#121824]/40">
+            <table class="data-table-custom">
+                <thead>
                     <tr>
-                        <th class="px-4 py-2 font-medium">#</th>
-                        <th class="px-4 py-2 font-medium">Driver</th>
-                        <th class="px-4 py-2 font-medium">Start</th>
-                        <th class="px-4 py-2 font-medium">End</th>
-                        <th class="px-4 py-2 font-medium">Duration</th>
-                        <th class="px-4 py-2 font-medium">Total</th>
-                        <th class="px-4 py-2 font-medium">Status</th>
+                        <th>Booking ID</th>
+                        <th>Driver</th>
+                        <th>Start</th>
+                        <th>End</th>
+                        <th>Duration</th>
+                        <th>Status</th>
+                        <th class="text-right">Total Cost</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($bookings as $booking)
                         @php
-                            $statusStyles = match ($booking->status) {
-                                App\Enums\BookingStatus::Active => 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-100',
-                                App\Enums\BookingStatus::Cancelled => 'bg-rose-100 text-rose-800 dark:bg-rose-900 dark:text-rose-100',
-                                App\Enums\BookingStatus::Completed => 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200',
-                                default => 'bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200',
+                            $statusClass = match ($booking->status) {
+                                App\Enums\BookingStatus::Active => 'badge-success',
+                                App\Enums\BookingStatus::Cancelled => 'badge-danger',
+                                App\Enums\BookingStatus::Completed => 'badge-info',
+                                default => 'badge-warning',
                             };
                         @endphp
-                        <tr class="border-t border-slate-200 dark:border-slate-800">
-                            <td class="px-4 py-2">#{{ $booking->id }}</td>
-                            <td class="px-4 py-2">{{ $booking->driver?->name ?? 'Driver removed' }}</td>
-                            <td class="px-4 py-2">{{ $booking->start_time->format('M j, Y g:i A') }}</td>
-                            <td class="px-4 py-2">{{ $booking->end_time->format('M j, Y g:i A') }}</td>
-                            <td class="px-4 py-2">{{ number_format($booking->hours(), 1) }} h</td>
-                            <td class="px-4 py-2">&#2547;{{ number_format($booking->totalCost(), 2) }}</td>
-                            <td class="px-4 py-2">
-                                <span class="inline-flex rounded px-2 py-0.5 text-xs font-medium {{ $statusStyles }}">
+                        <tr>
+                            <td class="font-bold text-white">#{{ $booking->id }}</td>
+                            <td class="text-white">{{ $booking->driver?->name ?? 'Driver removed' }}</td>
+                            <td class="text-xs text-[#9ca3af]">{{ $booking->start_time->format('M j, Y g:i A') }}</td>
+                            <td class="text-xs text-[#9ca3af]">{{ $booking->end_time->format('M j, Y g:i A') }}</td>
+                            <td class="text-sm font-semibold text-white">{{ number_format($booking->hours(), 1) }} hrs</td>
+                            <td>
+                                <span class="badge-custom {{ $statusClass }}">
                                     {{ ucfirst($booking->status->name) }}
                                 </span>
                             </td>
+                            <td class="text-right font-black text-[#06b6d4]">&#2547;{{ number_format($booking->totalCost(), 2) }}</td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
         </div>
 
-        <div class="mt-4">
+        <div class="mt-6">
             {{ $bookings->links() }}
         </div>
     @endif

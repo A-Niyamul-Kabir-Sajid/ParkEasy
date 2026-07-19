@@ -5,82 +5,119 @@
         $revenue = $revenue ?? ['lifetime' => 0.0, 'this_month' => 0.0, 'completed_bookings' => 0, 'upcoming_bookings' => 0];
     @endphp
 
-    <div class="mb-6 flex items-center justify-between">
+    <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-white/5">
         <div>
-            <h1 class="text-2xl font-semibold">Owner dashboard</h1>
-            <p class="text-sm text-slate-600 dark:text-slate-400">
-                Welcome back, {{ $owner->name }}. Manage your parking lots and reservations here.
+            <h1 class="text-2xl font-black text-white">Owner Dashboard</h1>
+            <p class="text-sm text-[#9ca3af] mt-1">
+                Welcome back, {{ $owner->name }}. Manage your parking spaces, check live bookings, and review revenue reports.
             </p>
         </div>
         <a href="{{ route('owner.parking-lots.create') }}"
-            class="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300">
-            + New parking lot
+            class="btn-primary-custom px-4 py-2.5 text-xs font-bold shrink-0">
+            <i class="fa-solid fa-plus"></i> Add Parking Lot
         </a>
     </div>
 
-    <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div class="rounded border border-emerald-300 bg-emerald-50 p-4 dark:border-emerald-700 dark:bg-emerald-950">
-            <div class="text-xs uppercase tracking-wide text-emerald-700 dark:text-emerald-300">Lifetime revenue</div>
-            <div class="mt-1 text-2xl font-semibold text-emerald-900 dark:text-emerald-100">
-                &#2547;{{ number_format((float) $revenue['lifetime'], 2) }}
+    <!-- Metrics Grid -->
+    <div class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <!-- Metric 1: Lifetime revenue -->
+        <div class="glass-card metric-card">
+            <div class="metric-icon-box bg-emerald-500/10 text-emerald-400 border-emerald-500/20">
+                <i class="fa-solid fa-sack-dollar text-xl"></i>
             </div>
-            <p class="mt-1 text-xs text-emerald-700 dark:text-emerald-300">
-                From {{ (int) $revenue['completed_bookings'] }} completed {{ \Illuminate\Support\Str::plural('booking', (int) $revenue['completed_bookings']) }}.
-            </p>
-        </div>
-        <div class="rounded border border-sky-300 bg-sky-50 p-4 dark:border-sky-700 dark:bg-sky-950">
-            <div class="text-xs uppercase tracking-wide text-sky-700 dark:text-sky-300">This month</div>
-            <div class="mt-1 text-2xl font-semibold text-sky-900 dark:text-sky-100">
-                &#2547;{{ number_format((float) $revenue['this_month'], 2) }}
+            <div class="metric-info">
+                <h3 class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">Lifetime Revenue</h3>
+                <span class="value text-lg font-black text-white">&#2547;{{ number_format((float) $revenue['lifetime'], 2) }}</span>
+                <p class="text-[10px] text-emerald-400 font-bold mt-1">
+                    From {{ (int) $revenue['completed_bookings'] }} completed {{ \Illuminate\Support\Str::plural('booking', (int) $revenue['completed_bookings']) }}
+                </p>
             </div>
         </div>
-        <div class="rounded border border-amber-300 bg-amber-50 p-4 dark:border-amber-700 dark:bg-amber-950">
-            <div class="text-xs uppercase tracking-wide text-amber-700 dark:text-amber-300">Upcoming bookings</div>
-            <div class="mt-1 text-2xl font-semibold text-amber-900 dark:text-amber-100">
-                {{ (int) $revenue['upcoming_bookings'] }}
+
+        <!-- Metric 2: This month revenue -->
+        <div class="glass-card metric-card">
+            <div class="metric-icon-box bg-[#06b6d4]/10 text-[#06b6d4] border-[#06b6d4]/20">
+                <i class="fa-solid fa-chart-line text-xl"></i>
             </div>
-            <p class="mt-1 text-xs text-amber-700 dark:text-amber-300">
-                Active bookings that have not yet started.
-            </p>
+            <div class="metric-info">
+                <h3 class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">This Month</h3>
+                <span class="value text-lg font-black text-white">&#2547;{{ number_format((float) $revenue['this_month'], 2) }}</span>
+            </div>
         </div>
-        <div class="rounded border border-slate-300 bg-slate-50 p-4 dark:border-slate-700 dark:bg-slate-950">
-            <div class="text-xs uppercase tracking-wide text-slate-700 dark:text-slate-300">Total lots</div>
-            <div class="mt-1 text-2xl font-semibold text-slate-900 dark:text-slate-100">
-                {{ $lots->count() }}
+
+        <!-- Metric 3: Upcoming bookings -->
+        <div class="glass-card metric-card">
+            <div class="metric-icon-box bg-amber-500/10 text-amber-400 border-amber-500/20">
+                <i class="fa-solid fa-calendar-days text-xl"></i>
+            </div>
+            <div class="metric-info">
+                <h3 class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">Upcoming</h3>
+                <span class="value text-lg font-black text-white">{{ (int) $revenue['upcoming_bookings'] }}</span>
+                <p class="text-[10px] text-[#9ca3af] font-medium mt-1">
+                    Active, not yet started
+                </p>
+            </div>
+        </div>
+
+        <!-- Metric 4: Total lots -->
+        <div class="glass-card metric-card">
+            <div class="metric-icon-box bg-[#6366f1]/10 text-[#6366f1] border-[#6366f1]/20">
+                <i class="fa-solid fa-building text-xl"></i>
+            </div>
+            <div class="metric-info">
+                <h3 class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">Total Lots</h3>
+                <span class="value text-lg font-black text-white">{{ $lots->count() }}</span>
             </div>
         </div>
     </div>
 
-    <div class="mb-6">
-        <a href="{{ route('owner.parking-lots.index') }}" class="text-sm underline">
-            View all my parking lots ({{ $lots->count() }})
+    <div class="mb-6 flex items-center justify-between">
+        <h2 class="text-base font-bold text-white flex items-center gap-1.5">
+            <i class="fa-solid fa-list-check text-[#6366f1]"></i> Recent Parking Lots
+        </h2>
+        <a href="{{ route('owner.parking-lots.index') }}" class="text-xs text-[#6366f1] hover:underline font-bold transition duration-150">
+            View All Lots ({{ $lots->count() }}) <i class="fa-solid fa-chevron-right text-[9px] ml-0.5"></i>
         </a>
     </div>
 
     @if ($lots->isEmpty())
-        <div class="rounded border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
-            You haven't listed any parking lots yet. Click <strong>+ New parking lot</strong> to get started.
+        <div class="rounded-xl border border-dashed border-white/20 bg-white/5 p-8 text-center text-sm text-[#9ca3af]">
+            <i class="fa-solid fa-circle-question text-2xl text-[#06b6d4] mb-2 block"></i>
+            You haven't listed any parking lots yet. Click <span class="font-bold text-white">+ New parking lot</span> to get started.
         </div>
     @else
-        <div class="overflow-x-auto rounded border border-slate-200 dark:border-slate-800">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+        <div class="overflow-x-auto rounded-xl border border-white/10 bg-[#121824]/40">
+            <table class="data-table-custom">
+                <thead>
                     <tr>
-                        <th class="px-4 py-2 font-medium">Name</th>
-                        <th class="px-4 py-2 font-medium">Rate</th>
-                        <th class="px-4 py-2 font-medium">Spots</th>
-                        <th class="px-4 py-2 font-medium">Status</th>
+                        <th>Lot Name</th>
+                        <th>Rate</th>
+                        <th>Spaces / Capacity</th>
+                        <th>Verification Status</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($lots->take(5) as $row)
-                        <tr class="border-t border-slate-200 dark:border-slate-800">
-                            <td class="px-4 py-2">
-                                <a href="{{ route('owner.parking-lots.show', $row) }}" class="font-medium underline">{{ $row->name }}</a>
+                        @php
+                            $statusClass = match ($row->verification_status ?? null) {
+                                \App\Enums\ParkingLotVerificationStatus::Verified => 'badge-success',
+                                \App\Enums\ParkingLotVerificationStatus::Rejected => 'badge-danger',
+                                default => 'badge-warning',
+                            };
+                        @endphp
+                        <tr>
+                            <td>
+                                <a href="{{ route('owner.parking-lots.show', $row) }}" class="font-bold text-white hover:text-[#6366f1] hover:underline">
+                                    {{ $row->name }}
+                                </a>
                             </td>
-                            <td class="px-4 py-2">&#2547;{{ number_format((float) $row->hourly_rate, 2) }}</td>
-                            <td class="px-4 py-2">{{ (int) $row->available_spots }} / {{ (int) $row->total_capacity }}</td>
-                            <td class="px-4 py-2">{{ ucfirst($row->verification_status->value) }}</td>
+                            <td class="text-sm font-semibold text-[#06b6d4]">&#2547;{{ number_format((float) $row->hourly_rate, 2) }}</td>
+                            <td class="text-sm text-[#9ca3af]">{{ (int) $row->available_spots }} / {{ (int) $row->total_capacity }}</td>
+                            <td>
+                                <span class="badge-custom {{ $statusClass }}">
+                                    {{ ucfirst($row->verification_status->value) }}
+                                </span>
+                            </td>
                         </tr>
                     @endforeach
                 </tbody>

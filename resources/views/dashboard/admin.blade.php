@@ -11,31 +11,51 @@
             ->count();
     @endphp
 
-    <div class="mb-6 flex items-center justify-between">
+    <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-white/5">
         <div>
-            <h1 class="text-2xl font-semibold">Admin dashboard</h1>
-            <p class="text-sm text-slate-600 dark:text-slate-400">
-                Welcome back, {{ auth()->user()->name }}. Review submitted parking lots and monitor platform activity.
+            <h1 class="text-2xl font-black text-white">Administrator Portal</h1>
+            <p class="text-sm text-[#9ca3af] mt-1">
+                Welcome back, {{ auth()->user()->name }}. Review submitted parking lots and monitor system actions.
             </p>
         </div>
         <a href="{{ route('admin.verification.index') }}"
-            class="rounded bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-700 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-slate-300">
-            Open verification queue
+            class="btn-primary-custom px-4 py-2.5 text-xs font-bold shrink-0">
+            <i class="fa-solid fa-list-check"></i> Open Verification Queue
         </a>
     </div>
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <div class="rounded border border-amber-300 bg-amber-50 p-4 dark:border-amber-700 dark:bg-amber-950">
-            <div class="text-xs uppercase tracking-wide text-amber-700 dark:text-amber-300">Pending</div>
-            <div class="mt-1 text-2xl font-semibold text-amber-900 dark:text-amber-100">{{ $pendingCount }}</div>
+        <!-- Stat: Pending -->
+        <div class="glass-card metric-card">
+            <div class="metric-icon-box bg-amber-500/10 text-amber-400 border-amber-500/20">
+                <i class="fa-solid fa-hourglass-half text-xl"></i>
+            </div>
+            <div class="metric-info">
+                <h3 class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">Pending Verification</h3>
+                <span class="value text-2xl font-black text-white">{{ $pendingCount }}</span>
+            </div>
         </div>
-        <div class="rounded border border-emerald-300 bg-emerald-50 p-4 dark:border-emerald-700 dark:bg-emerald-950">
-            <div class="text-xs uppercase tracking-wide text-emerald-700 dark:text-emerald-300">Verified</div>
-            <div class="mt-1 text-2xl font-semibold text-emerald-900 dark:text-emerald-100">{{ $verifiedCount }}</div>
+
+        <!-- Stat: Verified -->
+        <div class="glass-card metric-card">
+            <div class="metric-icon-box bg-emerald-500/10 text-emerald-400 border-emerald-500/20">
+                <i class="fa-solid fa-circle-check text-xl"></i>
+            </div>
+            <div class="metric-info">
+                <h3 class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">Verified Lots</h3>
+                <span class="value text-2xl font-black text-white">{{ $verifiedCount }}</span>
+            </div>
         </div>
-        <div class="rounded border border-rose-300 bg-rose-50 p-4 dark:border-rose-700 dark:bg-rose-950">
-            <div class="text-xs uppercase tracking-wide text-rose-700 dark:text-rose-300">Rejected</div>
-            <div class="mt-1 text-2xl font-semibold text-rose-900 dark:text-rose-100">{{ $rejectedCount }}</div>
+
+        <!-- Stat: Rejected -->
+        <div class="glass-card metric-card">
+            <div class="metric-icon-box bg-rose-500/10 text-rose-400 border-rose-500/20">
+                <i class="fa-solid fa-circle-xmark text-xl"></i>
+            </div>
+            <div class="metric-info">
+                <h3 class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">Rejected Lots</h3>
+                <span class="value text-2xl font-black text-white">{{ $rejectedCount }}</span>
+            </div>
         </div>
     </div>
 </x-layout>

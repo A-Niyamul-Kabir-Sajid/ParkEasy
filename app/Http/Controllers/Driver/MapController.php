@@ -23,7 +23,7 @@ class MapController extends Controller
     }
 
     /**
-     * JSON payload of verified lots for the map.
+     * JSON payload of all parking lots for the map.
      *
      * The endpoint is also used by the public browse page, so we sit it
      * at `parking-lots.map-data` (not under `driver.*`) and gate it on
@@ -31,28 +31,32 @@ class MapController extends Controller
      */
     public function data(ParkingLotAvailabilityService $availability)
     {
-        $lots = ParkingLot::query()
-            ->where('verification_status', ParkingLotVerificationStatus::Verified->value)
-            ->withAvg('reviews as avg_rating', 'rating')
-            ->withCount('reviews as review_count')
-            ->get();
+        try {
+            $lots = ParkingLot::query()
+                ->withAvg('reviews as avg_rating', 'rating')
+                ->withCount('reviews as review_count')
+                ->get();
 
-        $live = $availability->availableSpotsForMany($lots);
+            $live = $availability->availableSpotsForMany($lots);
 
-        return response()->json([
-            'lots' => $lots->map(fn (ParkingLot $lot): array => [
-                'id' => $lot->id,
-                'name' => $lot->name,
-                'latitude' => (float) $lot->latitude,
-                'longitude' => (float) $lot->longitude,
-                'hourly_rate' => (float) $lot->hourly_rate,
-                'available_spots' => (int) $live->get($lot->id, (int) $lot->available_spots),
-                'total_capacity' => (int) $lot->total_capacity,
-                'avg_rating' => $lot->avg_rating !== null ? round((float) $lot->avg_rating, 1) : null,
-                'review_count' => (int) $lot->review_count,
-                'show_url' => route('parking-lots.show', $lot),
-                'book_url' => route('driver.bookings.create', $lot),
-            ])->values(),
-        ]);
+            return response()->json([
+                'lots' => $lots->map(fn (ParkingLot $lot): array => [
+                    'id' => $lot->id,
+                    'name' => $lot->name,
+                    'latitude' => (float) $lot->latitude,
+                    'longitude' => (float) $lot->longitude,
+                    'hourly_rate' => (float) $lot->hourly_rate,
+                    'available_spots' => (int) $live->get($lot->id, (int) $lot->available_spots),
+                    'total_capacity' => (int) $lot->total_capacity,
+                    'avg_rating' => $lot->avg_rating !== null ? round((float) $lot->avg_rating, 1) : null,
+                    'review_count' => (int) $lot->review_count,
+                    'show_url' => route('parking-lots.show', $lot),
+                    'book_url' => route('driver.bookings.create', $lot),
+                ])->values(),
+            ]);
+        } catch (\Throwable $e) {
+            logger()->error('parking map data failed', ['exception' => $e]);
+            return response()->json(['lots' => []], 200);
+        }
     }
 }

@@ -139,6 +139,15 @@ class BookingController extends Controller
             $owner->notify(new BookingReceivedNotification($booking));
         }
 
+        // If the client expects JSON (AJAX), return a JSON response instead of a redirect.
+        if ($request->wantsJson() || $request->expectsJson()) {
+            return response()->json([
+                'booking' => $booking->loadMissing('parkingLot', 'driver'),
+                'message' => 'Booking confirmed.',
+                'location' => route('driver.bookings.show', $booking),
+            ], 201)->header('Location', route('driver.bookings.show', $booking));
+        }
+
         return to_route('driver.bookings.show', $booking)
             ->with('status', 'Booking confirmed.');
     }
@@ -150,6 +159,28 @@ class BookingController extends Controller
             ->forDriver($request->user())
             ->latest('start_time')
             ->paginate(10);
+
+        if ($request->wantsJson() || $request->expectsJson()) {
+            $data = $bookings->map(function ($b) {
+                return [
+                    'id' => $b->id,
+                    'lot_name' => $b->parkingLot?->name ?? 'Lot removed',
+                    'lot_url' => $b->parkingLot ? route('parking-lots.show', $b->parkingLot) : null,
+                    'start' => $b->start_time->toDateTimeString(),
+                    'end' => $b->end_time->toDateTimeString(),
+                    'status' => $b->status->value ?? (string) $b->status,
+                    'show_url' => route('driver.bookings.show', $b),
+                ];
+            });
+
+            return response()->json([
+                'data' => $data,
+                'current_page' => $bookings->currentPage(),
+                'last_page' => $bookings->lastPage(),
+                'per_page' => $bookings->perPage(),
+                'total' => $bookings->total(),
+            ]);
+        }
 
         return view('driver.bookings.index', [
             'bookings' => $bookings,

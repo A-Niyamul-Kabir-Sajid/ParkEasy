@@ -29,11 +29,11 @@ it('requires authentication to render the map page', function (): void {
         ->assertRedirect(route('login'));
 });
 
-it('only returns verified lots from the JSON data endpoint', function (): void {
+it('returns all lots from the JSON data endpoint', function (): void {
     $driver = User::factory()->asDriver()->create();
     $owner = User::factory()->asOwner()->create();
 
-    $verified = ParkingLot::factory()->forOwner($owner)->verified()->create([
+    ParkingLot::factory()->forOwner($owner)->verified()->create([
         'name' => 'Verified Spot',
         'latitude' => 23.78,
         'longitude' => 90.42,
@@ -51,10 +51,9 @@ it('only returns verified lots from the JSON data endpoint', function (): void {
         ->getJson(route('parking-lots.map-data'))
         ->assertOk();
 
-    $response->assertJsonPath('lots.0.name', 'Verified Spot');
     $payload = $response->json('lots');
     expect(collect($payload)->pluck('name'))->toContain('Verified Spot')
-        ->and(collect($payload)->pluck('name'))->not->toContain('Pending Spot');
+        ->and(collect($payload)->pluck('name'))->toContain('Pending Spot');
 });
 
 it('exposes averaged rating and review count in the JSON endpoint', function (): void {

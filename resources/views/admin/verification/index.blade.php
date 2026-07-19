@@ -1,62 +1,64 @@
 <x-layout title="Verification queue">
-    <div class="mb-6 flex items-center justify-between">
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-white/5">
         <div>
-            <h1 class="text-2xl font-semibold">Verification queue</h1>
-            <p class="text-sm text-slate-600 dark:text-slate-400">
+            <h1 class="text-2xl font-black text-white">Verification Queue</h1>
+            <p class="text-sm text-[#9ca3af] mt-1">
                 Review parking lots submitted by owners and approve or reject them.
             </p>
         </div>
-        <a href="{{ route('admin.dashboard') }}" class="text-sm underline">Back to dashboard</a>
+        <a href="{{ route('admin.dashboard') }}" class="text-xs text-[#6366f1] hover:underline font-bold transition">
+            <i class="fa-solid fa-arrow-left"></i> Back to Dashboard
+        </a>
     </div>
 
     @if ($pending->isEmpty())
-        <div class="rounded border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
+        <div class="rounded-xl border border-dashed border-white/20 bg-white/5 p-8 text-center text-sm text-[#9ca3af]">
             No parking lots are waiting for verification right now.
         </div>
     @else
-        <div class="overflow-x-auto rounded border border-slate-200 dark:border-slate-800">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+        <div class="overflow-x-auto rounded-xl border border-white/10 bg-[#121824]/40">
+            <table class="data-table-custom">
+                <thead>
                     <tr>
-                        <th class="px-4 py-2 font-medium">Lot</th>
-                        <th class="px-4 py-2 font-medium">Owner</th>
-                        <th class="px-4 py-2 font-medium">Rate</th>
-                        <th class="px-4 py-2 font-medium">Capacity</th>
-                        <th class="px-4 py-2 font-medium text-right">Actions</th>
+                        <th>Lot</th>
+                        <th>Owner</th>
+                        <th>Rate</th>
+                        <th>Capacity</th>
+                        <th class="text-right">Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($pending as $row)
-                        <tr class="border-t border-slate-200 dark:border-slate-800">
-                            <td class="px-4 py-2">
-                                <div class="font-medium">{{ $row->name }}</div>
+                        <tr>
+                            <td>
+                                <div class="font-bold text-white">{{ $row->name }}</div>
                                 @if ($row->description)
-                                    <div class="text-xs text-slate-500 dark:text-slate-400">{{ $row->description }}</div>
+                                    <div class="text-xs text-[#9ca3af] mt-0.5">{{ $row->description }}</div>
                                 @endif
                             </td>
-                            <td class="px-4 py-2">
-                                <div>{{ $row->owner?->name ?? '—' }}</div>
-                                <div class="text-xs text-slate-500 dark:text-slate-400">{{ $row->owner?->email }}</div>
+                            <td>
+                                <div class="font-semibold text-white">{{ $row->owner?->name ?? '—' }}</div>
+                                <div class="text-xs text-gray-500 mt-0.5">{{ $row->owner?->email }}</div>
                             </td>
-                            <td class="px-4 py-2">৳{{ number_format((float) $row->hourly_rate, 2) }}</td>
-                            <td class="px-4 py-2">{{ (int) $row->available_spots }} / {{ (int) $row->total_capacity }}</td>
-                            <td class="px-4 py-2 text-right">
+                            <td class="text-sm font-semibold text-[#06b6d4]">৳{{ number_format((float) $row->hourly_rate, 2) }}</td>
+                            <td class="text-sm text-[#9ca3af]">{{ (int) $row->available_spots }} / {{ (int) $row->total_capacity }}</td>
+                            <td class="text-right text-xs">
                                 <form method="POST" action="{{ route('admin.verification.approve', $row) }}" class="inline">
                                     @csrf
-                                    <button type="submit" class="rounded bg-emerald-600 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-500">
+                                    <button type="submit" class="btn-primary-custom bg-emerald-600 hover:bg-emerald-500 text-white font-bold px-3 py-1.5 text-xs transition duration-150 cursor-pointer border-none">
                                         Approve
                                     </button>
                                 </form>
-                                <details class="ml-1 inline-block text-left">
-                                    <summary class="inline-block cursor-pointer rounded bg-rose-600 px-3 py-1 text-xs font-medium text-white hover:bg-rose-500">Reject</summary>
-                                    <form method="POST" action="{{ route('admin.verification.reject', $row) }}" class="mt-2 w-72 rounded border border-slate-300 bg-white p-3 text-xs shadow-sm dark:border-slate-700 dark:bg-slate-900">
+                                <details class="ml-2 inline-block text-left relative">
+                                    <summary class="inline-block cursor-pointer btn-primary-custom bg-rose-600 hover:bg-rose-500 text-white font-bold px-3 py-1.5 text-xs transition duration-150 border-none list-none">Reject</summary>
+                                    <form method="POST" action="{{ route('admin.verification.reject', $row) }}" class="absolute right-0 mt-2 w-72 rounded-lg border border-white/10 bg-[#121824] p-4 text-xs shadow-2xl z-50 space-y-3">
                                         @csrf
-                                        <label class="block text-slate-700 dark:text-slate-300" for="reason-{{ $row->id }}">Reason (sent to owner)</label>
-                                        <textarea id="reason-{{ $row->id }}" name="reason" rows="3" required minlength="5" maxlength="1000" class="mt-1 w-full rounded border border-slate-300 px-2 py-1 text-xs dark:border-slate-700 dark:bg-slate-800">{{ old('reason') }}</textarea>
+                                        <label class="block font-bold text-xs text-[#9ca3af] uppercase" for="reason-{{ $row->id }}">Rejection Reason</label>
+                                        <textarea id="reason-{{ $row->id }}" name="reason" rows="3" required minlength="5" maxlength="1000" class="mt-1 w-full rounded border border-white/10 bg-[#0b0f19] px-2.5 py-1.5 text-xs text-white focus:border-[#6366f1] focus:ring-0 focus:outline-none" placeholder="Explain why this listing is being rejected...">{{ old('reason') }}</textarea>
                                         @error('reason')
-                                            <p class="mt-1 text-rose-600">{{ $message }}</p>
+                                            <p class="mt-1 text-[#ef4444] font-semibold">{{ $message }}</p>
                                         @enderror
-                                        <button type="submit" class="mt-2 rounded bg-rose-600 px-3 py-1 text-xs font-medium text-white hover:bg-rose-500" onclick="return confirm('Reject this parking lot?');">
+                                        <button type="submit" class="w-full btn-primary-custom bg-rose-600 hover:bg-rose-500 text-white font-bold py-2 text-xs transition border-none cursor-pointer" onclick="return confirm('Reject this parking lot?');">
                                             Confirm rejection
                                         </button>
                                     </form>
@@ -70,35 +72,37 @@
     @endif
 
     @if ($recent->isNotEmpty())
-        <h2 class="mt-10 mb-2 text-lg font-semibold">Recent decisions</h2>
-        <div class="overflow-x-auto rounded border border-slate-200 dark:border-slate-800">
-            <table class="w-full text-left text-sm">
-                <thead class="bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-200">
+        <h2 class="mt-12 mb-4 text-base font-bold text-white flex items-center gap-1.5">
+            <i class="fa-solid fa-clock-rotate-left text-[#6366f1]"></i> Recent Decisions
+        </h2>
+        <div class="overflow-x-auto rounded-xl border border-white/10 bg-[#121824]/40">
+            <table class="data-table-custom">
+                <thead>
                     <tr>
-                        <th class="px-4 py-2 font-medium">Lot</th>
-                        <th class="px-4 py-2 font-medium">Owner</th>
-                        <th class="px-4 py-2 font-medium">Status</th>
-                        <th class="px-4 py-2 font-medium">Reason</th>
+                        <th>Lot</th>
+                        <th>Owner</th>
+                        <th>Status</th>
+                        <th>Reason</th>
                     </tr>
                 </thead>
                 <tbody>
                     @foreach ($recent as $row)
-                        <tr class="border-t border-slate-200 dark:border-slate-800">
-                            <td class="px-4 py-2">{{ $row->name }}</td>
-                            <td class="px-4 py-2">{{ $row->owner?->name ?? '—' }}</td>
-                            <td class="px-4 py-2">
-                                @php
-                                    $statusStyles = match ($row->verification_status->value) {
-                                        'verified' => 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-100',
-                                        'rejected' => 'bg-rose-100 text-rose-800 dark:bg-rose-900 dark:text-rose-100',
-                                        default    => 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-100',
-                                    };
-                                @endphp
-                                <span class="inline-flex rounded px-2 py-0.5 text-xs font-medium {{ $statusStyles }}">
+                        @php
+                            $statusClass = match ($row->verification_status->value) {
+                                'verified' => 'badge-success',
+                                'rejected' => 'badge-danger',
+                                default    => 'badge-warning',
+                            };
+                        @endphp
+                        <tr>
+                            <td class="font-bold text-white">{{ $row->name }}</td>
+                            <td class="text-white">{{ $row->owner?->name ?? '—' }}</td>
+                            <td>
+                                <span class="badge-custom {{ $statusClass }}">
                                     {{ ucfirst($row->verification_status->value) }}
                                 </span>
                             </td>
-                            <td class="px-4 py-2 text-xs text-slate-600 dark:text-slate-400">
+                            <td class="text-xs text-[#9ca3af]">
                                 {{ $row->rejection_reason ?? '—' }}
                             </td>
                         </tr>
