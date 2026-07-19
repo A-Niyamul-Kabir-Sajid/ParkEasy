@@ -66,6 +66,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Bangladesh Seeder Volume
+    |--------------------------------------------------------------------------
+    |
+    | Density knob for the Bangladesh-only dataset appended by DatabaseSeeder.
+    | The wave is anchored to real district coordinates and split across the
+    | eight divisions. Each re-run tags itself with a unique `bd+wave` prefix
+    | so the rows never collide with the world-wide bulk dataset above.
+    |
+    */
+
+    'seed_bangladesh_per_division' => (int) env('SEED_BANGLADESH_PER_DIVISION', 6),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Debug Mode
     |--------------------------------------------------------------------------
     |

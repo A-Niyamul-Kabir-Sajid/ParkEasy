@@ -103,6 +103,61 @@ class DatabaseSeeder extends Seeder
         ['name' => 'Bogota', 'country' => 'Colombia', 'lat' => 4.7110, 'lng' => -74.0721],
     ];
 
+    /**
+     * Districts across Bangladesh's eight divisions, used to anchor the
+     * Bangladesh-only seeder. Coordinates are the rough geographic center of
+     * each district, so when the seeder scatters pins within ±0.05° they stay
+     * inside the country's bounding box (lat 20.5–26.6, lng 88.0–92.7).
+     *
+     * @var array<int, array{name: string, division: string, lat: float, lng: float}>
+     */
+    private const BAN_CITIES = [
+        // Dhaka Division
+        ['name' => 'Dhaka', 'division' => 'Dhaka', 'lat' => 23.8103, 'lng' => 90.4125],
+        ['name' => 'Gazipur', 'division' => 'Dhaka', 'lat' => 23.9999, 'lng' => 90.4203],
+        ['name' => 'Narayanganj', 'division' => 'Dhaka', 'lat' => 23.6238, 'lng' => 90.5000],
+        ['name' => 'Manikganj', 'division' => 'Dhaka', 'lat' => 23.8617, 'lng' => 90.0003],
+        ['name' => 'Tangail', 'division' => 'Dhaka', 'lat' => 24.2513, 'lng' => 89.9167],
+        // Chittagong Division
+        ['name' => 'Chattogram', 'division' => 'Chattogram', 'lat' => 22.3569, 'lng' => 91.7832],
+        ['name' => 'Coxs Bazar', 'division' => 'Chattogram', 'lat' => 21.4272, 'lng' => 92.0058],
+        ['name' => 'Comilla', 'division' => 'Chattogram', 'lat' => 23.4607, 'lng' => 91.1809],
+        ['name' => 'Feni', 'division' => 'Chattogram', 'lat' => 23.0159, 'lng' => 91.3976],
+        ['name' => 'Rangamati', 'division' => 'Chattogram', 'lat' => 22.7324, 'lng' => 92.2985],
+        // Rajshahi Division
+        ['name' => 'Rajshahi', 'division' => 'Rajshahi', 'lat' => 24.3745, 'lng' => 88.6042],
+        ['name' => 'Bogura', 'division' => 'Rajshahi', 'lat' => 24.8465, 'lng' => 89.3773],
+        ['name' => 'Pabna', 'division' => 'Rajshahi', 'lat' => 24.0064, 'lng' => 89.2372],
+        ['name' => 'Natore', 'division' => 'Rajshahi', 'lat' => 24.4206, 'lng' => 88.9943],
+        ['name' => 'Naogaon', 'division' => 'Rajshahi', 'lat' => 24.7936, 'lng' => 88.9318],
+        // Khulna Division
+        ['name' => 'Khulna', 'division' => 'Khulna', 'lat' => 22.8456, 'lng' => 89.5403],
+        ['name' => 'Jessore', 'division' => 'Khulna', 'lat' => 23.1667, 'lng' => 89.2167],
+        ['name' => 'Satkhira', 'division' => 'Khulna', 'lat' => 22.7185, 'lng' => 89.0705],
+        ['name' => 'Kushtia', 'division' => 'Khulna', 'lat' => 23.9012, 'lng' => 89.1203],
+        ['name' => 'Bagerhat', 'division' => 'Khulna', 'lat' => 22.6516, 'lng' => 89.7859],
+        // Barishal Division
+        ['name' => 'Barishal', 'division' => 'Barishal', 'lat' => 22.7010, 'lng' => 90.3535],
+        ['name' => 'Patuakhali', 'division' => 'Barishal', 'lat' => 22.3596, 'lng' => 90.3297],
+        ['name' => 'Bhola', 'division' => 'Barishal', 'lat' => 22.6859, 'lng' => 90.6482],
+        ['name' => 'Pirojpur', 'division' => 'Barishal', 'lat' => 22.5841, 'lng' => 89.9753],
+        // Sylhet Division
+        ['name' => 'Sylhet', 'division' => 'Sylhet', 'lat' => 24.8949, 'lng' => 91.8687],
+        ['name' => 'Moulvibazar', 'division' => 'Sylhet', 'lat' => 24.4821, 'lng' => 91.7833],
+        ['name' => 'Habiganj', 'division' => 'Sylhet', 'lat' => 24.3745, 'lng' => 91.4156],
+        ['name' => 'Sunamganj', 'division' => 'Sylhet', 'lat' => 25.0658, 'lng' => 91.3950],
+        // Rangpur Division
+        ['name' => 'Rangpur', 'division' => 'Rangpur', 'lat' => 25.7439, 'lng' => 89.2752],
+        ['name' => 'Dinajpur', 'division' => 'Rangpur', 'lat' => 25.6279, 'lng' => 88.6332],
+        ['name' => 'Kurigram', 'division' => 'Rangpur', 'lat' => 25.8054, 'lng' => 89.6362],
+        ['name' => 'Thakurgaon', 'division' => 'Rangpur', 'lat' => 26.0336, 'lng' => 88.4663],
+        // Mymensingh Division
+        ['name' => 'Mymensingh', 'division' => 'Mymensingh', 'lat' => 24.7471, 'lng' => 90.4203],
+        ['name' => 'Jamalpur', 'division' => 'Mymensingh', 'lat' => 24.9375, 'lng' => 89.9378],
+        ['name' => 'Netrokona', 'division' => 'Mymensingh', 'lat' => 24.8704, 'lng' => 90.7279],
+        ['name' => 'Sherpur', 'division' => 'Mymensingh', 'lat' => 25.0188, 'lng' => 90.0175],
+    ];
+
     public function run(): void
     {
         if (app()->environment('production')) {
@@ -128,6 +183,12 @@ class DatabaseSeeder extends Seeder
 
         // ---- Layer 2: bulk synthetic dataset --------------------------------
         $this->seedBulkData();
+
+        // ---- Layer 3: Bangladesh-only dense dataset ------------------------
+        // Adds a tightly clustered set of lots across every Bangladeshi
+        // division on top of the world-wide bulk data. Each re-run tags
+        // itself with `bd+<wave>` so the rows never collide with prior runs.
+        $this->seedBangladeshData();
     }
 
     // ----------------------------------------------------------------------
@@ -381,6 +442,295 @@ class DatabaseSeeder extends Seeder
 
         $this->seedBulkBookings($lots, $drivers, $wave);
         $this->seedBulkReviews($lots, $drivers, $wave);
+    }
+
+    // ----------------------------------------------------------------------
+    // Layer 3 — Bangladesh-only dense dataset
+    // ----------------------------------------------------------------------
+
+    /**
+     * Generate a focused Bangladesh-only wave of parking lots spread across
+     * every division. Each lot is named with a unique `bd+<wave>` prefix so
+     * re-running the seeder never collides with prior Bangladesh rows or
+     * with the world-wide bulk dataset above.
+     */
+    private function seedBangladeshData(): void
+    {
+        $owners = User::query()
+            ->where('role', UserRole::Owner->value)
+            ->get();
+
+        if ($owners->isEmpty()) {
+            // No owners to attach the Bangladesh lots to — there's nothing
+            // we can do safely. Bail rather than fabricate FK-violating rows.
+            return;
+        }
+
+        $perDivision = max(1, (int) config('app.seed_bangladesh_per_division', 6));
+
+        // Distinct tag from the world-wide bulk wave so names never overlap.
+        $wave = 'bd'.Str::lower(Str::random(8));
+
+        $lotWave = $this->seedBangladeshLots($owners, $perDivision, $wave);
+        $this->seedBangladeshOperatingHours($lotWave, $wave);
+        $this->seedBangladeshMaintenanceSpaces($lotWave);
+
+        $drivers = User::query()
+            ->where('role', UserRole::Driver->value)
+            ->get();
+
+        if (! $lotWave->isEmpty() && ! $drivers->isEmpty()) {
+            $this->seedBangladeshBookings($lotWave, $drivers, $wave);
+            $this->seedBangladeshReviews($lotWave, $drivers, $wave);
+        }
+    }
+
+    /**
+     * Insert a verified/pending/rejected mix of lots across Bangladesh's
+     * districts, named with the `bd+<wave>` tag so each seeder run is
+     * distinguishable from the world-wide bulk data.
+     *
+     * @param  EloquentCollection<int, User>  $owners
+     * @return EloquentCollection<int, ParkingLot>
+     */
+    private function seedBangladeshLots(EloquentCollection $owners, int $perDivision, string $wave): EloquentCollection
+    {
+        $now = now();
+        $rows = [];
+        $ownerIds = $owners->pluck('id')->all();
+
+        // 75% verified, 10% rejected, rest pending — matches the world-wide ratios.
+        $verifiedRatio = 0.75;
+        $rejectedRatio = 0.10;
+
+        // Group BAN_CITIES by division so we can guarantee coverage of every
+        // division regardless of how many cities we end up placing per call.
+        $byDivision = [];
+        foreach (self::BAN_CITIES as $city) {
+            $byDivision[$city['division']][] = $city;
+        }
+        ksort($byDivision);
+
+        $sequence = 0;
+
+        foreach ($byDivision as $division => $cities) {
+            $cityCount = count($cities);
+            $pick = max(1, min($perDivision, $cityCount));
+
+            // Take a deterministic slice of the division's districts, then
+            // rotate by crc32 of the wave so consecutive runs hit different
+            // districts without producing duplicate lots in any single run.
+            $rotation = abs(crc32($wave.$division)) % $cityCount;
+            $ordered = array_merge(
+                array_slice($cities, $rotation),
+                array_slice($cities, 0, $rotation),
+            );
+
+            $picks = array_slice($ordered, 0, $pick);
+
+            foreach ($picks as $city) {
+                $sequence++;
+                $lat = $city['lat'] + fake()->randomFloat(6, -0.05, 0.05);
+                $lng = $city['lng'] + fake()->randomFloat(6, -0.05, 0.05);
+
+                $r = $sequence / max(1, $perDivision * count($byDivision));
+                $status = $r < $verifiedRatio
+                    ? ParkingLotVerificationStatus::Verified
+                    : ($r < $verifiedRatio + $rejectedRatio
+                        ? ParkingLotVerificationStatus::Rejected
+                        : ParkingLotVerificationStatus::Pending);
+
+                $rows[] = [
+                    'owner_id' => $ownerIds[array_rand($ownerIds)],
+                    'name' => sprintf(
+                        '%s %s %s-%s',
+                        $city['name'],
+                        fake()->randomElement(['Plaza', 'Tower', 'Garage', 'Parking', 'Heights', 'Complex']),
+                        $wave,
+                        str_pad((string) $sequence, 3, '0', STR_PAD_LEFT),
+                    ),
+                    'description' => sprintf(
+                        '%s — synthetic lot near %s (%s Division), Bangladesh.',
+                        fake()->sentence(8),
+                        $city['name'],
+                        $division,
+                    ),
+                    'latitude' => $lat,
+                    'longitude' => $lng,
+                    'hourly_rate' => fake()->randomFloat(2, 25, 120),
+                    'total_capacity' => fake()->numberBetween(10, 90),
+                    'available_spots' => fake()->numberBetween(0, 90),
+                    'default_space_size' => fake()->randomElement(['compact', 'standard', 'large']),
+                    'default_open_time' => '06:00',
+                    'default_close_time' => '23:00',
+                    'verification_status' => $status->value,
+                    'rejection_reason' => $status === ParkingLotVerificationStatus::Rejected
+                        ? fake()->randomElement([
+                            'Trade license copy was illegible. Please re-upload.',
+                            'Site photos do not match the address on file.',
+                            'Fire safety certificate is expired.',
+                            'Lot dimensions insufficient for the requested capacity.',
+                        ])
+                        : null,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+        }
+
+        if ($rows === []) {
+            return new EloquentCollection;
+        }
+
+        ParkingLot::insert($rows);
+
+        return ParkingLot::query()
+            ->where('created_at', $now)
+            ->where('name', 'like', '%'.$wave.'%')
+            ->orderBy('id')
+            ->get();
+    }
+
+    /**
+     * @param  EloquentCollection<int, ParkingLot>  $lots
+     */
+    private function seedBangladeshOperatingHours(EloquentCollection $lots, string $wave): void
+    {
+        if ($lots->isEmpty()) {
+            return;
+        }
+
+        $now = now();
+        $rows = [];
+        $today = CarbonImmutable::now()->startOfDay();
+        $waveOffset = abs(crc32($wave)) % 30;
+
+        foreach ($lots as $lot) {
+            $usedDates = [];
+            $overrideCount = fake()->numberBetween(1, 2);
+            for ($i = 0; $i < $overrideCount; $i++) {
+                $date = $today->addDays($waveOffset + fake()->numberBetween(1, 14))->toDateString();
+                if (in_array($date, $usedDates, true)) {
+                    continue;
+                }
+                $usedDates[] = $date;
+
+                $isClosed = fake()->boolean(20);
+
+                $rows[] = [
+                    'parking_lot_id' => $lot->id,
+                    'date' => $date,
+                    'open_time' => $isClosed ? null : fake()->randomElement(['06:00:00', '07:00:00', '08:00:00']),
+                    'close_time' => $isClosed ? null : fake()->randomElement(['22:00:00', '23:00:00', '23:59:00']),
+                    'is_closed' => $isClosed,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+        }
+
+        if ($rows !== []) {
+            ParkingLotHour::insert($rows);
+        }
+    }
+
+    /**
+     * @param  EloquentCollection<int, ParkingLot>  $lots
+     */
+    private function seedBangladeshMaintenanceSpaces(EloquentCollection $lots): void
+    {
+        foreach ($lots as $lot) {
+            $total = (int) $lot->total_capacity;
+            if ($total <= 2) {
+                continue;
+            }
+
+            $broken = fake()->numberBetween(0, max(1, intdiv($total, 10)));
+            if ($broken === 0) {
+                continue;
+            }
+
+            $lot->spaces()
+                ->whereIn('space_index', fake()->randomElements(range(1, $total), $broken))
+                ->update(['status' => ParkingSpaceStatus::Maintenance->value]);
+        }
+    }
+
+    /**
+     * @param  EloquentCollection<int, ParkingLot>  $lots
+     * @param  EloquentCollection<int, User>  $drivers
+     */
+    private function seedBangladeshBookings(EloquentCollection $lots, EloquentCollection $drivers, string $wave): void
+    {
+        $verifiedLots = $lots->where('verification_status', ParkingLotVerificationStatus::Verified->value)->values();
+        if ($verifiedLots->isEmpty() || $drivers->isEmpty()) {
+            return;
+        }
+
+        $total = max(20, count($verifiedLots) * 6);
+        $driverIds = $drivers->pluck('id')->all();
+
+        $completedTarget = (int) floor($total * 0.65);
+        $activeTarget = (int) floor($total * 0.20);
+        $cancelledTarget = $total - $completedTarget - $activeTarget;
+
+        $waveBucket = abs(crc32($wave)) % 30;
+
+        $rows = array_merge(
+            $this->buildBookingRows($completedTarget, BookingStatus::Completed, $verifiedLots, $driverIds, $waveBucket, true),
+            $this->buildBookingRows($activeTarget, BookingStatus::Active, $verifiedLots, $driverIds, $waveBucket, false),
+            $this->buildBookingRows($cancelledTarget, BookingStatus::Cancelled, $verifiedLots, $driverIds, $waveBucket, true),
+        );
+
+        foreach (array_chunk($rows, 500) as $chunk) {
+            Booking::insert($chunk);
+        }
+    }
+
+    /**
+     * @param  EloquentCollection<int, ParkingLot>  $lots
+     * @param  EloquentCollection<int, User>  $drivers
+     */
+    private function seedBangladeshReviews(EloquentCollection $lots, EloquentCollection $drivers, string $wave): void
+    {
+        $verifiedLots = $lots->where('verification_status', ParkingLotVerificationStatus::Verified->value)->values();
+        if ($verifiedLots->isEmpty() || $drivers->isEmpty()) {
+            return;
+        }
+
+        $now = now();
+        $rows = [];
+        $perLot = max(1, (int) ceil(120 / max(1, $verifiedLots->count())));
+
+        foreach ($verifiedLots as $lot) {
+            $reviewers = $drivers->shuffle()->take(min($drivers->count(), $perLot));
+            foreach ($reviewers as $driver) {
+                $rows[] = [
+                    'driver_id' => $driver->id,
+                    'parking_lot_id' => $lot->id,
+                    'rating' => fake()->numberBetween(3, 5),
+                    'comment' => fake()->boolean(75)
+                        ? sprintf('[%s] %s', $wave, fake()->randomElement([
+                            'Great spot, will book again.',
+                            'Easy entry and exit, plenty of room.',
+                            'Guard was helpful and the lot was clean.',
+                            'Decent price for the area.',
+                            'Smooth experience from start to finish.',
+                        ]))
+                        : null,
+                    'created_at' => $now,
+                    'updated_at' => $now,
+                ];
+            }
+        }
+
+        if ($rows !== []) {
+            Review::upsert(
+                $rows,
+                ['driver_id', 'parking_lot_id'],
+                ['rating', 'comment', 'updated_at'],
+            );
+        }
     }
 
     /**

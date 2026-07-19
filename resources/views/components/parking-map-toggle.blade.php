@@ -116,7 +116,8 @@
                     });
                         // expose map instance on container for external focus actions
                         mapEl._mapInstance = map;
-                        map.addControl(new maplibregl.NavigationControl());
+                        // Put all controls on the right as requested
+                        map.addControl(new maplibregl.NavigationControl(), 'top-right');
                         map.addControl(
                             new maplibregl.GeolocateControl({
                                 positionOptions: { enableHighAccuracy: true },
@@ -124,9 +125,266 @@
                             }),
                             'top-right',
                         );
+                        // Add a simple expandable search control (Nominatim) and fallback geolocate
+                        try {
+                            const container = map.getContainer();
+                            const topRight = container.querySelector('.maplibregl-ctrl-top-right') || container;
+                            const wrapper = document.createElement('div');
+                            wrapper.className = 'maplibregl-ctrl maplibregl-ctrl-group map-search-control';
+                            wrapper.style.display = 'flex';
+                            wrapper.style.alignItems = 'center';
+                            wrapper.style.gap = '6px';
+
+                            const searchToggle = document.createElement('button');
+                            searchToggle.type = 'button';
+                            searchToggle.className = 'map-search-toggle';
+                            searchToggle.title = 'Search places';
+                            searchToggle.style.padding = '6px 8px';
+                            searchToggle.style.borderRadius = '6px';
+                            searchToggle.style.border = '1px solid rgba(15,23,42,0.08)';
+                            searchToggle.style.background = '#fff';
+                            searchToggle.textContent = '🔍';
+
+                            const searchBox = document.createElement('div');
+                            searchBox.className = 'map-search-box';
+                            searchBox.style.display = 'none';
+                            searchBox.style.minWidth = '220px';
+                            searchBox.style.maxWidth = '360px';
+                            searchBox.style.background = 'white';
+                            searchBox.style.padding = '6px';
+                            searchBox.style.borderRadius = '8px';
+                            searchBox.style.boxShadow = '0 4px 12px rgba(2,6,23,0.12)';
+                            searchBox.style.zIndex = 9999;
+
+                            const input = document.createElement('input');
+                            input.type = 'search';
+                            input.placeholder = 'Search place or address';
+                            input.style.width = '100%';
+                            input.style.padding = '6px 8px';
+                            input.style.border = '1px solid rgba(15,23,42,0.08)';
+                            input.style.borderRadius = '6px';
+
+                            const results = document.createElement('div');
+                            results.className = 'map-search-results';
+                            results.style.marginTop = '6px';
+                            results.style.maxHeight = '240px';
+                            results.style.overflow = 'auto';
+
+                            searchBox.appendChild(input);
+                            searchBox.appendChild(results);
+
+                            searchToggle.addEventListener('click', () => {
+                                if (searchBox.style.display === 'none') {
+                                    searchBox.style.display = 'block';
+                                    input.focus();
+                                } else {
+                                    searchBox.style.display = 'none';
+                                }
+                            });
+
+                            async function doSearch(q) {
+                                results.innerHTML = '';
+                                if (!q) return;
+                                try {
+                                    const res = await fetch('https://nominatim.openstreetmap.org/search?format=json&limit=6&q=' + encodeURIComponent(q));
+                                    if (!res.ok) return;
+                                    const data = await res.json();
+                                    if (!Array.isArray(data) || data.length === 0) {
+                                        results.textContent = 'No results';
+                                        return;
+                                    }
+                                    data.forEach((place) => {
+                                        const item = document.createElement('button');
+                                        item.type = 'button';
+                                        item.className = 'map-search-item';
+                                        item.style.display = 'block';
+                                        item.style.width = '100%';
+                                        item.style.textAlign = 'left';
+                                        item.style.padding = '6px 8px';
+                                        item.style.borderBottom = '1px solid rgba(15,23,42,0.04)';
+                                        item.style.cursor = 'pointer';
+                                        item.style.background = 'transparent';
+                                        item.style.border = '0';
+                                        item.textContent = place.display_name;
+                                        item.addEventListener('mousedown', (ev) => ev.preventDefault());
+                                        item.addEventListener('click', (ev) => {
+                                            ev.preventDefault();
+                                            ev.stopPropagation();
+                                            const lon = Number(place.lon);
+                                            const lat = Number(place.lat);
+                                            map.flyTo({ center: [lon, lat], zoom: 16 });
+                                            try {
+                                                const tmpPopup = new maplibregl.Popup({ offset: 12 }).setText(place.display_name).setLngLat([lon, lat]).addTo(map);
+                                                mapEl._allPopups = mapEl._allPopups || [];
+                                                mapEl._allPopups.push(tmpPopup);
+                                            } catch (e) {}
+                                            searchBox.style.display = 'none';
+                                        });
+                                        results.appendChild(item);
+                                    });
+                                } catch (e) {
+                                    results.textContent = 'Search failed';
+                                }
+                            }
+
+                            // Debounced live AJAX search as the user types
+                            let debounceTimer = null;
+                            input.addEventListener('input', (ev) => {
+                                clearTimeout(debounceTimer);
+                                debounceTimer = setTimeout(() => doSearch(input.value.trim()), 300);
+                            });
+                            input.addEventListener('keydown', (ev) => {
+                                if (ev.key === 'Enter') {
+                                    ev.preventDefault();
+                                    clearTimeout(debounceTimer);
+                                    doSearch(input.value.trim());
+                                }
+                            });
+
+                            // fallback geolocate button (works even if GeolocateControl is disabled)
+                            wrapper.appendChild(searchToggle);
+                            wrapper.appendChild(searchBox);
+                            // Do not append a duplicate geolocate button here. We'll attach a fallback
+                            // to the MapLibre Geolocate control (keeps the original icon) below.
+                            // insert at the start of top-right controls
+                            try { topRight.prepend(wrapper); } catch (e) { container.appendChild(wrapper); }
+                        } catch (e) {
+                            // non-fatal
+                        }
                     } else {
                         map = mapEl._mapInstance;
                     }
+
+                    // Ensure the search control exists even when reusing an existing map instance
+                    try {
+                        const containerCheck = map.getContainer();
+                        if (containerCheck && !containerCheck.querySelector('.map-search-control')) {
+                            const topRight = containerCheck.querySelector('.maplibregl-ctrl-top-right') || containerCheck;
+                            const wrapper2 = document.createElement('div');
+                            wrapper2.className = 'maplibregl-ctrl maplibregl-ctrl-group map-search-control';
+                            wrapper2.style.display = 'flex';
+                            wrapper2.style.alignItems = 'center';
+                            wrapper2.style.gap = '6px';
+
+                            const searchToggle2 = document.createElement('button');
+                            searchToggle2.type = 'button';
+                            searchToggle2.className = 'map-search-toggle';
+                            searchToggle2.title = 'Search places';
+                            searchToggle2.style.padding = '6px 8px';
+                            searchToggle2.style.borderRadius = '6px';
+                            searchToggle2.style.border = '1px solid rgba(15,23,42,0.08)';
+                            searchToggle2.style.background = '#fff';
+                            searchToggle2.textContent = '🔍';
+
+                            const searchBox2 = document.createElement('div');
+                            searchBox2.className = 'map-search-box';
+                            searchBox2.style.display = 'none';
+                            searchBox2.style.minWidth = '220px';
+                            searchBox2.style.maxWidth = '360px';
+                            searchBox2.style.background = 'white';
+                            searchBox2.style.padding = '6px';
+                            searchBox2.style.borderRadius = '8px';
+                            searchBox2.style.boxShadow = '0 4px 12px rgba(2,6,23,0.12)';
+                            searchBox2.style.zIndex = 9999;
+
+                            const input2 = document.createElement('input');
+                            input2.type = 'search';
+                            input2.placeholder = 'Search place or address';
+                            input2.style.width = '100%';
+                            input2.style.padding = '6px 8px';
+                            input2.style.border = '1px solid rgba(15,23,42,0.08)';
+                            input2.style.borderRadius = '6px';
+
+                            const results2 = document.createElement('div');
+                            results2.className = 'map-search-results';
+                            results2.style.marginTop = '6px';
+                            results2.style.maxHeight = '240px';
+                            results2.style.overflow = 'auto';
+
+                            searchBox2.appendChild(input2);
+                            searchBox2.appendChild(results2);
+                            searchToggle2.addEventListener('click', () => {
+                                if (searchBox2.style.display === 'none') {
+                                    searchBox2.style.display = 'block';
+                                    input2.focus();
+                                } else {
+                                    searchBox2.style.display = 'none';
+                                }
+                            });
+                            input2.addEventListener('keydown', (ev) => {
+                                if (ev.key === 'Enter') {
+                                    ev.preventDefault();
+                                    // trigger search by reusing existing network call
+                                    fetch('https://nominatim.openstreetmap.org/search?format=json&limit=6&q=' + encodeURIComponent(input2.value)).then(r=>r.ok? r.json():[]).then(data=>{
+                                        results2.innerHTML = '';
+                                        (data || []).forEach((place)=>{
+                                            const item = document.createElement('button');
+                                            item.type = 'button';
+                                            item.style.display = 'block';
+                                            item.style.width = '100%';
+                                            item.style.textAlign = 'left';
+                                            item.style.padding = '6px 8px';
+                                            item.style.borderBottom = '1px solid rgba(15,23,42,0.04)';
+                                            item.style.cursor = 'pointer';
+                                            item.style.background = 'transparent';
+                                            item.style.border = '0';
+                                            item.textContent = place.display_name;
+                                            item.addEventListener('mousedown', (ev) => ev.preventDefault());
+                                            item.addEventListener('click', (ev)=>{
+                                                ev.preventDefault();
+                                                ev.stopPropagation();
+                                                const lon = Number(place.lon);
+                                                const lat = Number(place.lat);
+                                                map.flyTo({ center: [lon, lat], zoom: 16 });
+                                                try { const tmpPopup = new maplibregl.Popup({ offset: 12 }).setText(place.display_name).setLngLat([lon, lat]).addTo(map); mapEl._allPopups = mapEl._allPopups || []; mapEl._allPopups.push(tmpPopup);} catch (e) {}
+                                                searchBox2.style.display = 'none';
+                                            });
+                                            results2.appendChild(item);
+                                        });
+                                    }).catch(()=>{ results2.textContent = 'Search failed'; });
+                                }
+                            });
+
+                            wrapper2.appendChild(searchToggle2);
+                            wrapper2.appendChild(searchBox2);
+                            try { topRight.prepend(wrapper2); } catch (e) { containerCheck.appendChild(wrapper2); }
+                        }
+                    } catch (e) {}
+
+                    // Attach fallback behavior to MapLibre's geolocate control so a single
+                    // geolocate button uses the original icon but falls back to navigator.geolocation
+                    // when the built-in control is disabled.
+                    try {
+                        const attachGeoFallback = () => {
+                            try {
+                                const container = map.getContainer();
+                                const geoWrapper = container.querySelector('.maplibregl-ctrl-geolocate');
+                                if (!geoWrapper) return;
+                                if (geoWrapper._fallbackAttached) return;
+                                geoWrapper._fallbackAttached = true;
+                                geoWrapper.addEventListener('click', (ev) => {
+                                    const btn = geoWrapper.querySelector('button');
+                                    const disabled = btn && btn.disabled;
+                                    if (!disabled) return; // allow default when enabled
+                                    ev.preventDefault();
+                                    ev.stopPropagation();
+                                    if (!navigator.geolocation) {
+                                        alert('Geolocation not supported in this browser');
+                                        return;
+                                    }
+                                    navigator.geolocation.getCurrentPosition((pos) => {
+                                        const lon = pos.coords.longitude;
+                                        const lat = pos.coords.latitude;
+                                        map.flyTo({ center: [lon, lat], zoom: 15 });
+                                    }, (err) => {
+                                        alert('Unable to get location: ' + (err?.message || err));
+                                    }, { enableHighAccuracy: true, timeout: 8000 });
+                                });
+                            } catch (e) {}
+                        };
+                        attachGeoFallback();
+                        setTimeout(attachGeoFallback, 600);
+                    } catch (e) {}
 
                     const bounds = new maplibregl.LngLatBounds();
                     let placed = 0;

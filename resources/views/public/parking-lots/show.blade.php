@@ -92,7 +92,7 @@
     <section class="mt-8 rounded border border-slate-800 bg-slate-950 p-4 text-slate-100">
         <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
             <div>
-                <h2 class="text-lg font-semibold">Availability</h2>
+                <h2 class="text-lg font-semibold">Parking Spaces</h2>
                 
             </div>
             <div class="flex items-center gap-3 text-sm">
