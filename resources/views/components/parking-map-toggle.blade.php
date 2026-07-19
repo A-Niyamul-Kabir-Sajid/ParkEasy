@@ -349,7 +349,16 @@
     @endpush
 @endonce
 
-@if ($variant === 'inline')
+@if ($variant === 'inline-buttons')
+    {{-- For inline buttons layout: button fits in a flex row, map opens below --}}
+    <button
+        type="button"
+        data-toggle-map
+        class="rounded border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-900 hover:bg-slate-100"
+    >
+        Show on map
+    </button>
+@elseif ($variant === 'inline')
     {{--
         The trigger is meant to live next to a search form. The map and empty
         state, however, must take a full row of their own — otherwise they
@@ -362,19 +371,19 @@
     <button
         type="button"
         data-toggle-map
-        class="mt-2 w-full basis-full rounded border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-900 hover:bg-slate-100 sm:mt-0 sm:w-auto"
+        class="rounded border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-900 hover:bg-slate-100"
     >
         Show on map
     </button>
 
     <div
         data-map-container
-        class="mt-4 hidden h-[420px] w-full basis-full overflow-hidden rounded border border-slate-200 bg-white"
+        class="mt-4 hidden w-full overflow-hidden rounded border border-slate-200 bg-white" style="height: 420px;"
     ></div>
 
     <div
         data-map-empty
-        class="mt-4 hidden w-full basis-full rounded border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-600"
+        class="mt-4 hidden w-full rounded border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-600"
     >
         No verified parking lots are available yet.
     </div>

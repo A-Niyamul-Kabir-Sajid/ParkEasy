@@ -72,6 +72,17 @@ class ParkingLot extends Model
         'default_close_time' => '23:00:00',
     ];
 
+    public function getAvailableSpotsAttribute(?int $value): int
+    {
+        if (! $this->exists) {
+            return $value ?? 0;
+        }
+
+        return app(
+            \App\Services\ParkingLotAvailabilityService::class,
+        )->availableSpotsNow($this);
+    }
+
     /**
      * Mutate the `$attributes` defaults into the right DB representation
      * for the current driver. Oracle stores time-only values in DATE

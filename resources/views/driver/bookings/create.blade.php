@@ -5,22 +5,32 @@
         </a>
     </div>
 
-    <div class="rounded border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-        <h1 class="text-2xl font-semibold">Book a spot</h1>
-        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            {{ $parkingLot->name }} &mdash; ৳{{ number_format((float) $parkingLot->hourly_rate, 2) }} per hour
-        </p>
-        <p class="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            {{ (int) $parkingLot->available_spots }} / {{ (int) $parkingLot->total_capacity }} spots available &middot;
-            Operating hours:
-            @if ($isOpen && $window)
-                {{ $window[0]->format('H:i') }} – {{ $window[1]->format('H:i') }}
-            @else
-                Closed today
-            @endif
-        </p>
+    <x-parking-lot-summary :lot="$parkingLot">
+        <x-slot name="details">
+            <div class="mt-4 text-sm text-slate-500 dark:text-slate-400">
+                <p>{{ $parkingLot->name }} &mdash; ৳{{ number_format((float) $parkingLot->hourly_rate, 2) }} per hour</p>
+                <p class="mt-1">
+                    {{ (int) $parkingLot->available_spots }} / {{ (int) $parkingLot->total_capacity }} spots available &middot;
+                    Operating hours:
+                    @if ($isOpen && $window)
+                        {{ $window[0]->format('H:i') }} – {{ $window[1]->format('H:i') }}
+                    @else
+                        Closed today
+                    @endif
+                </p>
+            </div>
+        </x-slot>
 
-        <form method="POST" action="{{ route('driver.bookings.store', $parkingLot) }}" id="booking-form" class="mt-6 space-y-4">
+        <x-slot name="actions">
+            <div class="mt-4 flex flex-wrap items-center gap-3 text-sm">
+                <a href="{{ route('parking-lots.show', $parkingLot) }}" class="text-sm text-slate-600 hover:underline dark:text-slate-400">
+                    Cancel
+                </a>
+            </div>
+        </x-slot>
+    </x-parking-lot-summary>
+
+    <form method="POST" action="{{ route('driver.bookings.store', $parkingLot) }}" id="booking-form" class="mt-6 space-y-4">
             @csrf
 
             <div class="flex flex-wrap items-end gap-4">

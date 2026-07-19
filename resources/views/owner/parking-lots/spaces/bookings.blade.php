@@ -5,20 +5,15 @@
         </a>
     </div>
 
-    <div class="mb-6 flex flex-wrap items-start justify-between gap-3">
-        <div>
-            <h1 class="text-2xl font-semibold">
-                Space #{{ $space->space_index }}
-                <span class="ml-2 text-sm font-normal uppercase text-slate-500 dark:text-slate-400">
-                    ({{ $space->size }})
-                </span>
-            </h1>
+    <x-parking-lot-summary :lot="$parkingLot" :title="'Space #'.$space->space_index">
+        <x-slot name="details">
             <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
                 Bookings on space #{{ $space->space_index }} at
                 <a href="{{ route('owner.parking-lots.show', $parkingLot) }}" class="underline">{{ $parkingLot->name }}</a>.
             </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2">
+        </x-slot>
+
+        <x-slot name="actions">
             <a href="{{ route('owner.parking-lots.spaces.edit', ['parking_lot' => $parkingLot, 'space' => $space]) }}"
                 class="rounded border border-slate-300 px-3 py-1.5 text-sm underline dark:border-slate-700">
                 Edit space
@@ -27,8 +22,8 @@
                 class="rounded border border-slate-300 px-3 py-1.5 text-sm underline dark:border-slate-700">
                 All lot bookings
             </a>
-        </div>
-    </div>
+        </x-slot>
+    </x-parking-lot-summary>
 
     @if ($bookings->isEmpty())
         <div class="rounded border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">

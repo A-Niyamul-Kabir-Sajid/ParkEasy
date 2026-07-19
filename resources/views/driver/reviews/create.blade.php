@@ -5,13 +5,15 @@
         </a>
     </div>
 
-    <article class="mx-auto max-w-xl rounded border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-        <h1 class="text-xl font-semibold">Leave a review</h1>
-        <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
-            You completed a booking at
-            <a href="{{ route('parking-lots.show', $parkingLot) }}" class="font-medium underline">{{ $parkingLot->name }}</a>.
-            Tell other drivers what you thought.
-        </p>
+    <x-parking-lot-summary :lot="$parkingLot" title="Leave a review">
+        <x-slot name="details">
+            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                You completed a booking at
+                <a href="{{ route('parking-lots.show', $parkingLot) }}" class="font-medium underline">{{ $parkingLot->name }}</a>.
+                Tell other drivers what you thought.
+            </p>
+        </x-slot>
+    </x-parking-lot-summary>
 
         @if ($errors->any())
             <div class="mt-4 rounded border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800 dark:border-rose-900 dark:bg-rose-950 dark:text-rose-200">

@@ -27,11 +27,9 @@ class ParkingLotAvailabilityService
         $now ??= Carbon::now();
         $total = (int) $lot->total_capacity;
 
-        $stored = (int) $lot->available_spots;
-
         $live = max(0, $total - $this->activeBookingsCovering($lot, $now));
 
-        return min($stored, $live, $total);
+        return min($live, $total);
     }
 
     /**

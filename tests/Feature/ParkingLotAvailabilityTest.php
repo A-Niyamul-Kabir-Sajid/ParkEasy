@@ -130,6 +130,26 @@ it('uses the minimum of stored and live availability', function (): void {
     expect($this->service->availableSpotsNow($lot, $this->now))->toBe(9);
 });
 
+it('ignores stale stored available_spots and computes live availability instead', function (): void {
+    $owner = User::factory()->asOwner()->create();
+    $driver = User::factory()->asDriver()->create();
+
+    $lot = ParkingLot::factory()->forOwner($owner)->verified()->create([
+        'total_capacity' => 5,
+        'available_spots' => 0,
+    ]);
+
+    Booking::factory()->create([
+        'parking_lot_id' => $lot->id,
+        'driver_id' => $driver->id,
+        'start_time' => $this->now->copy()->subHour(),
+        'end_time' => $this->now->copy()->addHour(),
+        'status' => BookingStatus::Active->value,
+    ]);
+
+    expect($lot->available_spots)->toBe(4);
+});
+
 it('returns 0 for pending and rejected lots without querying bookings', function (): void {
     $owner = User::factory()->asOwner()->create();
 

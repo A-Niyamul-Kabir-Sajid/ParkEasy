@@ -6,8 +6,11 @@
             </a>
         </div>
 
-        <h1 class="mb-1 text-2xl font-semibold">Edit space #{{ $space->space_index }}</h1>
-        <p class="mb-6 text-sm text-slate-600 dark:text-slate-400">{{ $lot->name }}</p>
+        <x-parking-lot-summary :lot="$lot" :title="'Edit space #'.$space->space_index">
+            <x-slot name="details">
+                <p class="mb-6 text-sm text-slate-600 dark:text-slate-400">{{ $lot->name }}</p>
+            </x-slot>
+        </x-parking-lot-summary>
 
         <form method="POST" action="{{ route('owner.parking-lots.spaces.update', ['parking_lot' => $lot, 'space' => $space]) }}" class="space-y-4">
             @method('PUT')

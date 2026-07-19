@@ -31,51 +31,21 @@
         @else
             <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 @foreach ($lots as $lot)
-                    <a
-                        href="{{ route('parking-lots.show', $lot) }}"
-                        class="block rounded border border-slate-200 bg-white p-4 text-slate-900 transition hover:border-slate-400 hover:shadow-sm"
-                    >
-                        <div class="flex items-start justify-between gap-2">
-                            <h2 class="text-base font-semibold text-slate-900">{{ $lot->name }}</h2>
-                            <span class="shrink-0 rounded bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-800">
-                                Verified
-                            </span>
-                        </div>
-
-                        @if ($lot->description)
-                            <p class="mt-1 line-clamp-2 text-sm text-slate-600">
-                                {{ $lot->description }}
-                            </p>
-                        @endif
-
-                        <dl class="mt-3 grid grid-cols-2 gap-2 text-sm">
-                            <div>
-                                <dt class="text-slate-500">Hourly rate</dt>
-                                <dd class="font-medium text-slate-900">৳{{ number_format((float) $lot->hourly_rate, 2) }}</dd>
-                            </div>
-                            <div>
-                                <dt class="text-slate-500">Capacity</dt>
-                                <dd class="font-medium text-slate-900">{{ (int) $lot->available_spots }} / {{ (int) $lot->total_capacity }}</dd>
-                            </div>
-                        </dl>
-
-                        @php
-                            $avg = $lot->averageRating();
-                            $count = $lot->reviewCount();
-                        @endphp
-                        @if ($avg !== null)
-                            <p class="mt-2 flex items-center gap-1 text-xs text-slate-600">
-                                <span class="text-amber-500">&#9733;</span>
-                                <span class="font-medium text-slate-900">{{ number_format($avg, 1) }}</span>
-                                <span>({{ $count }} {{ Str::plural('review', $count) }})</span>
-                            </p>
-                        @endif
-
-                        @if ($lot->owner)
-                            <p class="mt-3 text-xs text-slate-500">
-                                Managed by {{ $lot->owner->name }}
-                            </p>
-                        @endif
+                    <a href="{{ route('parking-lots.show', $lot) }}" class="block transition-shadow hover:shadow-md">
+                        <x-parking-lot-summary :lot="$lot">
+                            <x-slot name="details">
+                                <dl class="grid grid-cols-2 gap-2 text-sm">
+                                    <div>
+                                        <dt class="text-slate-500">Hourly rate</dt>
+                                        <dd class="font-medium text-slate-900">৳{{ number_format((float) $lot->hourly_rate, 2) }}</dd>
+                                    </div>
+                                    <div>
+                                        <dt class="text-slate-500">Capacity</dt>
+                                        <dd class="font-medium text-slate-900">{{ (int) $lot->available_spots }} / {{ (int) $lot->total_capacity }}</dd>
+                                    </div>
+                                </dl>
+                            </x-slot>
+                        </x-parking-lot-summary>
                     </a>
                 @endforeach
             </div>

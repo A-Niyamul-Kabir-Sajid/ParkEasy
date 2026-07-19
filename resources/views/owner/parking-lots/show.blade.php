@@ -6,42 +6,31 @@
     </div>
 
     {{-- Lot summary header --}}
-    <article class="mb-6 rounded border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-        <div class="flex flex-wrap items-start justify-between gap-3">
-            <div>
-                <h1 class="text-2xl font-semibold">{{ $lot->name }}</h1>
-                @if ($lot->description)
-                    <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">{{ $lot->description }}</p>
-                @endif
-                <p class="mt-2 text-xs text-slate-500 dark:text-slate-400">
-                    Located at {{ number_format((float) $lot->latitude, 6) }}, {{ number_format((float) $lot->longitude, 6) }}
-                </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-                @php
-                    $statusStyles = match ($lot->verification_status) {
-                        \App\Enums\ParkingLotVerificationStatus::Verified => 'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-100',
-                        \App\Enums\ParkingLotVerificationStatus::Rejected => 'bg-rose-100 text-rose-800 dark:bg-rose-900 dark:text-rose-100',
-                        default => 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-100',
-                    };
-                @endphp
-                <span class="inline-flex rounded px-2 py-1 text-xs font-medium {{ $statusStyles }}">
-                    {{ $lot->verification_status->name }}
-                </span>
-                <span class="inline-flex rounded bg-slate-200 px-2 py-1 text-xs font-medium text-slate-800 dark:bg-slate-800 dark:text-slate-200">
-                    &#2547;{{ number_format((float) $lot->hourly_rate, 2) }}/hr
-                </span>
-                <span class="inline-flex rounded bg-slate-200 px-2 py-1 text-xs font-medium text-slate-800 dark:bg-slate-800 dark:text-slate-200">
-                    Capacity {{ (int) $lot->available_spots }} / {{ (int) $lot->total_capacity }}
-                </span>
-            </div>
-        </div>
+    <x-parking-lot-summary :lot="$lot">
+        <x-slot name="details">
+            <dl class="mt-6 grid gap-4 sm:grid-cols-2">
+                <div class="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950">
+                    <dt class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Hourly rate</dt>
+                    <dd class="mt-1 text-lg font-semibold">&#2547;{{ number_format((float) $lot->hourly_rate, 2) }}/hr</dd>
+                </div>
+                <div class="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950">
+                    <dt class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Capacity</dt>
+                    <dd class="mt-1 text-sm font-medium">{{ (int) $lot->available_spots }} / {{ (int) $lot->total_capacity }}</dd>
+                </div>
+                <div class="rounded border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950">
+                    <dt class="text-xs uppercase tracking-wide text-slate-500 dark:text-slate-400">Location</dt>
+                    <dd class="mt-1 text-sm font-medium">{{ number_format((float) $lot->latitude, 6) }}, {{ number_format((float) $lot->longitude, 6) }}</dd>
+                </div>
+            </dl>
+        </x-slot>
 
-        <div class="mt-4 flex flex-wrap items-center justify-end gap-3">
-            <a href="{{ route('owner.parking-lots.bookings', $lot) }}" class="text-sm underline">All bookings</a>
-            <a href="{{ route('owner.parking-lots.edit', $lot) }}" class="text-sm underline">Edit lot</a>
-        </div>
-    </article>
+        <x-slot name="actions">
+            <div class="mt-4 flex flex-wrap items-center justify-end gap-3">
+                <a href="{{ route('owner.parking-lots.bookings', $lot) }}" class="text-sm underline">All bookings</a>
+                <a href="{{ route('owner.parking-lots.edit', $lot) }}" class="text-sm underline">Edit lot</a>
+            </div>
+        </x-slot>
+    </x-parking-lot-summary>
 
     {{-- Per-space rows --}}
     <section class="mb-8">

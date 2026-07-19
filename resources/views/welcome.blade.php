@@ -14,7 +14,7 @@
             >
                 Browse parking lots
             </a>
-            <x-parking-map-toggle />
+            <x-parking-map-toggle variant="inline-buttons" />
             @guest
                 <a
                     href="{{ route('register') }}"
@@ -30,6 +30,18 @@
                     Go to dashboard
                 </a>
             @endguest
+        </div>
+
+        <div
+            data-map-container
+            class="mt-4 hidden w-full overflow-hidden rounded border border-slate-200 bg-white" style="height: 420px;"
+        ></div>
+
+        <div
+            data-map-empty
+            class="mt-4 hidden w-full rounded border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-600"
+        >
+            No verified parking lots are available yet.
         </div>
     </section>
 

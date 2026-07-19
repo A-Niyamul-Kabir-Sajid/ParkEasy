@@ -44,18 +44,25 @@ class ParkingLotController extends Controller
 
         $user = $request->user();
         $slotGrid = null;
-        $slotGridDate = null;
+        $selectedDate = Carbon::today()->toDateString();
 
         if ($user !== null && method_exists($user, 'isDriver') && $user->isDriver()) {
-            $slotGridDate = Carbon::today();
-            $slotGrid = $service->buildForDate($parking_lot, $slotGridDate);
+            $requestedDate = (string) $request->query('date', $selectedDate);
+            $parsedDate = Carbon::createFromFormat('Y-m-d', $requestedDate);
+
+            if ($parsedDate === false || $parsedDate->format('Y-m-d') !== $requestedDate) {
+                $requestedDate = $selectedDate;
+            }
+
+            $selectedDate = $requestedDate;
+            $slotGrid = $service->buildForDate($parking_lot, Carbon::createFromFormat('Y-m-d', $selectedDate));
         }
 
         return view('public.parking-lots.show', [
             'lot' => $parking_lot,
             'spaces' => $parking_lot->spaces,
             'slotGrid' => $slotGrid,
-            'slotGridDate' => $slotGridDate?->toDateString(),
+            'selectedDate' => $selectedDate,
         ]);
     }
 }
