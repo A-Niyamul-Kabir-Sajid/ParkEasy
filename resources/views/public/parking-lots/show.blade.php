@@ -29,7 +29,16 @@
 
         <x-slot name="actions">
             <div class="flex flex-wrap items-center gap-3">
-                <x-parking-map-toggle />
+                <button
+                    type="button"
+                    data-toggle-map
+                    data-lot-latitude="{{ $lot->latitude }}"
+                    data-lot-longitude="{{ $lot->longitude }}"
+                    data-lot-id="{{ $lot->id }}"
+                    class="rounded border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-900 hover:bg-slate-100"
+                >
+                    Show on map
+                </button>
 
                 @auth
                     @if (auth()->user()->isDriver())
@@ -62,162 +71,119 @@
                     >
                         Log in to book
                     </a>
-                    <a
-                        href="{{ route('register') }}"
-                        class="rounded border border-slate-300 px-4 py-2 text-sm font-medium hover:bg-slate-100 dark:border-slate-700 dark:hover:bg-slate-800"
-                    >
-                        Sign up
-                    </a>
                 @endauth
             </div>
         </x-slot>
     </x-parking-lot-summary>
 
-    <!-- Parking Spaces Table -->
-    <section class="mt-8 rounded border border-slate-200 bg-white p-6 dark:border-slate-800 dark:bg-slate-900">
-        <h2 class="text-lg font-semibold">Parking Spaces</h2>
-        <div class="mt-4 overflow-x-auto">
-            <table class="w-full text-sm">
-                <thead class="border-b-2 border-slate-300 dark:border-slate-700">
+    <div data-map-container class="mt-4 hidden w-full overflow-hidden rounded border border-slate-200 bg-white" style="height: 420px;"></div>
+    <div data-map-empty class="mt-4 hidden w-full rounded border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-600">No parking lots available.</div>
+
+    {{-- Ensure parking map scripts are available even when using a custom trigger button above. Hidden instance pushes scripts. --}}
+    <div class="hidden">
+        <x-parking-map-toggle />
+    </div>
+
+
+    @php
+        $spacesByIndex = $spaces->keyBy('space_index');
+    @endphp
+
+    <section class="mt-8 rounded border border-slate-800 bg-slate-950 p-4 text-slate-100">
+        <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div>
+                <h2 class="text-lg font-semibold">Availability</h2>
+                
+            </div>
+            <div class="flex items-center gap-3 text-sm">
+                <div class="flex items-center gap-2">
+                    <label for="slot-grid-date-input" class="text-slate-300">Date</label>
+                    <input
+                        id="slot-grid-date-input"
+                        name="date"
+                        type="date"
+                        value="{{ $selectedDate }}"
+                        onchange="loadSlotGrid(this.value)"
+                        class="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100"
+                    />
+                </div>
+                <div class="flex items-center gap-2">
+                    <label for="slot-grid-row-count" class="text-slate-300">Rows</label>
+                    <select id="slot-grid-row-count" onchange="setSlotGridRowCount(this.value)" class="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100">
+                        <option value="5">5</option>
+                        <option value="10" selected>10</option>
+                        <option value="20">20</option>
+                        <option value="all">All</option>
+                    </select>
+                </div>
+                <span id="slot-grid-loading" class="hidden text-slate-300">Loading...</span>
+            </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-xs">
+            <span class="inline-flex items-center gap-1">
+                <span class="inline-block h-3 w-3 rounded-sm" style="background-color: #275f46;"></span> Free
+            </span>
+            <span class="inline-flex items-center gap-1">
+                <span class="inline-block h-3 w-3 rounded-sm bg-rose-700"></span> Booked
+            </span>
+            <span class="inline-flex items-center gap-1">
+                <span class="inline-block h-3 w-3 rounded-sm bg-slate-700"></span> Closed / Past
+            </span>
+        </div>
+
+        <div id="slot-grid-scroll-container" class="overflow-x-auto overflow-y-auto mt-4">
+            <table id="slot-grid-table" class="border-separate border-spacing-0 text-sm" style="width: max-content;">
+                <thead>
                     <tr>
-                        <th class="px-4 py-3 text-left font-semibold text-slate-900 dark:text-slate-100">Space #</th>
-                        <th class="px-4 py-3 text-left font-semibold text-slate-900 dark:text-slate-100">Size</th>
-                        <th class="px-4 py-3 text-left font-semibold text-slate-900 dark:text-slate-100">Status</th>
+                        <th class="sticky left-0 top-0 z-30 border-r border-slate-800 bg-slate-900 px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide" style="width: 192px; min-width: 192px; border-bottom-width: 3px;">
+                            Space
+                        </th>
+                        @foreach ($slotGrid['spaces'][0]['slots'] ?? [] as $slot)
+                            <th class="sticky top-0 z-20 border-r border-slate-800 bg-slate-900 px-2 py-2 text-center text-xs font-semibold uppercase tracking-wide tabular-nums overflow-hidden" style="width: 50px; min-width: 50px; border-bottom-width: 3px;">
+                                {{ \Illuminate\Support\Str::substr($slot['start'], 11, 5) }}
+                            </th>
+                        @endforeach
+                        <th class="sticky right-0 top-0 z-30 border-slate-800 bg-slate-900 px-2 py-2 text-xs font-semibold uppercase tracking-wide" style="width: 144px; min-width: 144px; border-bottom-width: 3px;">
+                            Actions
+                        </th>
                     </tr>
                 </thead>
                 <tbody>
-                    @forelse ($lot->spaces as $space)
-                        <tr class="border-b border-slate-200 dark:border-slate-800">
-                            <td class="px-4 py-3 text-slate-900 dark:text-slate-100">
-                                Space {{ $space->space_index }}
-                            </td>
-                            <td class="px-4 py-3 text-slate-600 dark:text-slate-400">
-                                <span class="inline-block rounded bg-slate-100 px-3 py-1 text-xs font-medium capitalize dark:bg-slate-800">
-                                    {{ $space->size }}
-                                </span>
-                            </td>
-                            <td class="px-4 py-3">
-                                <span @class([
-                                    'inline-block rounded px-3 py-1 text-xs font-medium',
-                                    'bg-emerald-100 text-emerald-800 dark:bg-emerald-900 dark:text-emerald-100' => $space->status === \App\Enums\ParkingSpaceStatus::Open,
-                                    'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-100' => $space->status === \App\Enums\ParkingSpaceStatus::Maintenance,
-                                ])>
-                                    {{ $space->status?->label() ?? 'Unknown' }}
-                                </span>
-                            </td>
-                        </tr>
-                    @empty
+                    @foreach ($slotGrid['spaces'] as $space)
+                        @php
+                            $spaceInfo = $spacesByIndex[$space['space_index']] ?? null;
+                            $firstFree = null;
+                            foreach ($space['slots'] as $slot) {
+                                if ($slot['status'] === 'free') {
+                                    $firstFree = $slot;
+                                    break;
+                                }
+                            }
+                        @endphp
                         <tr>
-                            <td colspan="3" class="px-4 py-8 text-center text-slate-600 dark:text-slate-400">
-                                No parking spaces available
+                            <td class="sticky left-0 z-10 border-r border-slate-800 bg-slate-900 px-3 py-2 text-xs font-semibold" style="width: 192px; min-width: 192px; border-bottom-width: 3px;">
+                                <div>{{ $space['label'] }}</div>
+                                <div class="mt-1 text-[11px] text-slate-400">
+                                    Size: {{ $spaceInfo?->size ?? 'standard' }} · {{ $spaceInfo?->status?->label() ?? 'Open' }}
+                                </div>
                             </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-    </section>
 
-    @auth
-        @if (auth()->user()->isDriver() && $slotGrid !== null)
-            @php
-                $spacesByIndex = $spaces->keyBy('space_index');
-            @endphp
+                            @foreach ($space['slots'] as $slot)
+                                <td @class([
+                                    'border-r border-slate-800 px-2 py-2 text-center text-xs tabular-nums overflow-hidden',
+                                    'bg-rose-700 text-rose-50' => $slot['status'] === 'booked',
+                                    'bg-slate-700 text-slate-400' => in_array($slot['status'], ['closed', 'past'], true),
+                                ]) style="@if ($slot['status'] === 'free')background-color: #275f46; color: #f1f5f9;@endif width: 50px; min-width: 50px; border-bottom-width: 3px;">
+                                    @if ($slot['status'] === 'booked')
+                                        Booked
+                                    @endif
+                                </td>
+                            @endforeach
 
-            <section class="mt-8 rounded border border-slate-800 bg-slate-950 p-4 text-slate-100">
-                <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
-                    <div>
-                        <h2 class="text-lg font-semibold">Availability</h2>
-                        
-                    </div>
-                    <div class="flex items-center gap-3 text-sm">
-                        <div class="flex items-center gap-2">
-                            <label for="slot-grid-date-input" class="text-slate-300">Date</label>
-                            <input
-                                id="slot-grid-date-input"
-                                name="date"
-                                type="date"
-                                value="{{ $selectedDate }}"
-                                onchange="loadSlotGrid(this.value)"
-                                class="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100"
-                            />
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <label for="slot-grid-row-count" class="text-slate-300">Rows</label>
-                            <select id="slot-grid-row-count" onchange="setSlotGridRowCount(this.value)" class="rounded border border-slate-700 bg-slate-950 px-2 py-1 text-slate-100">
-                                <option value="5">5</option>
-                                <option value="10" selected>10</option>
-                                <option value="20">20</option>
-                                <option value="all">All</option>
-                            </select>
-                        </div>
-                        <span id="slot-grid-loading" class="hidden text-slate-300">Loading...</span>
-                    </div>
-                </div>
-                <div class="flex flex-wrap items-center gap-3 text-xs">
-                    <span class="inline-flex items-center gap-1">
-                        <span class="inline-block h-3 w-3 rounded-sm bg-emerald-500"></span> Free
-                    </span>
-                    <span class="inline-flex items-center gap-1">
-                        <span class="inline-block h-3 w-3 rounded-sm bg-rose-700"></span> Booked
-                    </span>
-                    <span class="inline-flex items-center gap-1">
-                        <span class="inline-block h-3 w-3 rounded-sm bg-slate-700"></span> Closed / Past
-                    </span>
-                </div>
-
-                <div id="slot-grid-scroll-container" class="overflow-x-auto overflow-y-auto mt-4" style="max-height: none;">
-                    <table id="slot-grid-table" class="w-full min-w-full border-separate border-spacing-0 text-sm">
-                        <thead>
-                            <tr>
-                                <th class="sticky left-0 top-0 z-20 w-48 border-b border-slate-800 bg-slate-900 px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide">
-                                    Space
-                                </th>
-                                @foreach ($slotGrid['spaces'][0]['slots'] ?? [] as $slot)
-                                    <th class="sticky top-0 z-20 border-b border-slate-800 bg-slate-900 px-2 py-2 text-center text-xs font-semibold uppercase tracking-wide tabular-nums">
-                                        {{ \Illuminate\Support\Str::substr($slot['start'], 11, 5) }}
-                                    </th>
-                                @endforeach
-                                <th class="sticky right-0 top-0 z-20 w-36 border-b border-slate-800 bg-slate-900 px-2 py-2 text-xs font-semibold uppercase tracking-wide">
-                                    Actions
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            @foreach ($slotGrid['spaces'] as $space)
-                                @php
-                                    $spaceInfo = $spacesByIndex[$space['space_index']] ?? null;
-                                    $firstFree = null;
-                                    foreach ($space['slots'] as $slot) {
-                                        if ($slot['status'] === 'free') {
-                                            $firstFree = $slot;
-                                            break;
-                                        }
-                                    }
-                                @endphp
-                                <tr>
-                                    <td class="sticky left-0 z-10 border-b border-slate-800 bg-slate-900 px-3 py-2 text-xs font-semibold">
-                                        <div>{{ $space['label'] }}</div>
-                                        <div class="mt-1 text-[11px] text-slate-400">
-                                            Size: {{ $spaceInfo?->size ?? 'standard' }} · {{ $spaceInfo?->status?->label() ?? 'Open' }}
-                                        </div>
-                                    </td>
-
-                                    @foreach ($space['slots'] as $slot)
-                                        <td @class([
-                                            'border-b border-slate-800 px-2 py-2 text-center text-xs tabular-nums',
-                                            'bg-emerald-500 text-emerald-950' => $slot['status'] === 'free',
-                                            'bg-rose-700 text-rose-50' => $slot['status'] === 'booked',
-                                            'bg-slate-700 text-slate-400' => in_array($slot['status'], ['closed', 'past'], true),
-                                        ])>
-                                            @if ($slot['status'] === 'booked')
-                                                Booked
-                                            @endif
-                                        </td>
-                                    @endforeach
-
-                                    <td class="sticky right-0 z-10 border-b border-slate-800 bg-slate-900 px-2 py-2 text-center">
-                                        @if ($firstFree !== null)
+                            <td class="sticky right-0 z-10 border-b border-slate-800 bg-slate-900 px-2 py-2 text-center" style="width: 144px; min-width: 144px;">
+                                @if ($firstFree !== null)
+                                    @auth
+                                        @if (auth()->user()->isDriver())
                                             <a
                                                 href="{{ route('driver.bookings.create', ['parking_lot' => $lot, 'date' => $slotGrid['date'], 'space_index' => $space['space_index'], 'start_time' => $firstFree['start'], 'end_time' => $firstFree['end']]) }}"
                                                 class="inline-block rounded bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-700"
@@ -226,18 +192,29 @@
                                             </a>
                                         @else
                                             <span class="inline-block rounded bg-slate-700 px-3 py-1 text-xs font-medium text-slate-400">
-                                                Full
+                                                Drivers only
                                             </span>
                                         @endif
-                                    </td>
-                                </tr>
-                            @endforeach
-                        </tbody>
-                    </table>
-                </div>
-            </section>
-        @endif
-    @endauth
+                                    @else
+                                        <a
+                                            href="{{ route('login') }}"
+                                            class="inline-block rounded bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-700"
+                                        >
+                                            Book
+                                        </a>
+                                    @endauth
+                                @else
+                                    <span class="inline-block rounded bg-slate-700 px-3 py-1 text-xs font-medium text-slate-400">
+                                        Full
+                                    </span>
+                                @endif
+                            </td>
+                        </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        </div>
+    </section>
 
     @php
         $recentReviews = $lot->reviews()->with('driver')->latest()->limit(5)->get();
@@ -245,7 +222,8 @@
 
     @if ($recentReviews->isNotEmpty())
         <section class="mt-8">
-            <h2 class="text-lg font-semibold">Recent reviews</h2>
+            <div><h2 class="text-lg font-semibold">Recent reviews</h2></div>
+            
             <ul class="mt-3 space-y-3">
                 @foreach ($recentReviews as $review)
                     <li class="rounded border border-slate-200 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
@@ -333,6 +311,7 @@
 
         function renderSlotGrid(slotGrid) {
             const table = document.getElementById('slot-grid-table');
+            const slotGridContainer = document.getElementById('slot-grid-scroll-container');
             const thead = table.querySelector('thead');
             const tbody = table.querySelector('tbody');
 
@@ -341,13 +320,13 @@
             const secondHeader = headerRows[1];
 
             firstHeader.innerHTML = `
-                <th class="sticky left-0 top-0 z-20 w-48 border-b border-slate-800 bg-slate-900 px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide" rowspan="2">
+                <th class="sticky left-0 top-0 z-30 w-48 border-r border-slate-800 bg-slate-900 px-3 py-2 text-left text-xs font-semibold uppercase tracking-wide" rowspan="2" style="border-bottom-width: 3px;">
                     Space
                 </th>
-                <th class="sticky top-0 z-20 border-b border-slate-800 bg-slate-900 px-2 py-2 text-center text-xs font-semibold uppercase tracking-wide" colspan="${slotGrid.spaces[0]?.slots.length ?? 0}">
+                <th class="sticky top-0 z-20 border-slate-800 bg-slate-900 px-2 py-2 text-center text-xs font-semibold uppercase tracking-wide" colspan="${slotGrid.spaces[0]?.slots.length ?? 0}" style="border-bottom-width: 3px;">
                     ${slotGrid.date}
                 </th>
-                <th class="sticky right-0 top-0 z-20 w-36 border-b border-slate-800 bg-slate-900 px-2 py-2 text-xs font-semibold uppercase tracking-wide" rowspan="2">
+                <th class="sticky right-0 top-0 z-30 w-36 border-slate-800 bg-slate-900 px-2 py-2 text-xs font-semibold uppercase tracking-wide" rowspan="2" style="border-bottom-width: 3px;">
                     Actions
                 </th>
             `;
@@ -355,12 +334,33 @@
             let slotHeaders = '';
             for (const slot of slotGrid.spaces[0]?.slots ?? []) {
                 slotHeaders += `
-                    <th class="sticky top-0 z-10 border-b border-slate-800 bg-slate-900 px-2 py-2 text-xs font-medium tabular-nums">
+                    <th class="sticky top-0 z-10 border-r border-slate-800 bg-slate-900 px-2 py-2 text-xs font-medium tabular-nums" style="border-bottom-width: 3px;">
                         ${slot.start.slice(11, 16)}
                     </th>
                 `;
             }
             secondHeader.innerHTML = slotHeaders;
+
+            // ensure the second header row sits below the first header row to avoid overlap
+            const firstHeaderHeight = firstHeader.getBoundingClientRect().height;
+            secondHeader.querySelectorAll('th').forEach(th => {
+                th.style.top = `${firstHeaderHeight}px`;
+                // make sure slot headers sit under the date header but above body cells
+                th.style.zIndex = '20';
+            });
+
+            // enable horizontal scrolling when mouse is over the header (translate wheel vertical -> horizontal)
+            const tableHead = table.querySelector('thead');
+            if (tableHead && slotGridContainer && tableHead.dataset.hScrollBound !== '1') {
+                tableHead.addEventListener('wheel', (event) => {
+                    // only intercept vertical wheel events to convert to horizontal
+                    if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+                        event.preventDefault();
+                        slotGridContainer.scrollLeft += event.deltaY > 0 ? 50 : -50;
+                    }
+                }, { passive: false });
+                tableHead.dataset.hScrollBound = '1';
+            }
 
             const bookingBase = `{{ route('driver.bookings.create', $lot) }}`;
             let bodyRows = '';
@@ -376,7 +376,7 @@
                 let cells = '';
                 for (const slot of space.slots) {
                     const classes = [
-                        'border-b',
+                        'border-r',
                         'border-slate-800',
                         'px-2',
                         'py-2',
@@ -388,7 +388,12 @@
                         ['closed', 'past'].includes(slot.status) ? 'bg-slate-700 text-slate-400' : '',
                     ].filter(Boolean).join(' ');
 
-                    cells += `<td class="${classes}">${slot.status === 'booked' ? 'Booked' : ''}</td>`;
+                    let style = `width: 50px; min-width: 50px; border-bottom-width: 3px;`;
+                    if (slot.status === 'free') {
+                        style = `background-color: #275f46; color: #f1f5f9; ${style}`;
+                    }
+
+                    cells += `<td class="${classes}" style="${style}">${slot.status === 'booked' ? 'Booked' : ''}</td>`;
                 }
 
                 const action = firstFree !== null
@@ -412,6 +417,80 @@
             updateSlotGridScrollHeight();
         }
 
-        document.addEventListener('DOMContentLoaded', updateSlotGridScrollHeight);
+        // Enable horizontal scrolling with mouse wheel and sync header
+        const slotGridContainer = document.getElementById('slot-grid-scroll-container');
+        if (slotGridContainer) {
+            slotGridContainer.style.cursor = 'grab';
+
+            slotGridContainer.addEventListener('wheel', (event) => {
+                if (event.shiftKey || event.deltaY === 0) {
+                    event.preventDefault();
+                    slotGridContainer.scrollLeft += (event.deltaY || event.deltaX) > 0 ? 50 : -50;
+                }
+            }, { passive: false });
+
+            // also bind wheel on the static table header so wheel over the header scrolls horizontally
+            const staticTableHead = document.querySelector('#slot-grid-table thead');
+            if (staticTableHead && staticTableHead.dataset.hScrollBound !== '1') {
+                staticTableHead.addEventListener('wheel', (event) => {
+                    if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+                        event.preventDefault();
+                        slotGridContainer.scrollLeft += event.deltaY > 0 ? 50 : -50;
+                    }
+                }, { passive: false });
+                staticTableHead.dataset.hScrollBound = '1';
+            }
+
+            // Click-and-drag / touch panning using Pointer Events for reliability
+            let isPointerDown = false;
+            let pointerId = null;
+            let startX = 0;
+            let scrollLeftStart = 0;
+
+            slotGridContainer.addEventListener('pointerdown', (e) => {
+                if (!e.isPrimary) return;
+                isPointerDown = true;
+                pointerId = e.pointerId;
+                slotGridContainer.setPointerCapture(pointerId);
+                slotGridContainer.style.cursor = 'grabbing';
+                startX = e.clientX;
+                scrollLeftStart = slotGridContainer.scrollLeft;
+                document.body.style.userSelect = 'none';
+            });
+
+            slotGridContainer.addEventListener('pointermove', (e) => {
+                if (!isPointerDown || e.pointerId !== pointerId) return;
+                const dx = e.clientX - startX;
+                slotGridContainer.scrollLeft = scrollLeftStart - dx;
+            });
+
+            function endPointerDrag(e) {
+                if (!isPointerDown) return;
+                isPointerDown = false;
+                try { slotGridContainer.releasePointerCapture(pointerId); } catch (err) {}
+                pointerId = null;
+                slotGridContainer.style.cursor = 'grab';
+                document.body.style.userSelect = '';
+            }
+
+            slotGridContainer.addEventListener('pointerup', endPointerDrag);
+            slotGridContainer.addEventListener('pointercancel', endPointerDrag);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            updateSlotGridScrollHeight();
+            // fallback: ensure header wheel listener is attached after DOM is ready
+            const sc = document.getElementById('slot-grid-scroll-container');
+            const th = document.querySelector('#slot-grid-table thead');
+            if (th && sc && th.dataset.hScrollBound !== '1') {
+                th.addEventListener('wheel', (event) => {
+                    if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+                        event.preventDefault();
+                        sc.scrollLeft += event.deltaY > 0 ? 50 : -50;
+                    }
+                }, { passive: false });
+                th.dataset.hScrollBound = '1';
+            }
+        });
     </script>
 </x-layout>

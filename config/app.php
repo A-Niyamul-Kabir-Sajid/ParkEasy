@@ -44,6 +44,28 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Bulk Seeder Volumes
+    |--------------------------------------------------------------------------
+    |
+    | The DatabaseSeeder adds a second layer of synthetic data on top of the
+    | curated demo accounts. These knobs control the size of that bulk layer
+    | so you can dial the dataset up or down without editing code. Defaults
+    | produce ~10 owners, ~50 drivers, ~30 lots, ~600 bookings, and ~250
+    | reviews — enough to populate dashboards, map views, and the slot grid
+    | without slowing `migrate:fresh --seed` noticeably.
+    |
+    */
+
+    'seed_bulk_owners' => (int) env('SEED_BULK_OWNERS', 60),
+    'seed_bulk_drivers' => (int) env('SEED_BULK_DRIVERS', 200),
+    'seed_bulk_lots' => (int) env('SEED_BULK_LOTS', 120),
+    'seed_bulk_lot_verified_ratio' => (float) env('SEED_BULK_LOT_VERIFIED_RATIO', 0.75),
+    'seed_bulk_lot_rejected_ratio' => (float) env('SEED_BULK_LOT_REJECTED_RATIO', 0.10),
+    'seed_bulk_bookings' => (int) env('SEED_BULK_BOOKINGS', 3000),
+    'seed_bulk_reviews' => (int) env('SEED_BULK_REVIEWS', 1500),
+
+    /*
+    |--------------------------------------------------------------------------
     | Application Debug Mode
     |--------------------------------------------------------------------------
     |

@@ -90,7 +90,8 @@
 
                 function loadIntoContainer(mapEl, emptyEl) {
                     // Avoid re-instantiating MapLibre on repeated toggles.
-                    if (mapEl.dataset.mapInitialized === '1') {
+                    const already = mapEl.dataset.mapInitialized === '1';
+                    if (already) {
                         return;
                     }
                     mapEl.dataset.mapInitialized = '1';
@@ -112,6 +113,8 @@
                         center: [90.4125, 23.8103],
                         zoom: 12,
                     });
+                    // expose map instance on container for external focus actions
+                    mapEl._mapInstance = map;
                     map.addControl(new maplibregl.NavigationControl());
                     map.addControl(
                         new maplibregl.GeolocateControl({
@@ -125,6 +128,8 @@
                     let placed = 0;
                     let clusterMarker = null;
                     let clusterPopup = null;
+                    // map of lot id -> marker object for quick lookup when focusing
+                    mapEl._markersById = {};
 
                     function pixelDistance(a, b) {
                         const p1 = map.project(a);
@@ -226,6 +231,9 @@
                                     .setLngLat(cluster.center)
                                     .setPopup(popup)
                                     .addTo(map);
+                                // attach id for later lookup
+                                try { el.dataset.lotId = String(lot.id ?? ''); } catch (e) {}
+                                if (lot.id) mapEl._markersById[String(lot.id)] = marker;
                                 el.addEventListener('click', (e) => {
                                     e.stopPropagation();
                                     map.flyTo({ center: cluster.center, zoom: Math.max(map.getZoom(), 15), speed: 1.2 });
@@ -285,6 +293,18 @@
                             else if (placed === 1) map.flyTo({ center: bounds.getCenter(), zoom: 14 });
 
                             placeMarkers(lots);
+                                // If the trigger requested a focus, handle it now
+                                const focusId = mapEl.dataset.focusLotId;
+                                const focusLat = mapEl.dataset.focusLat;
+                                const focusLng = mapEl.dataset.focusLng;
+                                if (focusId && mapEl._markersById && mapEl._markersById[focusId]) {
+                                    const marker = mapEl._markersById[focusId];
+                                    const lngLat = marker.getLngLat();
+                                    map.flyTo({ center: lngLat, zoom: 15 });
+                                    try { marker.togglePopup(); } catch (e) {}
+                                } else if (focusLat && focusLng) {
+                                    map.flyTo({ center: [Number(focusLng), Number(focusLat)], zoom: 15 });
+                                }
                             map.on('moveend', () => placeMarkers(lots));
                             map.on('zoomend', () => placeMarkers(lots));
                         })
@@ -332,6 +352,13 @@
                             return;
                         }
 
+                        // copy requested focus attributes from the trigger into the container
+                        if (trigger.dataset.lotId) mapEl.dataset.focusLotId = trigger.dataset.lotId;
+                        else {
+                            if (trigger.dataset.lotLatitude) mapEl.dataset.focusLat = trigger.dataset.lotLatitude;
+                            if (trigger.dataset.lotLongitude) mapEl.dataset.focusLng = trigger.dataset.lotLongitude;
+                        }
+
                         const showing = !mapEl.classList.contains('hidden');
                         if (showing) {
                             mapEl.classList.add('hidden');
@@ -342,6 +369,27 @@
                         mapEl.classList.remove('hidden');
                         trigger.textContent = 'Hide map';
                         loadIntoContainer(mapEl, emptyEl);
+                        // If map already initialized, try focusing immediately
+                        if (mapEl.dataset.mapInitialized === '1') {
+                            const focusId = mapEl.dataset.focusLotId;
+                            const focusLat = mapEl.dataset.focusLat;
+                            const focusLng = mapEl.dataset.focusLng;
+                            try {
+                                const mapInstance = mapEl._mapInstance; // set below when init
+                                if (mapInstance) {
+                                    if (focusId && mapEl._markersById && mapEl._markersById[focusId]) {
+                                        const marker = mapEl._markersById[focusId];
+                                        const lngLat = marker.getLngLat();
+                                        mapInstance.flyTo({ center: lngLat, zoom: 15 });
+                                        try { marker.togglePopup(); } catch (e) {}
+                                    } else if (focusLat && focusLng) {
+                                        mapInstance.flyTo({ center: [Number(focusLng), Number(focusLat)], zoom: 15 });
+                                    }
+                                }
+                            } catch (e) {
+                                // ignore
+                            }
+                        }
                     });
                 });
             })();

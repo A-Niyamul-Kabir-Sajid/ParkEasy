@@ -15,19 +15,27 @@
 @endphp
 
 <article class="rounded border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 flex flex-col h-full" style="min-height: 500px;">
-    <!-- Section 1: Name and Managed by -->
+    <!-- Section 1: Name and Managed by; actions slot rendered to the right -->
     <div class="flex-1 p-6">
-        <h1 class="text-2xl font-semibold">{{ $title ?? $lot->name }}</h1>
+        <div class="flex items-start justify-between gap-4">
+            <div class="flex-1">
+                <h1 class="text-2xl font-semibold">{{ $title ?? $lot->name }}</h1>
 
-        @if ($subheading)
-            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                {{ $subheading }}
-            </p>
-        @elseif ($lot->owner)
-            <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
-                Managed by {{ $lot->owner->name }}
-            </p>
-        @endif
+                @if ($subheading)
+                    <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                        {{ $subheading }}
+                    </p>
+                @elseif ($lot->owner)
+                    <p class="mt-1 text-sm text-slate-600 dark:text-slate-400">
+                        Managed by {{ $lot->owner->name }}
+                    </p>
+                @endif
+            </div>
+
+            <div class="flex-none">
+                {!! $actions ?? '' !!}
+            </div>
+        </div>
     </div>
 
     <!-- Section 2: Status -->
