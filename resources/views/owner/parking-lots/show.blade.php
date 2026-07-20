@@ -15,7 +15,12 @@
                 </div>
                 <div class="rounded-lg border border-white/5 bg-white/5 p-3.5">
                     <dt class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">Capacity</dt>
-                    <dd class="mt-1 text-sm font-semibold text-white">{{ (int) $lot->available_spots }} / {{ (int) $lot->total_capacity }}</dd>
+                    <dd class="mt-1 text-sm font-semibold text-white">
+                        {{ $availableCount }} / {{ (int) $lot->total_capacity }}
+                        <span class="ml-1 text-[10px] text-[#9ca3af] font-semibold lowercase">
+                            ({{ $maintenanceCount }} in maintenance)
+                        </span>
+                    </dd>
                 </div>
                 <div class="rounded-lg border border-white/5 bg-white/5 p-3.5 sm:col-span-2">
                     <dt class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">Location coordinates</dt>
@@ -44,12 +49,19 @@
 
     {{-- Per-space rows --}}
     <section class="mb-10 mt-10">
-        <div class="mb-4 flex items-center justify-between pb-2 border-b border-white/5">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3 pb-2 border-b border-white/5">
             <h2 class="text-lg font-bold text-white flex items-center gap-1.5">
                 <i class="fa-solid fa-table-cells text-[#06b6d4]"></i> Parking Spaces
             </h2>
-            <span class="text-xs text-[#9ca3af] font-semibold">
-                Default size: <span class="font-bold text-white uppercase">{{ $lot->default_space_size }}</span>
+            <span class="text-xs text-[#9ca3af] font-semibold flex items-center gap-3">
+                <span>
+                    Available:
+                    <span class="font-bold text-emerald-400">{{ $availableCount }}</span>
+                    / {{ (int) $lot->total_capacity }}
+                </span>
+                <span>
+                    In maintenance: <span class="font-bold text-amber-400">{{ $maintenanceCount }}</span>
+                </span>
             </span>
         </div>
 
@@ -59,93 +71,100 @@
                 No spaces yet. Increase the lot's capacity to materialise spaces.
             </div>
         @else
-            <div class="space-y-4">
-                @foreach ($lot->spaces as $space)
-                    @php
-                        $spaceBookings = $spaceBookings[$space->space_index] ?? collect();
-                        $statusClass = match ($space->status) {
-                            \App\Enums\ParkingSpaceStatus::Maintenance => 'badge-warning',
-                            default => 'badge-success',
-                        };
-                    @endphp
-                    <div class="rounded-xl border border-white/10 bg-white/5 p-5">
-                        <div class="flex flex-wrap items-center justify-between gap-3">
-                            <div class="flex items-center gap-3">
-                                <span class="inline-flex h-9 w-9 items-center justify-center rounded-lg bg-[#6366f1]/15 border border-[#6366f1]/20 text-sm font-extrabold text-[#6366f1] filter drop-shadow-[0_0_8px_rgba(99,102,241,0.2)]">
-                                    #{{ $space->space_index }}
-                                </span>
-                                <div>
-                                    <p class="text-sm font-bold text-white">Space #{{ $space->space_index }}</p>
-                                    <p class="text-xs uppercase text-[#9ca3af] mt-0.5">
-                                        @if ($space->size === null || $space->size === $lot->default_space_size)
-                                            <span class="text-white font-semibold">{{ $space->size ?? $lot->default_space_size }}</span>
-                                            <span class="ml-1 text-[10px] text-gray-500 font-semibold lowercase">(inherits default)</span>
-                                        @else
-                                            <span class="text-white font-semibold">{{ $space->size }}</span>
-                                            <span class="ml-1 text-[10px] text-gray-500 font-semibold lowercase">(overrides default)</span>
-                                        @endif
-                                    </p>
-                                    @if ($space->hourly_rate !== null)
-                                        <p class="text-xs text-[#06b6d4] font-semibold mt-0.5">
-                                            &#2547;{{ number_format((float) $space->hourly_rate, 2) }}/hr
-                                        </p>
+            <div class="overflow-x-auto rounded-xl border border-white/10 bg-[#121824]/40">
+                <table class="data-table-custom">
+                    <thead>
+                        <tr>
+                            <th class="w-16">#</th>
+                            <th>Type</th>
+                            <th>Status</th>
+                            <th>Active bookings</th>
+                            <th class="text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($lot->spaces as $space)
+                            @php
+                                $currentSpaceBookings = $spaceBookings[$space->space_number] ?? collect();
+                                $statusClass = match ($space->status) {
+                                    \App\Enums\ParkingSpaceStatus::Maintenance => 'badge-warning',
+                                    default => 'badge-success',
+                                };
+                                $bookingsCount = $currentSpaceBookings->count();
+                            @endphp
+                            <tr>
+                                <td>
+                                    <span class="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#6366f1]/15 border border-[#6366f1]/20 text-xs font-extrabold text-[#6366f1]">
+                                        #{{ $space->space_number }}
+                                    </span>
+                                </td>
+                                <td class="text-white font-semibold uppercase">{{ $space->type ?? 'standard' }}</td>
+                                <td>
+                                    <span class="badge-custom {{ $statusClass }}">
+                                        {{ $space->status->name }}
+                                    </span>
+                                </td>
+                                <td>
+                                    @if ($bookingsCount === 0)
+                                        <span class="text-[#9ca3af] flex items-center gap-1.5 text-xs">
+                                            <i class="fa-regular fa-circle-check text-emerald-500"></i> None
+                                        </span>
                                     @else
-                                        <p class="text-xs text-gray-500 font-medium mt-0.5">
-                                            &#2547;{{ number_format((float) $lot->hourly_rate, 2) }}/hr <span class="text-[9px] text-gray-600">(inherits default)</span>
-                                        </p>
+                                        <details class="text-xs">
+                                            <summary class="cursor-pointer text-[#06b6d4] font-bold select-none flex items-center gap-1">
+                                                <i class="fa-regular fa-clock text-[#06b6d4]"></i>
+                                                {{ $bookingsCount }} active
+                                                <i class="fa-solid fa-chevron-down text-[9px] text-[#9ca3af]"></i>
+                                            </summary>
+                                            <ul class="mt-2 space-y-1.5 pl-3 border-l border-white/10">
+                                                @foreach ($currentSpaceBookings as $booking)
+                                                    <li class="flex flex-wrap items-center justify-between gap-2">
+                                                        <span class="font-bold text-white">#{{ $booking->id }}</span>
+                                                        <span class="text-[#9ca3af] tabular-nums">
+                                                            {{ $booking->start_time->format('M j, H:i') }}
+                                                            &rarr;
+                                                            {{ $booking->end_time->format('H:i') }}
+                                                            ({{ (int) $booking->start_time->diffInMinutes($booking->end_time) }} min)
+                                                        </span>
+                                                        <span class="badge-custom badge-success py-0.5 px-1.5 text-[9px]">
+                                                            {{ $booking->status->name }}
+                                                        </span>
+                                                    </li>
+                                                @endforeach
+                                            </ul>
+                                        </details>
                                     @endif
-                                </div>
-                            </div>
-                            <span class="badge-custom {{ $statusClass }}">
-                                {{ $space->status->name }}
-                            </span>
-                        </div>
-
-                        {{-- Per-space booking box --}}
-                        <div class="mt-4 rounded-lg border border-white/5 bg-[#0b0f19]/40 p-4 text-xs">
-                            @if ($spaceBookings->isEmpty())
-                                <p class="text-[#9ca3af] flex items-center gap-1.5">
-                                    <i class="fa-regular fa-circle-check text-emerald-500"></i> No active bookings on this space.
-                                </p>
-                            @else
-                                <ul class="space-y-2">
-                                    @foreach ($spaceBookings as $booking)
-                                        <li class="flex flex-wrap items-center justify-between gap-2 border-b border-white/5 pb-1.5 last:border-0 last:pb-0">
-                                            <span class="font-bold text-white">Booking #{{ $booking->id }}</span>
-                                            <span class="text-[#9ca3af] tabular-nums flex items-center gap-1">
-                                                <i class="fa-regular fa-clock text-xs text-[#06b6d4]"></i>
-                                                {{ $booking->start_time->format('M j, H:i') }}
-                                                &rarr;
-                                                {{ $booking->end_time->format('H:i') }}
-                                                ({{ (int) $booking->start_time->diffInMinutes($booking->end_time) }} min)
-                                            </span>
-                                            <span class="badge-custom badge-success py-0.5 px-1.5 text-[9px]">{{ $booking->status->name }}</span>
-                                        </li>
-                                    @endforeach
-                                </ul>
-                            @endif
-                        </div>
-
-                        <div class="mt-4 flex flex-wrap items-center justify-end gap-3 text-xs">
-                            <a href="{{ route('owner.parking-lots.spaces.bookings', ['parking_lot' => $lot, 'space' => $space]) }}" class="text-[#6366f1] hover:underline font-bold transition">
-                                <i class="fa-solid fa-receipt text-xs mr-0.5"></i> Bookings
-                            </a>
-                            <a href="{{ route('owner.parking-lots.spaces.edit', ['parking_lot' => $lot, 'space' => $space]) }}" class="ml-2 text-[#06b6d4] hover:underline font-bold transition">
-                                <i class="fa-solid fa-pen-to-square text-xs mr-0.5"></i> Edit
-                            </a>
-                            <form method="POST"
-                                  action="{{ route('owner.parking-lots.spaces.destroy', ['parking_lot' => $lot, 'space' => $space]) }}"
-                                  class="inline"
-                                  onsubmit="return confirm('Delete space #{{ $space->space_index }}? Bookings on this space must be cleared first.');">
-                                @csrf
-                                @method('DELETE')
-                                <button type="submit" class="ml-2 text-[#ef4444] hover:underline font-bold transition bg-transparent border-none cursor-pointer">
-                                    <i class="fa-solid fa-trash-can text-xs mr-0.5"></i> Delete
-                                </button>
-                            </form>
-                        </div>
-                    </div>
-                @endforeach
+                                </td>
+                                <td class="text-right">
+                                    <div class="inline-flex items-center justify-end gap-3 text-xs">
+                                        <a href="{{ route('owner.parking-lots.spaces.bookings', ['parking_lot' => $lot, 'space' => $space]) }}"
+                                           class="text-[#6366f1] hover:underline font-bold transition"
+                                           title="Bookings">
+                                            <i class="fa-solid fa-receipt"></i>
+                                        </a>
+                                        <a href="{{ route('owner.parking-lots.spaces.edit', ['parking_lot' => $lot, 'space' => $space]) }}"
+                                           class="text-[#06b6d4] hover:underline font-bold transition"
+                                           title="Edit">
+                                            <i class="fa-solid fa-pen-to-square"></i>
+                                        </a>
+                                        <form method="POST"
+                                              action="{{ route('owner.parking-lots.spaces.destroy', ['parking_lot' => $lot, 'space' => $space]) }}"
+                                              class="inline"
+                                              onsubmit="return confirm('Delete space #{{ $space->space_number }}? Bookings on this space must be cleared first.');">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit"
+                                                    class="text-[#ef4444] hover:underline font-bold transition bg-transparent border-none cursor-pointer"
+                                                    title="Delete">
+                                                <i class="fa-solid fa-trash-can"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
             </div>
         @endif
     </section>

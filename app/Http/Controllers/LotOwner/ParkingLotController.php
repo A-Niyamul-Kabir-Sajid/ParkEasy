@@ -4,6 +4,7 @@ namespace App\Http\Controllers\LotOwner;
 
 use App\Enums\BookingStatus;
 use App\Enums\ParkingLotVerificationStatus;
+use App\Enums\ParkingSpaceStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreParkingLotRequest;
 use App\Http\Requests\UpdateParkingLotRequest;
@@ -71,9 +72,21 @@ class ParkingLotController extends Controller
             ->get()
             ->groupBy(fn ($b) => $b->space->space_number);
 
+        $maintenanceCount = $parking_lot->spaces
+            ->where('status', ParkingSpaceStatus::Maintenance->value)
+            ->count();
+
+        $totalCapacity = (int) $parking_lot->total_capacity;
+        $availableCount = max(0, $totalCapacity - $maintenanceCount);
+
         $lot = $parking_lot;
 
-        return view('owner.parking-lots.show', compact('lot', 'spaceBookings'));
+        return view('owner.parking-lots.show', compact(
+            'lot',
+            'spaceBookings',
+            'maintenanceCount',
+            'availableCount',
+        ));
     }
 
     public function update(UpdateParkingLotRequest $request, ParkingLot $parking_lot): RedirectResponse
