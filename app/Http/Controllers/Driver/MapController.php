@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Driver;
 
-use App\Enums\ParkingLotVerificationStatus;
 use App\Http\Controllers\Controller;
 use App\Models\ParkingLot;
 use App\Models\Review;
@@ -59,6 +58,7 @@ class MapController extends Controller
             ]);
         } catch (\Throwable $e) {
             logger()->error('parking map data failed', ['exception' => $e]);
+
             return response()->json(['lots' => []], 200);
         }
     }

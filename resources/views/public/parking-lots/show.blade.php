@@ -31,19 +31,6 @@
             <div class="flex flex-wrap items-center gap-3">
                 @auth
                     @if (auth()->user()->isDriver())
-                        @if ((int) $lot->available_spots > 0)
-                            <button
-                                type="button"
-                                onclick="window.location='{{ route('driver.bookings.create', $lot) }}'"
-                                class="btn-primary-custom px-5 py-2.5 text-xs font-bold"
-                            >
-                                <i class="fa-solid fa-credit-card"></i> Book Spot
-                            </button>
-                        @else
-                            <span class="badge-custom badge-danger">
-                                No spots available
-                            </span>
-                        @endif
                         <a href="{{ route('driver.bookings.index') }}" class="text-xs text-[#9ca3af] hover:text-white underline font-semibold transition duration-150">
                             My bookings
                         </a>
@@ -56,16 +43,8 @@
                     @endif
                 @else
                     <div class="flex flex-wrap items-center gap-3">
-                        <form action="{{ route('login') }}" method="GET" class="m-0">
-                            <button
-                                type="submit"
-                                class="btn-primary-custom px-5 py-2.5 text-xs font-bold"
-                            >
-                                <i class="fa-solid fa-square-parking"></i> Book Spot
-                            </button>
-                        </form>
                         <span class="text-xs text-[#9ca3af] font-semibold">
-                            <i class="fa-solid fa-circle-info"></i> Log in to book this spot
+                            <i class="fa-solid fa-circle-info"></i> Log in to book spaces
                         </span>
                     </div>
                 @endauth
@@ -187,11 +166,6 @@
                         <option value="20">20</option>
                         <option value="all">All</option>
                     </select>
-                    <div id="slot-grid-pager" class="ml-2 inline-flex items-center gap-1">
-                        <button id="slot-grid-prev" type="button" class="btn-secondary-custom px-2 py-1 text-xs disabled:opacity-50">&larr;</button>
-                        <span id="slot-grid-page-display" class="font-bold px-1.5 text-white">1</span>
-                        <button id="slot-grid-next" type="button" class="btn-secondary-custom px-2 py-1 text-xs">&rarr;</button>
-                    </div>
                 </div>
                 <span id="slot-grid-loading" class="hidden text-sm text-[#06b6d4] font-semibold"><i class="fa-solid fa-spinner animate-spin"></i></span>
             </div>
@@ -209,7 +183,13 @@
             </span>
         </div>
 
-        <div id="slot-grid-scroll-container" data-slot-endpoint="{{ route('parking-lots.slots', $lot) }}" data-store-url-template="{{ route('driver.bookings.store', $lot) }}" class="overflow-x-auto overflow-y-auto mt-4 rounded-lg border border-white/10 bg-[#121824]/40">
+        <div id="slot-grid-scroll-container" 
+             data-slot-endpoint="{{ route('parking-lots.slots', $lot) }}" 
+             data-store-url-template="{{ route('driver.bookings.store', $lot) }}" 
+             data-authenticated="{{ auth()->check() ? 'true' : 'false' }}"
+             data-is-driver="{{ auth()->check() && auth()->user()->isDriver() ? 'true' : 'false' }}"
+             data-login-url="{{ route('login', ['redirect' => url()->current()]) }}"
+             class="overflow-x-auto overflow-y-auto mt-4 rounded-lg border border-white/10 bg-[#121824]/40">
             <table id="slot-grid-table" class="border-separate border-spacing-0 text-xs w-full" style="width: max-content;">
                 <thead>
                     <tr>
@@ -221,6 +201,9 @@
                                 {{ \Illuminate\Support\Str::substr($slot['start'], 11, 5) }}
                             </th>
                         @endforeach
+                        <th class="sticky right-0 top-0 z-30 border-l border-white/10 bg-[#121824] px-4 py-3 text-center text-xs font-bold uppercase tracking-wider text-[#9ca3af]" style="width: 80px; min-width: 80px; border-bottom-width: 2px;">
+                            Action
+                        </th>
                     </tr>
                 </thead>
                 <tbody>
@@ -235,71 +218,121 @@
                                 }
                             }
                         @endphp
-                        <tr class="hover:bg-white/5 transition duration-150">
-                            <td class="sticky left-0 z-10 border-r border-white/10 bg-[#121824] px-4 py-3 text-xs font-bold text-white" style="width: 192px; min-width: 192px; border-bottom-width: 1px;">
+                        <tr>
+                            <td class="sticky left-0 z-10 border-r border-b border-white/10 bg-[#121824] px-4 py-3 font-semibold text-white" style="width: 192px; min-width: 192px;">
                                 <div>{{ $space['label'] }}</div>
                                 <div class="mt-1 text-[10px] text-[#9ca3af] font-medium">
-                                    Size: {{ ucfirst((string) ($spaceInfo?->size ?? 'standard')) }} · {{ $spaceInfo?->status?->label() ?? 'Open' }}
+                                    Size: {{ ucfirst((string) ($spaceInfo?->size ?? 'standard')) }} · {{ $spaceInfo?->status instanceof \App\Enums\ParkingSpaceStatus ? $spaceInfo->status->label() : (\App\Enums\ParkingSpaceStatus::tryFrom((int) ($spaceInfo?->status ?? 10)) ?? \App\Enums\ParkingSpaceStatus::Open)->label() }}
                                 </div>
                             </td>
 
                             @foreach ($space['slots'] as $slot)
                                 <td @class([
-                                    'border-r border-white/10 px-2 py-3 text-center text-xs font-semibold tabular-nums',
-                                    'bg-rose-700/80 text-rose-100 border-b border-white/10' => $slot['status'] === 'booked',
-                                    'bg-slate-700/80 text-[#9ca3af] border-b border-white/10' => in_array($slot['status'], ['closed', 'past'], true),
+                                    'border-r border-b border-white/10 px-2 py-3 text-center text-xs font-semibold tabular-nums',
+                                    'bg-rose-950/40 text-rose-300' => $slot['status'] === 'booked',
+                                    'bg-slate-800/60 text-slate-500' => in_array($slot['status'], ['closed', 'past'], true),
                                 ]) style="@if ($slot['status'] === 'free')background-color: #275f46; color: #f1f5f9; border-bottom: 1px solid rgba(255,255,255,0.1);@endif width: 60px; min-width: 60px;">
                                     @if ($slot['status'] === 'booked')
                                         Booked
                                     @endif
                                 </td>
                             @endforeach
+
+                            <td class="sticky right-0 z-10 border-l border-b border-white/10 bg-[#121824] px-4 py-3 text-center" style="width: 80px; min-width: 80px;">
+                                @auth
+                                    @if (auth()->user()->isDriver())
+                                        <button
+                                            type="button"
+                                            class="row-space-book-btn btn-primary-custom px-2.5 py-1.5 text-[10px] font-bold"
+                                            data-space-index="{{ $space['space_index'] }}"
+                                            data-space-label="{{ $space['label'] }}"
+                                        >
+                                            Book
+                                        </button>
+                                    @else
+                                        <button
+                                            type="button"
+                                            class="row-space-book-btn btn-primary-custom px-2.5 py-1.5 text-[10px] font-bold opacity-80"
+                                            data-non-driver="true"
+                                            data-space-index="{{ $space['space_index'] }}"
+                                            data-space-label="{{ $space['label'] }}"
+                                        >
+                                            Book
+                                        </button>
+                                    @endif
+                                @else
+                                    <a
+                                        href="{{ route('login', ['redirect' => url()->current()]) }}"
+                                        class="btn-primary-custom inline-block px-2.5 py-1.5 text-[10px] font-bold"
+                                    >
+                                        Book
+                                    </a>
+                                @endauth
+                            </td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
         </div>
 
-        <div class="mt-4 flex justify-end">
-            @if ($firstFreeSlot)
-                @auth
-                    @if (auth()->user()->isDriver())
-                        <button
-                            id="slot-grid-book-button"
-                            type="button"
-                            class="inline-block ajax-book-btn rounded bg-[#6366f1] hover:bg-[#4f46e5] px-4 py-2 text-xs font-bold text-white transition duration-150 shadow-md"
-                            data-create-url="{{ route('driver.bookings.create', $lot) }}"
-                            data-date="{{ $selectedDate }}"
-                            data-space-index="{{ $firstFreeSlot['space_index'] }}"
-                            data-start="{{ $firstFreeSlot['start'] }}"
-                            data-end="{{ $firstFreeSlot['end'] }}"
-                        >
-                            Book first available slot
-                        </button>
-                    @else
-                        <span class="inline-block rounded bg-white/5 border border-white/10 px-4 py-2 text-xs font-bold text-[#9ca3af]">Not a driver</span>
-                    @endif
-                @else
-                    <form action="{{ route('login') }}" method="GET" class="m-0">
-                        <button type="submit" class="inline-block rounded bg-[#6366f1] hover:bg-[#4f46e5] px-4 py-2 text-xs font-bold text-white transition duration-150 shadow-md">Log in to book</button>
-                    </form>
-                @endauth
-            @else
-                <span class="inline-block rounded bg-slate-700 px-4 py-2 text-xs font-bold text-slate-400">No available slots</span>
-            @endif
-        </div>
-
-        {{-- Minimal booking confirmation modal expected by slot-grid.js --}}
-        <div id="booking-modal" class="hidden fixed inset-0 z-50 items-center justify-center bg-black/80 backdrop-blur-sm p-4">
-            <div class="glass-card max-w-md w-full p-6 shadow-2xl relative border border-white/10">
-                <h3 class="text-base font-bold text-white mb-3 flex items-center gap-1.5">
-                    <i class="fa-solid fa-circle-question text-[#6366f1]"></i> Confirm Booking Slot
+        <!-- Interactive Booking Modal -->
+        <div id="interactive-booking-modal" class="hidden fixed inset-0 z-50 items-center justify-center bg-black/80 backdrop-blur-sm p-4">
+            <div class="glass-card max-w-md w-full p-6 shadow-2xl relative border border-white/10 bg-[#0b0f19]/90">
+                <button id="interactive-booking-modal-close" type="button" class="absolute top-4 right-4 text-[#9ca3af] hover:text-white transition">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+                <h3 class="text-lg font-bold text-white mb-4 flex items-center gap-2">
+                    <i class="fa-solid fa-square-parking text-[#6366f1]"></i> Book Parking Space
                 </h3>
-                <div id="booking-modal-details" class="mb-6 text-sm text-[#9ca3af] leading-relaxed"></div>
-                <div class="flex justify-end gap-3 pt-4 border-t border-white/5">
-                    <button id="booking-modal-cancel" class="btn-secondary-custom px-4 py-2 text-xs font-bold">Cancel</button>
-                    <button id="booking-modal-confirm" class="btn-primary-custom px-4 py-2 text-xs font-bold">Confirm</button>
-                </div>
+                <form id="interactive-booking-form" method="POST" action="{{ route('driver.bookings.store', $lot) }}" class="space-y-4">
+                    @csrf
+                    <!-- Space Label -->
+                    <div>
+                        <label class="block text-xs font-bold text-[#9ca3af] uppercase mb-1">Space</label>
+                        <input id="modal-space-label" type="text" readonly class="w-full rounded border border-white/10 bg-[#121824] px-3 py-2 text-sm text-[#9ca3af] focus:outline-none" />
+                        <input id="modal-space-index" type="hidden" name="space_index" />
+                    </div>
+
+                    <!-- Vehicle ID -->
+                    <div>
+                        <label for="modal-vehicle-id" class="block text-xs font-bold text-[#9ca3af] uppercase mb-1">Vehicle ID</label>
+                        <input id="modal-vehicle-id" type="text" required name="vehicle_id" placeholder="e.g. DHAKA-METRO-KA-12-3456" class="w-full rounded border border-white/10 bg-[#121824] px-3 py-2 text-sm text-white focus:border-[#6366f1] focus:ring-0" />
+                    </div>
+
+                    <!-- Start & End Time -->
+                    <div class="grid grid-cols-1 gap-4">
+                        <div>
+                            <label for="modal-start-time" class="block text-xs font-bold text-[#9ca3af] uppercase mb-1">Starting Parking Time</label>
+                            <input id="modal-start-time" type="datetime-local" step="900" required name="start_time" class="w-full rounded border border-white/10 bg-[#121824] px-3 py-2 text-sm text-white focus:border-[#6366f1] focus:ring-0" />
+                        </div>
+                        <div>
+                            <label for="modal-end-time" class="block text-xs font-bold text-[#9ca3af] uppercase mb-1">Ending Parking Time</label>
+                            <input id="modal-end-time" type="datetime-local" step="900" required name="end_time" class="w-full rounded border border-white/10 bg-[#121824] px-3 py-2 text-sm text-white focus:border-[#6366f1] focus:ring-0" />
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Cost & Validation Message -->
+                    <div id="modal-feedback-box" class="rounded-lg border p-3.5 text-xs transition duration-150 bg-white/5 border-white/10">
+                        <div class="flex justify-between font-semibold text-white mb-1">
+                            <span>Rate:</span>
+                            <span class="text-[#06b6d4]">৳{{ number_format((float) $lot->hourly_rate, 2) }} / hr</span>
+                        </div>
+                        <div class="flex justify-between font-bold text-white pt-1.5 border-t border-white/5">
+                            <span>Estimated Total:</span>
+                            <span id="modal-estimated-total" class="text-white">৳0.00</span>
+                        </div>
+                        <div id="modal-error-message" class="mt-2.5 font-semibold text-rose-400 hidden flex items-start gap-1">
+                            <i class="fa-solid fa-circle-exclamation mt-0.5 shrink-0"></i>
+                            <span></span>
+                        </div>
+                    </div>
+
+                    <!-- Actions -->
+                    <div class="flex justify-end gap-3 pt-3 border-t border-white/5">
+                        <button id="interactive-booking-modal-cancel" type="button" class="btn-secondary-custom px-4 py-2 text-xs font-bold">Cancel</button>
+                        <button id="interactive-booking-modal-submit" type="submit" class="btn-primary-custom px-5 py-2 text-xs font-bold">Confirm Booking</button>
+                    </div>
+                </form>
             </div>
         </div>
 

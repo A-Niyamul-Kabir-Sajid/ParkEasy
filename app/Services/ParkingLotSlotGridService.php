@@ -75,7 +75,7 @@ class ParkingLotSlotGridService
             $spaceNumber = $space->space_number;
             $row = [
                 'space_index' => $spaceNumber,
-                'label' => 'Parking No ' . str_pad((string) $spaceNumber, 2, '0', STR_PAD_LEFT),
+                'label' => 'Parking No '.str_pad((string) $spaceNumber, 2, '0', STR_PAD_LEFT),
                 'slots' => [],
             ];
 

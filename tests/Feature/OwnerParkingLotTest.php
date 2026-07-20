@@ -116,7 +116,7 @@ it('caps available spots at total capacity when creating', function (): void {
 
 it('updates the parking lot owned by the user', function (): void {
     $owner = User::factory()->asOwner()->create();
-    $lot = ParkingLot::factory()->forOwner($owner)->create(['name' => 'Old Name']);
+    $lot = ParkingLot::factory()->forOwner($owner)->create(['name' => 'Old Name', 'total_capacity' => 10]);
 
     $this->actingAs($owner)
         ->put(route('owner.parking-lots.update', $lot), [

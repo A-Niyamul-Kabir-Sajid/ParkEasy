@@ -65,9 +65,9 @@ class ParkingLotController extends Controller
         $spaceBookings = $parking_lot->bookings()
             ->with('space')
             ->whereIn('bookings.space_id', $spaceIds)
-            ->where('status', BookingStatus::Active->value)
-            ->where('end_time', '>', now())
-            ->orderBy('start_time')
+            ->where('bookings.status', BookingStatus::Active->value)
+            ->where('bookings.end_time', '>', now())
+            ->orderBy('bookings.start_time')
             ->get()
             ->groupBy(fn ($b) => $b->space->space_number);
 

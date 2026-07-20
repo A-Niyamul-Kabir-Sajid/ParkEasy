@@ -4,7 +4,6 @@ namespace App\Http\Requests\Review;
 
 use App\Enums\BookingStatus;
 use App\Models\Booking;
-use App\Models\Review;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Validator;
 
@@ -47,6 +46,7 @@ class StoreReviewRequest extends FormRequest
 
             if (! $hasCompletedBooking) {
                 $validator->errors()->add('parking_lot_id', 'You can only review a lot after completing a booking there.');
+
                 return;
             }
 

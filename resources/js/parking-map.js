@@ -9,18 +9,18 @@ function initParkingMaps() {
 
     function buildPopupHtml(lot) {
         const availability = lot.available_spots > 0
-            ? `<span class="font-medium text-emerald-700 dark:text-emerald-300">${lot.available_spots} / ${lot.total_capacity}</span>`
-            : `<span class="font-medium text-rose-700 dark:text-rose-300">Full</span>`;
+            ? `<span style="font-weight: 600; color: #047857;">${lot.available_spots} / ${lot.total_capacity} spots available</span>`
+            : `<span style="font-weight: 600; color: #be123c;">Full</span>`;
         const rating = lot.avg_rating !== null
-            ? `<p class="mt-1 text-xs text-amber-600">★ ${Number(lot.avg_rating).toFixed(1)} (${lot.review_count})</p>`
+            ? `<p style="margin-top: 4px; font-size: 11px; color: #b45309; font-weight: 600;">★ ${Number(lot.avg_rating).toFixed(1)} (${lot.review_count})</p>`
             : '';
         return `
-            <div class="min-w-[180px]">
-                <h3 class="text-sm font-semibold">${lot.name}</h3>
-                <p class="mt-1 text-sm">৳${Number(lot.hourly_rate).toFixed(2)} / hour</p>
-                <p class="mt-1 text-xs">${availability}</p>
+            <div style="min-width: 200px; padding: 6px; font-family: ui-sans-serif, system-ui, sans-serif; color: #0f172a;">
+                <h3 style="margin: 0 0 6px 0; font-size: 14px; font-weight: 800; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">${lot.name}</h3>
+                <p style="margin: 4px 0; font-size: 12px; font-weight: 700; color: #0284c7;">৳${Number(lot.hourly_rate).toFixed(2)} / hour</p>
+                <p style="margin: 4px 0; font-size: 11px; color: #334155;">${availability}</p>
                 ${rating}
-                <a href="${lot.show_url}" class="mt-2 inline-block text-xs underline">View details</a>
+                <a href="${lot.show_url}" style="display: block; margin-top: 10px; text-align: center; background: #6366f1; color: #ffffff; font-weight: 700; font-size: 12px; padding: 8px 12px; border-radius: 6px; text-decoration: none; box-shadow: 0 2px 4px rgba(99,102,241,0.3); transition: background 0.15s ease-in-out;">View Parking Lot &rarr;</a>
             </div>
         `;
     }
@@ -119,7 +119,7 @@ function initParkingMaps() {
             el.style.minWidth = '32px'; el.style.height = '32px'; el.style.padding = '0'; el.style.borderRadius = '9999px'; el.style.color = '#ffffff'; el.style.background = '#0f172a'; el.style.borderColor = '#0f172a'; el.style.fontSize = '12px'; el.setAttribute('aria-label', `${opts.cluster} lots here — zoom in`); el.title = `${opts.cluster} lots overlapping here — click to zoom in`; el.appendChild(dot); const count = document.createElement('span'); count.textContent = String(opts.cluster); el.appendChild(count); return el; }
 
         el.style.minWidth = '80px';
-        const price = document.createElement('span'); price.textContent = `	F3${Number(lot.hourly_rate).toFixed(0)}/h`;
+        const price = document.createElement('span'); price.textContent = ` ৳${Number(lot.hourly_rate).toFixed(0)}/h`;
         const rating = document.createElement('span');
         if (lot.avg_rating !== null) { rating.style.cssText = 'display:inline-flex;align-items:center;gap:0.15rem;color:#b45309;'; rating.innerHTML = `<span style="color:#f59e0b;">&#9733;</span><span>${Number(lot.avg_rating).toFixed(1)}</span>`; } else { rating.style.cssText = 'color:#94a3b8;'; rating.textContent = '—'; }
         el.appendChild(dot); el.appendChild(price); el.appendChild(rating);
@@ -149,7 +149,13 @@ function initParkingMaps() {
                 const lot = cluster.lots[0]; const el = makeMarkerEl(lot); const popup = new maplibregl.Popup({ offset: 16 }).setHTML(buildPopupHtml(lot)); const marker = new maplibregl.Marker({ element: el }).setLngLat(cluster.center).setPopup(popup).addTo(map);
                 mapEl._allMarkers.push(marker); mapEl._allPopups.push(popup); try { el.dataset.lotId = String(lot.id ?? ''); } catch (e) {}
                 if (lot.id) mapEl._markersById[String(lot.id)] = marker;
-                el.addEventListener('click', (e) => { e.stopPropagation(); map.flyTo({ center: cluster.center, zoom: Math.max(map.getZoom(), 15), speed: 1.2 }); try { if (!popup.isOpen()) marker.togglePopup(); } catch (er) {} });
+                el.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    popup.setLngLat(cluster.center).addTo(map);
+                    map.flyTo({ center: cluster.center, zoom: Math.max(map.getZoom(), 15), speed: 1.2 });
+                    mapEl.dataset.selectedLotId = lot.id ?? '';
+                    mapEl.dataset.persistPopup = '1';
+                });
             } else {
                 const winner = pickClusterWinner(cluster.lots);
                 const anyAvailable = cluster.lots.some((lot) => Number(lot.available_spots) > 0);
@@ -254,8 +260,20 @@ function initParkingMaps() {
                 try { document.addEventListener('slotGridUpdated', (ev) => { try { const d = ev.detail || {}; const id = String(d.id || ''); if (!id) return; if (mapEl && mapEl._markersById && mapEl._markersById[id]) { const marker = mapEl._markersById[id]; try { const el = marker.getElement(); if (el) { const dot = el.querySelector('span'); if (dot) dot.style.background = colorForAvailable(Number(d.available_spots || 0)); } } catch (e) {} try { const popup = marker.getPopup && marker.getPopup(); if (popup) popup.setHTML(buildPopupHtml(Object.assign({}, d))); } catch (e) {} } } catch (e) {} }); } catch (e) {}
                 const focusId = mapEl.dataset.focusLotId; const focusLat = mapEl.dataset.focusLat; const focusLng = mapEl.dataset.focusLng;
                 if (focusId && mapEl._markersById && mapEl._markersById[focusId]) { const marker = mapEl._markersById[focusId]; const lngLat = marker.getLngLat(); map.flyTo({ center: lngLat, zoom: 15 }); try { marker.togglePopup(); } catch (e) {} } else if (focusLat && focusLng) { map.flyTo({ center: [Number(focusLng), Number(focusLat)], zoom: 15 }); }
-                map.on('moveend', () => placeMarkers(lots, map, mapEl));
-                map.on('zoomend', () => placeMarkers(lots, map, mapEl));
+                map.on('zoomend', () => {
+                    if (mapEl.dataset.persistPopup !== '1') {
+                        placeMarkers(lots, map, mapEl);
+                    } else {
+                        const id = mapEl.dataset.selectedLotId;
+                        if (id && mapEl._markersById && mapEl._markersById[id]) {
+                            const marker = mapEl._markersById[id];
+                            const popup = marker.getPopup && marker.getPopup();
+                            if (popup) {
+                                popup.setLngLat(marker.getLngLat());
+                            }
+                        }
+                    }
+                });
             })
             .catch(() => { if (emptyEl) { emptyEl.classList.remove('hidden'); emptyEl.textContent = 'Unable to load parking lots. Please refresh.'; } });
     }

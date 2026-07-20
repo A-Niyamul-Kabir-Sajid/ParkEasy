@@ -35,6 +35,7 @@ class BookingFactory extends Factory
                 $space = ParkingSpace::find($attributes['space_id']);
                 $rate = $space?->lot?->hourly_rate ?? 30.00;
                 $diff = Carbon::parse($attributes['start_time'])->diffInMinutes(Carbon::parse($attributes['end_time']));
+
                 return round(($diff / 60) * $rate, 2);
             },
             'status' => BookingStatus::Active->value,

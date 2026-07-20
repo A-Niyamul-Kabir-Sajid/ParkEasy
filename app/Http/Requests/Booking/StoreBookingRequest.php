@@ -29,6 +29,7 @@ class StoreBookingRequest extends FormRequest
             'date' => ['required', 'date', 'after_or_equal:today'],
             'start_time' => ['required', 'date_format:Y-m-d\TH:i', 'after:now', new QuarterHour],
             'end_time' => ['required', 'date_format:Y-m-d\TH:i', 'after:start_time', new QuarterHour],
+            'vehicle_id' => ['required', 'string', 'min:3', 'max:20'],
         ];
     }
 

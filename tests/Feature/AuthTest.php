@@ -54,6 +54,31 @@ it('allows a user to log out', function (): void {
     $this->assertGuest();
 });
 
+it('sends no-cache headers on authenticated pages', function (): void {
+    $user = User::factory()->asDriver()->create();
+
+    $response = $this->actingAs($user)->get(route('dashboard'));
+
+    expect($response->headers->get('Cache-Control'))->toContain('no-cache')
+        ->toContain('no-store')
+        ->toContain('must-revalidate');
+    expect($response->headers->get('Pragma'))->toContain('no-cache');
+    expect($response->headers->get('Expires'))->toContain('0');
+});
+
+it('sends no-cache headers on the logout redirect so back button cannot show cached authenticated pages', function (): void {
+    $user = User::factory()->create();
+
+    $response = $this->actingAs($user)->post(route('logout'));
+
+    $response->assertRedirect(route('home'));
+    expect($response->headers->get('Cache-Control'))->toContain('no-cache')
+        ->toContain('no-store')
+        ->toContain('must-revalidate');
+    expect($response->headers->get('Pragma'))->toContain('no-cache');
+    expect($response->headers->get('Expires'))->toContain('0');
+});
+
 it('renders the registration page with role options', function (): void {
     $this->get(route('register'))
         ->assertOk()
@@ -88,6 +113,7 @@ it('registers a new driver and logs them in', function (): void {
     $response = $this->post(route('register'), [
         'name' => 'Driver Person',
         'email' => 'driver@example.com',
+        'phone' => '+8801712000000',
         'role' => UserRole::Driver->value,
         'password' => 'secret-pw',
         'password_confirmation' => 'secret-pw',

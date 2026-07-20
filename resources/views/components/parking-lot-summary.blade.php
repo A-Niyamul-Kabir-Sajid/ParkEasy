@@ -71,20 +71,15 @@
     </div>
 
     <div>
-        <!-- Details & Footer -->
-        <div class="lot-details-grid grid grid-cols-2 gap-3 bg-white/5 p-3 rounded-lg border border-white/5 mb-4">
-            <div class="detail-item flex flex-col">
-                <span class="label text-[10px] uppercase tracking-wider text-gray-500 font-semibold">Capacity</span>
-                <span class="value text-sm font-bold text-[#f3f4f6]">{{ (int) $lot->total_capacity }} Spots</span>
-            </div>
-            <div class="detail-item flex flex-col">
-                <span class="label text-[10px] uppercase tracking-wider text-gray-500 font-semibold">Available</span>
-                <span class="value text-sm font-bold text-[#10b981]">{{ (int) $lot->available_spots }} Spots</span>
-            </div>
-        </div>
-
         @isset($details)
             {!! $details !!}
+        @else
+            <div class="lot-details-grid grid grid-cols-1 gap-3 bg-white/5 p-3 rounded-lg border border-white/5 mb-4">
+                <div class="detail-item flex flex-col">
+                    <span class="label text-[10px] uppercase tracking-wider text-gray-500 font-semibold">Capacity</span>
+                    <span class="value text-sm font-bold text-[#10b981]">{{ (int) $lot->available_spots }} / {{ (int) $lot->total_capacity }}</span>
+                </div>
+            </div>
         @endisset
 
         <div class="lot-card-footer flex justify-between items-center pt-4 border-t border-white/5">

@@ -11,7 +11,7 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property int $parking_lot_id
- * @property \Illuminate\Support\Carbon $date
+ * @property Carbon $date
  * @property string|null $open_time
  * @property string|null $close_time
  * @property bool $is_closed

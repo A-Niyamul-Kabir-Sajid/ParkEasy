@@ -26,9 +26,9 @@ class ReviewPolicy
         $alreadyReviewed = Review::query()
             ->whereHas('booking', function ($q) use ($user, $lot) {
                 $q->where('user_id', $user->user_id)
-                  ->whereHas('space', function ($sq) use ($lot) {
-                      $sq->where('lot_id', $lot->lot_id);
-                  });
+                    ->whereHas('space', function ($sq) use ($lot) {
+                        $sq->where('lot_id', $lot->lot_id);
+                    });
             })
             ->exists();
 

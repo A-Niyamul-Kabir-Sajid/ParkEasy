@@ -67,6 +67,7 @@ function bookingPayload(Carbon $start, int $durationMinutes = 60, int $spaceInde
         'date' => $start->toDateString(),
         'start_time' => $start->format('Y-m-d\TH:i'),
         'end_time' => $end->format('Y-m-d\TH:i'),
+        'vehicle_id' => 'DH-K-11-2222',
     ];
 }
 

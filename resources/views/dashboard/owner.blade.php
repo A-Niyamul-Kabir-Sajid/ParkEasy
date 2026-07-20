@@ -21,8 +21,8 @@
     <!-- Metrics Grid -->
     <div class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <!-- Metric 1: Lifetime revenue -->
-        <div class="glass-card metric-card">
-            <div class="metric-icon-box bg-emerald-500/10 text-emerald-400 border-emerald-500/20">
+        <a href="{{ route('owner.parking-lots.index') }}" class="glass-card metric-card hover:border-emerald-500/40 hover:bg-emerald-500/5 transition cursor-pointer group">
+            <div class="metric-icon-box bg-emerald-500/10 text-emerald-400 border-emerald-500/20 group-hover:scale-110 transition duration-200">
                 <i class="fa-solid fa-sack-dollar text-xl"></i>
             </div>
             <div class="metric-info">
@@ -32,43 +32,43 @@
                     From {{ (int) $revenue['completed_bookings'] }} completed {{ \Illuminate\Support\Str::plural('booking', (int) $revenue['completed_bookings']) }}.
                 </p>
             </div>
-        </div>
+        </a>
 
         <!-- Metric 2: This month revenue -->
-        <div class="glass-card metric-card">
-            <div class="metric-icon-box bg-[#06b6d4]/10 text-[#06b6d4] border-[#06b6d4]/20">
+        <a href="{{ route('owner.parking-lots.index') }}" class="glass-card metric-card hover:border-[#06b6d4]/40 hover:bg-[#06b6d4]/5 transition cursor-pointer group">
+            <div class="metric-icon-box bg-[#06b6d4]/10 text-[#06b6d4] border-[#06b6d4]/20 group-hover:scale-110 transition duration-200">
                 <i class="fa-solid fa-chart-line text-xl"></i>
             </div>
             <div class="metric-info">
                 <h3 class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">This Month</h3>
                 <span class="value text-lg font-black text-white">&#2547;{{ number_format((float) $revenue['this_month'], 2) }}</span>
             </div>
-        </div>
+        </a>
 
         <!-- Metric 3: Upcoming bookings -->
-        <div class="glass-card metric-card">
-            <div class="metric-icon-box bg-amber-500/10 text-amber-400 border-amber-500/20">
+        <a href="{{ route('owner.parking-lots.index') }}" class="glass-card metric-card hover:border-amber-500/40 hover:bg-amber-500/5 transition cursor-pointer group">
+            <div class="metric-icon-box bg-amber-500/10 text-amber-400 border-amber-500/20 group-hover:scale-110 transition duration-200">
                 <i class="fa-solid fa-calendar-days text-xl"></i>
             </div>
             <div class="metric-info">
                 <h3 class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">Upcoming</h3>
                 <span class="value text-lg font-black text-white">{{ (int) $revenue['upcoming_bookings'] }}</span>
                 <p class="text-[10px] text-[#9ca3af] font-medium mt-1">
-                    Active, not yet started
+                    Active & pending reservations
                 </p>
             </div>
-        </div>
+        </a>
 
         <!-- Metric 4: Total lots -->
-        <div class="glass-card metric-card">
-            <div class="metric-icon-box bg-[#6366f1]/10 text-[#6366f1] border-[#6366f1]/20">
+        <a href="{{ route('owner.parking-lots.index') }}" class="glass-card metric-card hover:border-[#6366f1]/40 hover:bg-[#6366f1]/5 transition cursor-pointer group">
+            <div class="metric-icon-box bg-[#6366f1]/10 text-[#6366f1] border-[#6366f1]/20 group-hover:scale-110 transition duration-200">
                 <i class="fa-solid fa-building text-xl"></i>
             </div>
             <div class="metric-info">
                 <h3 class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">Total Lots</h3>
                 <span class="value text-lg font-black text-white">{{ $lots->count() }}</span>
             </div>
-        </div>
+        </a>
     </div>
 
     <div class="mb-6 flex items-center justify-between">

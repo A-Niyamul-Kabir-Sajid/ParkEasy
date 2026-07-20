@@ -22,7 +22,7 @@ class SyncParkingSpaces extends Command
             $this->line("  ✓ Now has {$count} spaces");
         }
 
-        $total = ParkingLot::join('parking_spaces', 'parking_lots.id', '=', 'parking_spaces.parking_lot_id')
+        $total = ParkingLot::join('parking_spaces', 'parking_lots.lot_id', '=', 'parking_spaces.lot_id')
             ->count();
         $this->line("\nTotal parking spaces: {$total}");
 

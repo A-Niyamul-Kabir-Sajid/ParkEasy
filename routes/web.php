@@ -9,7 +9,6 @@ use App\Http\Controllers\Driver\MapController as DriverMapController;
 use App\Http\Controllers\Driver\ReviewController as DriverReviewController;
 use App\Http\Controllers\Driver\SlotGridController as DriverSlotGridController;
 use App\Http\Controllers\LotOwner\BookingController as LotOwnerBookingController;
-use App\Http\Controllers\LotOwner\HoursController as LotOwnerHoursController;
 use App\Http\Controllers\LotOwner\ParkingLotController as LotOwnerParkingLotController;
 use App\Http\Controllers\LotOwner\ParkingSpaceController as LotOwnerParkingSpaceController;
 use App\Http\Controllers\ProfileController;
@@ -31,7 +30,7 @@ Route::get('/parking-lots/{parking_lot}/slots', [DriverSlotGridController::class
 
 Route::get('/parking-lots-map/data', [DriverMapController::class, 'data'])->name('parking-lots.map-data');
 
-Route::middleware('auth')->group(function (): void {
+Route::middleware(['auth', 'no.cache'])->group(function (): void {
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');

@@ -16,25 +16,24 @@ class ParkingLotVerificationController extends Controller
 {
     public function index(Request $request): View
     {
-        $pending = ParkingLot::query()
-            ->with('owner')
-            ->where('verification_status', ParkingLotVerificationStatus::Pending->value)
-            ->latest()
-            ->get();
+        $statusFilter = $request->query('status', 'pending');
 
-        $recent = ParkingLot::query()
+        $statusEnum = match ($statusFilter) {
+            'verified' => ParkingLotVerificationStatus::Verified,
+            'rejected' => ParkingLotVerificationStatus::Rejected,
+            default => ParkingLotVerificationStatus::Pending,
+        };
+
+        $lots = ParkingLot::query()
             ->with('owner')
-            ->whereIn('verification_status', [
-                ParkingLotVerificationStatus::Verified->value,
-                ParkingLotVerificationStatus::Rejected->value,
-            ])
+            ->where('verification_status', $statusEnum->value)
             ->latest()
-            ->limit(5)
             ->get();
 
         return view('admin.verification.index', [
-            'pending' => $pending,
-            'recent' => $recent,
+            'lots' => $lots,
+            'statusFilter' => $statusFilter,
+            'statusEnum' => $statusEnum,
         ]);
     }
 

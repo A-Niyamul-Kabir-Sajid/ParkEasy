@@ -26,36 +26,39 @@
 
     <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <!-- Stat: Pending -->
-        <div class="glass-card metric-card">
-            <div class="metric-icon-box bg-amber-500/10 text-amber-400 border-amber-500/20">
+        <a href="{{ route('admin.verification.index', ['status' => 'pending']) }}" class="glass-card metric-card hover:border-amber-500/40 hover:bg-amber-500/5 transition cursor-pointer group">
+            <div class="metric-icon-box bg-amber-500/10 text-amber-400 border-amber-500/20 group-hover:scale-110 transition duration-200">
                 <i class="fa-solid fa-hourglass-half text-xl"></i>
             </div>
             <div class="metric-info">
                 <h3 class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">Pending Verification</h3>
                 <span class="value text-2xl font-black text-white">{{ $pendingCount }}</span>
+                <p class="text-[10px] text-amber-400 font-bold mt-1">Review pending queue &rarr;</p>
             </div>
-        </div>
+        </a>
 
         <!-- Stat: Verified -->
-        <div class="glass-card metric-card">
-            <div class="metric-icon-box bg-emerald-500/10 text-emerald-400 border-emerald-500/20">
+        <a href="{{ route('admin.verification.index', ['status' => 'verified']) }}" class="glass-card metric-card hover:border-emerald-500/40 hover:bg-emerald-500/5 transition cursor-pointer group">
+            <div class="metric-icon-box bg-emerald-500/10 text-emerald-400 border-emerald-500/20 group-hover:scale-110 transition duration-200">
                 <i class="fa-solid fa-circle-check text-xl"></i>
             </div>
             <div class="metric-info">
                 <h3 class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">Verified Lots</h3>
                 <span class="value text-2xl font-black text-white">{{ $verifiedCount }}</span>
+                <p class="text-[10px] text-emerald-400 font-bold mt-1">View verified list &rarr;</p>
             </div>
-        </div>
+        </a>
 
         <!-- Stat: Rejected -->
-        <div class="glass-card metric-card">
-            <div class="metric-icon-box bg-rose-500/10 text-rose-400 border-rose-500/20">
+        <a href="{{ route('admin.verification.index', ['status' => 'rejected']) }}" class="glass-card metric-card hover:border-rose-500/40 hover:bg-rose-500/5 transition cursor-pointer group">
+            <div class="metric-icon-box bg-rose-500/10 text-rose-400 border-rose-500/20 group-hover:scale-110 transition duration-200">
                 <i class="fa-solid fa-circle-xmark text-xl"></i>
             </div>
             <div class="metric-info">
                 <h3 class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">Rejected Lots</h3>
                 <span class="value text-2xl font-black text-white">{{ $rejectedCount }}</span>
+                <p class="text-[10px] text-rose-400 font-bold mt-1">View rejected list &rarr;</p>
             </div>
-        </div>
+        </a>
     </div>
 </x-layout>

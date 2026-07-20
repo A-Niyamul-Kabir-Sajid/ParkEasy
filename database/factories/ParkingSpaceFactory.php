@@ -26,6 +26,7 @@ class ParkingSpaceFactory extends Factory
                 if ($lot) {
                     return (int) ParkingSpace::where('lot_id', $lot->lot_id)->max('space_number') + 1;
                 }
+
                 return 1;
             },
             'status' => ParkingSpaceStatus::Open->value,

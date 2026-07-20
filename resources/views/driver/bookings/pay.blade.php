@@ -54,7 +54,7 @@
                 <dt class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold flex items-center gap-1.5 mb-1">
                     <i class="fa-solid fa-square-parking text-[#6366f1]"></i> Space #
                 </dt>
-                <dd class="text-sm font-bold text-white">{{ $booking->space_index }}</dd>
+                <dd class="text-sm font-bold text-white">{{ $booking->space_label }}</dd>
             </div>
             @if ($parkingLot)
                 <div class="rounded-lg border border-white/5 bg-white/5 p-4">

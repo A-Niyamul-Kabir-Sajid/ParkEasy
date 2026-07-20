@@ -23,6 +23,7 @@ class UpdateParkingSpaceRequest extends FormRequest
     {
         return [
             'status' => ['required', 'integer', 'in:10,20'],
+            'type' => ['required', 'string', 'max:50'],
         ];
     }
 }

@@ -20,6 +20,7 @@ class ParkingSpace extends Model
         'lot_id',
         'space_number',
         'status',
+        'type',
     ];
 
     /**
@@ -31,6 +32,7 @@ class ParkingSpace extends Model
             'lot_id' => 'integer',
             'space_number' => 'integer',
             'status' => ParkingSpaceStatus::class,
+            'type' => 'string',
         ];
     }
 

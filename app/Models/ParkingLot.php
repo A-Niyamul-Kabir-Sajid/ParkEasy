@@ -3,7 +3,6 @@
 namespace App\Models;
 
 use App\Enums\ParkingLotVerificationStatus;
-use App\Enums\ParkingSpaceStatus;
 use Database\Factories\ParkingLotFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -171,7 +170,7 @@ class ParkingLot extends Model
             $rows[] = [
                 'lot_id' => $this->lot_id,
                 'space_number' => $i,
-                'status' => ParkingSpaceStatus::Open->value,
+                'type' => 'standard',
                 'created_at' => $now,
                 'updated_at' => $now,
             ];

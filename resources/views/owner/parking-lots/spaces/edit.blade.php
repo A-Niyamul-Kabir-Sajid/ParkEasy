@@ -33,6 +33,23 @@
                         <option value="{{ $value }}" @selected($currentSize === $value)>{{ $label }}</option>
                     @endforeach
                 </select>
+
+                @php
+                    $typeOptions = [
+                        'standard' => 'Standard',
+                        'compact'   => 'Compact',
+                        'large'     => 'Large',
+                        'oversize'  => 'Oversize',
+                    ];
+                    $currentType = old('type', $space->type ?? 'standard');
+                @endphp
+                <label for="type" class="block font-bold text-xs text-[#9ca3af] tracking-wide uppercase mb-1.5">Space Type</label>
+                <select id="type" name="type" required
+                    class="w-full rounded border border-white/10 bg-[#0b0f19] px-3.5 py-2.5 text-sm text-white focus:border-[#6366f1] focus:ring-0 focus:outline-none">
+                    @foreach ($typeOptions as $value => $label)
+                        <option value="{{ $value }}" @selected($currentType === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
             </div>
 
             <div>

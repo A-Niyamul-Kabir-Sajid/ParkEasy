@@ -11,7 +11,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\HasOneThrough;
-use Illuminate\Support\Carbon;
 
 class Booking extends Model
 {
@@ -103,6 +102,18 @@ class Booking extends Model
     public function payment(): HasOne
     {
         return $this->hasOne(Payment::class, 'booking_id', 'booking_id');
+    }
+
+    public function getSpaceIndexAttribute(): ?int
+    {
+        return $this->space?->space_number;
+    }
+
+    public function getSpaceLabelAttribute(): string
+    {
+        $number = $this->space?->space_number;
+
+        return $number ? sprintf('Parking No %02d', $number) : 'N/A';
     }
 
     public function hours(): float

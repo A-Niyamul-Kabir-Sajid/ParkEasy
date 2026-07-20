@@ -308,7 +308,7 @@ class DatabaseSeeder extends Seeder
         }
 
         $perDivision = max(1, (int) config('app.seed_bangladesh_per_division', 6));
-        $wave = 'bd' . Str::lower(Str::random(8));
+        $wave = 'bd'.Str::lower(Str::random(8));
 
         $lotWave = $this->seedBangladeshLots($owners, $perDivision, $wave);
         $this->seedBangladeshMaintenanceSpaces($lotWave);
@@ -435,7 +435,7 @@ class DatabaseSeeder extends Seeder
 
         $lots = ParkingLot::query()
             ->where('created_at', $now)
-            ->where('name', 'like', '%' . $wave . '%')
+            ->where('name', 'like', '%'.$wave.'%')
             ->where('verification_status', $status->value)
             ->orderByDesc('lot_id')
             ->limit($count)
@@ -616,7 +616,7 @@ class DatabaseSeeder extends Seeder
         foreach ($byDivision as $division => $cities) {
             $cityCount = count($cities);
             $pick = max(1, $perDivision);
-            $rotation = abs(crc32($wave . $division)) % $cityCount;
+            $rotation = abs(crc32($wave.$division)) % $cityCount;
             $ordered = [];
             for ($k = 0; $k < $pick; $k++) {
                 $ordered[] = $cities[($rotation + $k) % $cityCount];
@@ -664,7 +664,7 @@ class DatabaseSeeder extends Seeder
 
         $lots = ParkingLot::query()
             ->where('created_at', $now)
-            ->where('name', 'like', '%' . $wave . '%')
+            ->where('name', 'like', '%'.$wave.'%')
             ->orderBy('lot_id')
             ->get();
 

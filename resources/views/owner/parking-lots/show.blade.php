@@ -36,6 +36,12 @@
         </x-slot>
     </x-parking-lot-summary>
 
+@session('warning')
+    <div class="mb-4 rounded-lg bg-amber-100 border border-amber-400 text-amber-800 px-4 py-3">
+        {{ $value }}
+    </div>
+@endsession
+
     {{-- Per-space rows --}}
     <section class="mb-10 mt-10">
         <div class="mb-4 flex items-center justify-between pb-2 border-b border-white/5">

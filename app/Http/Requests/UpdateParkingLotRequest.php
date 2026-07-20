@@ -27,7 +27,7 @@ class UpdateParkingLotRequest extends FormRequest
             'latitude' => ['required', 'numeric', 'between:-90,90'],
             'longitude' => ['required', 'numeric', 'between:-180,180'],
             'hourly_rate' => ['required', 'numeric', 'min:0', 'max:9999.99'],
-            'total_capacity' => ['required', 'integer', 'min:1', 'max:10000'],
+            'total_capacity' => ['required', 'integer', 'min:1', 'max:10000', 'gte:'.$this->route('parking_lot')->total_capacity],
             'available_spots' => ['required', 'integer', 'min:0'],
         ];
     }

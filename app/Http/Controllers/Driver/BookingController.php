@@ -12,6 +12,7 @@ use App\Notifications\BookingConfirmedNotification;
 use App\Notifications\BookingReceivedNotification;
 use Carbon\CarbonImmutable;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -85,7 +86,7 @@ class BookingController extends Controller
         return $result;
     }
 
-    public function store(StoreBookingRequest $request, ParkingLot $parking_lot): RedirectResponse
+    public function store(StoreBookingRequest $request, ParkingLot $parking_lot): RedirectResponse|JsonResponse
     {
         abort_unless($parking_lot->verification_status === ParkingLotVerificationStatus::Verified, 404);
         $validated = $request->validated();
@@ -127,6 +128,14 @@ class BookingController extends Controller
         });
 
         $booking->loadMissing('parkingLot', 'driver');
+
+        if ($request->wantsJson() || $request->expectsJson()) {
+            return response()->json([
+                'message' => 'Booking created. Redirecting to payment...',
+                'booking_id' => $booking->booking_id,
+                'redirect_url' => route('driver.bookings.pay', $booking),
+            ], 201);
+        }
 
         return to_route('driver.bookings.pay', $booking);
     }
@@ -170,7 +179,7 @@ class BookingController extends Controller
     {
         $this->authorize('view', $booking);
 
-        $booking->loadMissing('parkingLot', 'driver');
+        $booking->loadMissing('parkingLot', 'driver', 'space');
 
         return view('driver.bookings.show', [
             'booking' => $booking,
@@ -183,7 +192,7 @@ class BookingController extends Controller
 
         abort_unless($booking->status === BookingStatus::PendingPayment, 404);
 
-        $booking->loadMissing('parkingLot', 'driver');
+        $booking->loadMissing('parkingLot', 'driver', 'space');
 
         return view('driver.bookings.pay', [
             'booking' => $booking,

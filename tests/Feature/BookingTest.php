@@ -7,6 +7,7 @@ use App\Models\ParkingLot;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Notification;
 
 uses(RefreshDatabase::class);
@@ -527,10 +528,10 @@ it('debugs booking authorization IDs', function (): void {
         'space_id' => $lot->spaces()->first()->space_id,
     ]);
 
-    dump('Driver user_id: ' . $driver->user_id);
-    dump('Other user_id: ' . $other->user_id);
-    dump('Booking user_id: ' . $booking->user_id);
-    dump('Booking driver relation: ' . ($booking->driver ? $booking->driver->user_id : 'null'));
-    dump('Driver isDriver(): ' . ($driver->isDriver() ? 'true' : 'false'));
-    dump('Booking policy view check: ' . (\Illuminate\Support\Facades\Gate::forUser($driver)->allows('view', $booking) ? 'true' : 'false'));
+    dump('Driver user_id: '.$driver->user_id);
+    dump('Other user_id: '.$other->user_id);
+    dump('Booking user_id: '.$booking->user_id);
+    dump('Booking driver relation: '.($booking->driver ? $booking->driver->user_id : 'null'));
+    dump('Driver isDriver(): '.($driver->isDriver() ? 'true' : 'false'));
+    dump('Booking policy view check: '.(Gate::forUser($driver)->allows('view', $booking) ? 'true' : 'false'));
 });
