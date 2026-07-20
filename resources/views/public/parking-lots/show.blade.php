@@ -1,9 +1,62 @@
 <x-layout title="{{ $lot->name }}">
-    <div class="mb-6">
-        <a href="{{ route('parking-lots.browse') }}" class="text-sm text-[#9ca3af] hover:text-white transition duration-150 flex items-center gap-1.5">
-            <i class="fa-solid fa-arrow-left"></i> Back to browse
-        </a>
-    </div>
+    @isset($isAdminPreview)
+        @php
+            $statusEnum = $lot->verification_status;
+            $statusValue = $statusEnum instanceof \App\Enums\ParkingLotVerificationStatus ? $statusEnum : \App\Enums\ParkingLotVerificationStatus::tryFrom((int) $statusEnum);
+        @endphp
+        <div class="mb-6 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4">
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div class="flex items-center gap-3">
+                    <span class="inline-flex h-9 w-9 items-center justify-center rounded-full bg-amber-500/20 text-amber-300">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </span>
+                    <div>
+                        <div class="text-sm font-bold text-amber-200">Admin Preview</div>
+                        <div class="text-xs text-amber-100/80">
+                            Status:
+                            @if ($statusValue === \App\Enums\ParkingLotVerificationStatus::Verified)
+                                <span class="font-bold text-emerald-300">Verified</span>
+                            @elseif ($statusValue === \App\Enums\ParkingLotVerificationStatus::Rejected)
+                                <span class="font-bold text-rose-300">Rejected</span>
+                            @else
+                                <span class="font-bold text-amber-200">Pending</span>
+                            @endif
+                            &middot; Public visitors will not see this lot until approved.
+                        </div>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="{{ route('admin.verification.index') }}" class="btn-secondary-custom px-3 py-1.5 text-xs font-bold">
+                        <i class="fa-solid fa-arrow-left"></i> Back to queue
+                    </a>
+                    <a href="{{ route('admin.parking-lots.map', ['focus' => $lot->id]) }}" class="btn-secondary-custom px-3 py-1.5 text-xs font-bold">
+                        <i class="fa-solid fa-map-location-dot text-[#6366f1]"></i> View on map
+                    </a>
+                    @if ($statusValue === \App\Enums\ParkingLotVerificationStatus::Pending)
+                        <form method="POST" action="{{ route('admin.verification.approve', $lot) }}">
+                            @csrf
+                            <button type="submit" class="btn-primary-custom bg-emerald-600 hover:bg-emerald-500 px-3 py-1.5 text-xs font-bold">
+                                <i class="fa-solid fa-check"></i> Approve
+                            </button>
+                        </form>
+                        <form method="POST" action="{{ route('admin.verification.reject', $lot) }}">
+                            @csrf
+                            <input type="hidden" name="reason" value="Rejected from admin preview." />
+                            <button type="submit" class="btn-primary-custom bg-rose-600 hover:bg-rose-500 px-3 py-1.5 text-xs font-bold" onclick="return confirm('Reject this parking lot?');">
+                                <i class="fa-solid fa-xmark"></i> Reject
+                            </button>
+                        </form>
+                    @endif
+                </div>
+            </div>
+        </div>
+    @else
+        <div class="mb-6">
+            <a href="{{ route('parking-lots.browse') }}" class="text-sm text-[#9ca3af] hover:text-white transition duration-150 flex items-center gap-1.5">
+                <i class="fa-solid fa-arrow-left"></i> Back to browse
+            </a>
+        </div>
+    @endisset
 
     <x-parking-lot-summary :lot="$lot">
         <x-slot name="details">
@@ -296,7 +349,7 @@
                     <!-- Vehicle ID -->
                     <div>
                         <label for="modal-vehicle-id" class="block text-xs font-bold text-[#9ca3af] uppercase mb-1">Vehicle ID</label>
-                        <input id="modal-vehicle-id" type="text" required name="vehicle_id" placeholder="e.g. DHAKA-METRO-KA-12-3456" class="w-full rounded border border-white/10 bg-[#121824] px-3 py-2 text-sm text-white focus:border-[#6366f1] focus:ring-0" />
+                        <input id="modal-vehicle-id" type="text" required name="vehicle_id" value="{{ old('vehicle_id', request()->cookie('booking_vehicle_id')) }}" placeholder="e.g. DHAKA-METRO-KA-12-3456" class="w-full rounded border border-white/10 bg-[#121824] px-3 py-2 text-sm text-white focus:border-[#6366f1] focus:ring-0" />
                     </div>
 
                     <!-- Start & End Time -->

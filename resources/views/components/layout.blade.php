@@ -30,6 +30,9 @@
                 @auth
                     @if (auth()->user()->isDriver())
                         <a href="{{ route('driver.map') }}" class="rounded-md px-3 py-1.5 font-medium text-[#9ca3af] transition-all hover:bg-white/5 hover:text-white">Map</a>
+                    @elseif (auth()->user()->isAdmin())
+                        <a href="{{ route('admin.verification.index') }}" class="rounded-md px-3 py-1.5 font-medium text-[#9ca3af] transition-all hover:bg-white/5 hover:text-white">Verify</a>
+                        <a href="{{ route('admin.parking-lots.map') }}" class="rounded-md px-3 py-1.5 font-medium text-[#9ca3af] transition-all hover:bg-white/5 hover:text-white">Map</a>
                     @endif
                     <a href="{{ route('dashboard') }}" class="rounded-md px-3 py-1.5 font-medium text-[#9ca3af] transition-all hover:bg-white/5 hover:text-white">Dashboard</a>
                     <span class="hidden items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold text-[#f3f4f6] sm:inline-flex">

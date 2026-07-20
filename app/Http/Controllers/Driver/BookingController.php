@@ -15,6 +15,7 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
 
 class BookingController extends Controller
@@ -129,15 +130,29 @@ class BookingController extends Controller
 
         $booking->loadMissing('parkingLot', 'driver');
 
+        $vehicleCookie = Cookie::make(
+            name: 'booking_vehicle_id',
+            value: (string) $validated['vehicle_id'],
+            minutes: 60 * 24 * 365,
+            path: '/',
+            domain: null,
+            secure: $request->isSecure(),
+            httpOnly: false,
+            sameSite: 'lax',
+        );
+
         if ($request->wantsJson() || $request->expectsJson()) {
-            return response()->json([
-                'message' => 'Booking created. Redirecting to payment...',
-                'booking_id' => $booking->booking_id,
-                'redirect_url' => route('driver.bookings.pay', $booking),
-            ], 201);
+            return response()
+                ->json([
+                    'message' => 'Booking created. Redirecting to payment...',
+                    'booking_id' => $booking->booking_id,
+                    'redirect_url' => route('driver.bookings.pay', $booking),
+                ], 201)
+                ->withCookie($vehicleCookie);
         }
 
-        return to_route('driver.bookings.pay', $booking);
+        return to_route('driver.bookings.pay', $booking)
+            ->withCookie($vehicleCookie);
     }
 
     public function index(Request $request): View

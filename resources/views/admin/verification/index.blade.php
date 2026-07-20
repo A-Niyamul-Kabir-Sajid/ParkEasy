@@ -61,6 +61,7 @@
                         @if ($statusFilter === 'rejected')
                             <th>Rejection Reason</th>
                         @endif
+                        <th class="text-center">Preview</th>
                         @if ($statusFilter === 'pending')
                             <th class="text-center">Actions</th>
                         @else
@@ -89,6 +90,17 @@
                                     {{ $row->rejection_reason ?? '—' }}
                                 </td>
                             @endif
+
+                            <td class="text-center">
+                                <div class="inline-flex items-center justify-center gap-1.5">
+                                    <a href="{{ route('admin.verification.preview', $row) }}" class="btn-secondary-custom px-2.5 py-1 text-[10px] font-bold whitespace-nowrap" title="Open this lot as a public visitor would see it">
+                                        <i class="fa-solid fa-eye text-[#6366f1]"></i> View
+                                    </a>
+                                    <a href="{{ route('admin.parking-lots.map', ['focus' => $row->id]) }}" class="btn-secondary-custom px-2.5 py-1 text-[10px] font-bold whitespace-nowrap" title="Open this lot on the admin map">
+                                        <i class="fa-solid fa-map-location-dot text-[#06b6d4]"></i> Map
+                                    </a>
+                                </div>
+                            </td>
 
                             @if ($statusFilter === 'pending')
                                 {{-- Pending: show Approve + Reject actions side by side --}}

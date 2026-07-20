@@ -22,6 +22,10 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => EnsureUserHasRole::class,
             'no.cache' => NoCacheAuthPages::class,
         ]);
+
+        $middleware->encryptCookies(except: [
+            'booking_vehicle_id',
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
         $exceptions->shouldRenderJsonWhen(

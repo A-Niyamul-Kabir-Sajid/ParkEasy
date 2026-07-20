@@ -39,7 +39,9 @@ Route::middleware(['auth', 'no.cache'])->group(function (): void {
 
     Route::middleware('role:admin')->prefix('admin')->name('admin.')->group(function (): void {
         Route::get('/dashboard', [DashboardController::class, 'admin'])->name('dashboard');
+        Route::get('/parking-lots/map', [ParkingLotVerificationController::class, 'map'])->name('parking-lots.map');
         Route::get('/verification', [ParkingLotVerificationController::class, 'index'])->name('verification.index');
+        Route::get('/verification/{parking_lot}/preview', [ParkingLotVerificationController::class, 'preview'])->name('verification.preview');
         Route::post('/verification/{parking_lot}/approve', [ParkingLotVerificationController::class, 'approve'])->name('verification.approve');
         Route::post('/verification/{parking_lot}/reject', [ParkingLotVerificationController::class, 'reject'])->name('verification.reject');
     });
