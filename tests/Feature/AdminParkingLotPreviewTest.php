@@ -39,8 +39,7 @@ it('lets an admin preview a pending lot', function (): void {
         ->assertSee('Pending Plaza')
         ->assertSee('Approve')
         ->assertSee('Reject')
-        ->assertSee('Back to queue')
-        ->assertSee('View on map');
+        ->assertSee('Back to queue');
 });
 
 it('lets an admin preview a verified lot without showing approve/reject actions', function (): void {
@@ -111,6 +110,34 @@ it('passes the focus lot id to the admin map view', function (): void {
         ->assertSee('data-focus-lot-id="'.$lot->lot_id.'"', false);
 });
 
+it('exposes the verification status flag and legend on the admin map view', function (): void {
+    $admin = User::factory()->asAdmin()->create();
+
+    $this->actingAs($admin)
+        ->get(route('admin.parking-lots.map'))
+        ->assertOk()
+        ->assertSee('data-show-verification="1"', false)
+        ->assertSee('parking-map-legend', false)
+        ->assertSee('Verification status', false)
+        ->assertSee('Verified', false)
+        ->assertSee('Pending review', false)
+        ->assertSee('Rejected', false);
+});
+
+it('includes verification_status on every lot in the map data payload', function (): void {
+    $pending = ParkingLot::factory()->create(['name' => 'Pending Pin']);
+    $verified = ParkingLot::factory()->verified()->create(['name' => 'Verified Pin']);
+    $rejected = ParkingLot::factory()->rejected()->create(['name' => 'Rejected Pin']);
+
+    $response = $this->getJson(route('parking-lots.map-data'))->assertOk();
+
+    $byName = collect($response->json('lots'))->keyBy('name');
+
+    expect($byName['Pending Pin']['verification_status'] ?? null)->toBe('pending');
+    expect($byName['Verified Pin']['verification_status'] ?? null)->toBe('verified');
+    expect($byName['Rejected Pin']['verification_status'] ?? null)->toBe('rejected');
+});
+
 it('blocks guests from the admin map view', function (): void {
     $this->get(route('admin.parking-lots.map'))
         ->assertRedirect(route('login'));
@@ -132,15 +159,18 @@ it('blocks lot owners from the admin map view', function (): void {
         ->assertForbidden();
 });
 
-it('surfaces the preview and map links in the verification queue rows', function (): void {
+it('surfaces the preview link per row but keeps the map as a single page-level action', function (): void {
     $admin = User::factory()->asAdmin()->create();
     $owner = User::factory()->asOwner()->create();
     $lot = ParkingLot::factory()->forOwner($owner)->create(['name' => 'Action Plaza']);
 
-    $this->actingAs($admin)
+    $response = $this->actingAs($admin)
         ->get(route('admin.verification.index'))
         ->assertOk()
         ->assertSee('Preview')
-        ->assertSee(route('admin.verification.preview', $lot), false)
-        ->assertSee(route('admin.parking-lots.map', ['focus' => $lot->lot_id]), false);
+        ->assertSee(route('admin.verification.preview', $lot), false);
+
+    // Per-row "View on map" anchor is gone — the admin layout exposes a single Map nav link instead.
+    $body = $response->getContent();
+    expect($body)->not->toContain(route('admin.parking-lots.map', ['focus' => $lot->lot_id]));
 });

@@ -426,6 +426,56 @@ it('shows the booking detail to its driver', function (): void {
         ->assertViewHas('booking', $booking);
 });
 
+it('returns can_review metadata for completed bookings in the bookings JSON response', function (): void {
+    $driver = User::factory()->asDriver()->create();
+    $lot = ParkingLot::factory()->verified()->create();
+
+    $booking = Booking::factory()->completed()->create([
+        'user_id' => $driver->user_id,
+        'space_id' => $lot->spaces()->first()->space_id,
+    ]);
+
+    $this->actingAs($driver)
+        ->getJson(route('driver.bookings.index', ['page' => 1]))
+        ->assertOk()
+        ->assertJsonFragment([
+            'can_review' => true,
+            'review_url' => route('driver.reviews.create', $lot),
+            'status' => BookingStatus::Completed->name,
+        ]);
+});
+
+it('shows the review button for completed and unreviewed bookings on the bookings index', function (): void {
+    $driver = User::factory()->asDriver()->create();
+    $lot = ParkingLot::factory()->verified()->create();
+
+    Booking::factory()->completed()->create([
+        'user_id' => $driver->user_id,
+        'space_id' => $lot->spaces()->first()->space_id,
+    ]);
+
+    $this->actingAs($driver)
+        ->get(route('driver.bookings.index'))
+        ->assertOk()
+        ->assertSee(route('driver.reviews.create', $lot));
+});
+
+it('does not show the review button for active bookings on the bookings index', function (): void {
+    $driver = User::factory()->asDriver()->create();
+    $lot = ParkingLot::factory()->verified()->create();
+
+    Booking::factory()->create([
+        'user_id' => $driver->user_id,
+        'space_id' => $lot->spaces()->first()->space_id,
+        'status' => BookingStatus::Active,
+    ]);
+
+    $this->actingAs($driver)
+        ->get(route('driver.bookings.index'))
+        ->assertOk()
+        ->assertDontSee(route('driver.reviews.create', $lot));
+});
+
 it('blocks another driver from viewing someone else\'s booking', function (): void {
     $driver = User::factory()->asDriver()->create();
     $other = User::factory()->asDriver()->create();

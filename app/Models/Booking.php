@@ -128,6 +128,13 @@ class Booking extends Model
         return (float) $this->total_fee;
     }
 
+    public function isReviewable(): bool
+    {
+        return $this->status === BookingStatus::Completed
+            && $this->parkingLot !== null
+            && $this->review === null;
+    }
+
     public function isCancellable(): bool
     {
         return in_array($this->status, [BookingStatus::Active, BookingStatus::PendingPayment], true)

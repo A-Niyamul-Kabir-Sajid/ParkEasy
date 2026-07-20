@@ -158,21 +158,27 @@ class BookingController extends Controller
     public function index(Request $request): View
     {
         $bookings = Booking::query()
-            ->with('parkingLot')
+            ->with(['parkingLot', 'review'])
             ->forDriver($request->user())
             ->latest('start_time')
             ->paginate(10);
 
         if ($request->wantsJson() || $request->expectsJson()) {
             $data = $bookings->map(function ($b) {
+                $canReview = $b->status === BookingStatus::Completed
+                    && $b->parkingLot !== null
+                    && $b->review === null;
+
                 return [
                     'id' => $b->booking_id,
                     'lot_name' => $b->parkingLot?->name ?? 'Lot removed',
                     'lot_url' => $b->parkingLot ? route('parking-lots.show', $b->parkingLot) : null,
                     'start' => $b->start_time->toDateTimeString(),
                     'end' => $b->end_time->toDateTimeString(),
-                    'status' => $b->status->value ?? (string) $b->status,
+                    'status' => $b->status->name,
                     'show_url' => route('driver.bookings.show', $b),
+                    'can_review' => $canReview,
+                    'review_url' => $canReview ? route('driver.reviews.create', $b->parkingLot) : null,
                 ];
             });
 

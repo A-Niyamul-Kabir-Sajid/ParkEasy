@@ -75,9 +75,21 @@
                                 </span>
                             </td>
                             <td class="text-right">
-                                <a href="{{ route('driver.bookings.show', $booking) }}" class="btn-secondary-custom px-3 py-1.5 text-xs font-bold">
-                                    <i class="fa-solid fa-eye"></i> View
-                                </a>
+                                <div class="inline-flex items-center justify-end gap-2">
+                                    <a href="{{ route('driver.bookings.show', $booking) }}" class="btn-secondary-custom px-3 py-1.5 text-xs font-bold">
+                                        <i class="fa-solid fa-eye"></i> View
+                                    </a>
+
+                                    @if ($booking->isReviewable())
+                                        <a href="{{ route('driver.reviews.create', $booking->parkingLot) }}" class="btn-secondary-custom px-3 py-1.5 text-xs font-bold">
+                                            <i class="fa-solid fa-star"></i> Review
+                                        </a>
+                                    @else
+                                        <button type="button" disabled class="btn-secondary-custom px-3 py-1.5 text-xs font-bold opacity-50 cursor-not-allowed">
+                                            <i class="fa-solid fa-star"></i> Review
+                                        </button>
+                                    @endif
+                                </div>
                             </td>
                         </tr>
                     @endforeach
@@ -114,7 +126,15 @@
                                 <td class="text-xs text-[#9ca3af]">${new Date(b.start).toLocaleString()}</td>
                                 <td class="text-xs text-[#9ca3af]">${new Date(b.end).toLocaleString()}</td>
                                 <td><span class="badge-custom ${statusBadgeClass}">${b.status}</span></td>
-                                <td class="text-right"><a href="${b.show_url}" class="btn-secondary-custom px-3 py-1.5 text-xs font-bold"><i class="fa-solid fa-eye"></i> View</a></td>
+                                <td class="text-right">
+                                    <div class="inline-flex items-center justify-end gap-2">
+                                        <a href="${b.show_url}" class="btn-secondary-custom px-3 py-1.5 text-xs font-bold"><i class="fa-solid fa-eye"></i> View</a>
+                                        ${b.can_review
+                                            ? `<a href="${b.review_url}" class="btn-secondary-custom px-3 py-1.5 text-xs font-bold"><i class="fa-solid fa-star"></i> Review</a>`
+                                            : `<button type="button" disabled class="btn-secondary-custom px-3 py-1.5 text-xs font-bold opacity-50 cursor-not-allowed"><i class="fa-solid fa-star"></i> Review</button>`
+                                        }
+                                    </div>
+                                </td>
                             `;
                             tbody.appendChild(tr);
                         });

@@ -54,6 +54,41 @@ it('allows a user to log out', function (): void {
     $this->assertGuest();
 });
 
+it('requires authentication to reach the logout confirm screen', function (): void {
+    $this->get(route('logout.confirm'))
+        ->assertRedirect(route('login'));
+});
+
+it('shows a confirmation screen for authenticated users without destroying the session', function (): void {
+    $user = User::factory()->create();
+
+    $response = $this->actingAs($user)->get(route('logout.confirm'));
+
+    $response->assertOk()
+        ->assertSee('Confirm log out')
+        ->assertSee($user->name);
+
+    $this->assertAuthenticatedAs($user);
+});
+
+it('only destroys the session when the user confirms the logout', function (): void {
+    $user = User::factory()->create();
+
+    // Visiting the confirm page alone must NOT log the user out.
+    $this->actingAs($user)
+        ->get(route('logout.confirm'))
+        ->assertOk();
+
+    $this->assertAuthenticatedAs($user);
+
+    // Confirming via POST is what actually destroys the session.
+    $this->actingAs($user)
+        ->post(route('logout'))
+        ->assertRedirect(route('home'));
+
+    $this->assertGuest();
+});
+
 it('sends no-cache headers on authenticated pages', function (): void {
     $user = User::factory()->asDriver()->create();
 

@@ -36,6 +36,18 @@ class AuthenticatedSessionController extends Controller
     }
 
     /**
+     * Show a confirmation screen before destroying the session.
+     *
+     * Visiting this route lets the user explicitly confirm the logout action.
+     * The session is NOT destroyed on this GET — only the subsequent POST to
+     * the underlying logout route performs the actual destroy.
+     */
+    public function confirm(Request $request): View
+    {
+        return view('auth.logout-confirm');
+    }
+
+    /**
      * Destroy an authenticated session.
      */
     public function destroy(Request $request): RedirectResponse

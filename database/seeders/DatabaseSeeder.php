@@ -63,6 +63,10 @@ class DatabaseSeeder extends Seeder
         $this->seedUpcomingBooking($upcomingDriver, $lotB);
         $this->seedCancelledBooking($browseDriver, $lotA);
 
+        // Seed today's bookings so the admin preview slot grid shows live bookings.
+        $this->seedTodayPreviewBookings($lotA, $primaryDriver);
+        $this->seedTomorrowPreviewBookings($lotA, $upcomingDriver);
+
         // Bulk and Bangladesh synthetic datasets
         $this->seedBulkData();
         $this->seedBangladeshData();
@@ -281,6 +285,131 @@ class DatabaseSeeder extends Seeder
                 'total_fee' => $lot->hourly_rate,
             ],
         );
+    }
+
+    /**
+     * Seed today's bookings so the admin preview slot grid shows real
+     * booked/free blocks for the current date.
+     *
+     * Pattern per space (1-7 of the demo lot):
+     *   - spaces 1, 4:   08:00-09:30  booked
+     *   - spaces 2, 5:   09:00-10:30  booked
+     *   - spaces 3, 6:   10:00-12:00  booked
+     *   - space  7:      13:00-15:00  booked
+     *   - remaining cells stay free (visible green in the screenshot)
+     */
+    private function seedTodayPreviewBookings(ParkingLot $lot, User $driver): void
+    {
+        $patterns = [
+            1 => [['08:00', '09:30']],
+            2 => [['09:00', '10:30']],
+            3 => [['10:00', '12:00']],
+            4 => [['08:00', '09:30'], ['14:00', '16:00']],
+            5 => [['09:00', '10:30']],
+            6 => [['10:00', '12:00']],
+            7 => [['13:00', '15:00']],
+        ];
+
+        $today = CarbonImmutable::today();
+        $drivers = $this->collectDrivers($driver, count($patterns));
+
+        foreach ($patterns as $spaceNumber => $windows) {
+            $space = $lot->spaces()->where('space_number', $spaceNumber)->first();
+            if ($space === null) {
+                continue;
+            }
+
+            foreach ($windows as $index => [$startTime, $endTime]) {
+                [$sh, $sm] = array_map('intval', explode(':', $startTime));
+                [$eh, $em] = array_map('intval', explode(':', $endTime));
+
+                $start = $today->setTime($sh, $sm);
+                $end = $today->setTime($eh, $em);
+                $hours = max(1, (int) round($start->diffInMinutes($end) / 60));
+
+                $bookingDriver = $drivers[$index % count($drivers)];
+
+                Booking::query()->firstOrCreate(
+                    [
+                        'space_id' => $space->space_id,
+                        'booking_date' => $today->toDateString(),
+                        'start_time' => $start,
+                    ],
+                    [
+                        'user_id' => $bookingDriver->user_id,
+                        'end_time' => $end,
+                        'total_fee' => round($hours * (float) $lot->hourly_rate, 2),
+                        'status' => BookingStatus::Active->value,
+                    ],
+                );
+            }
+        }
+    }
+
+    /**
+     * Seed tomorrow's bookings so the date picker reveals data on the next day too.
+     */
+    private function seedTomorrowPreviewBookings(ParkingLot $lot, User $driver): void
+    {
+        $patterns = [
+            1 => [['09:00', '11:00']],
+            2 => [['11:30', '13:00']],
+            3 => [['14:00', '16:00']],
+        ];
+
+        $tomorrow = CarbonImmutable::tomorrow();
+        $drivers = $this->collectDrivers($driver, count($patterns));
+
+        foreach ($patterns as $spaceNumber => $windows) {
+            $space = $lot->spaces()->where('space_number', $spaceNumber)->first();
+            if ($space === null) {
+                continue;
+            }
+
+            foreach ($windows as $index => [$startTime, $endTime]) {
+                [$sh, $sm] = array_map('intval', explode(':', $startTime));
+                [$eh, $em] = array_map('intval', explode(':', $endTime));
+
+                $start = $tomorrow->setTime($sh, $sm);
+                $end = $tomorrow->setTime($eh, $em);
+                $hours = max(1, (int) round($start->diffInMinutes($end) / 60));
+
+                $bookingDriver = $drivers[$index % count($drivers)];
+
+                Booking::query()->firstOrCreate(
+                    [
+                        'space_id' => $space->space_id,
+                        'booking_date' => $tomorrow->toDateString(),
+                        'start_time' => $start,
+                    ],
+                    [
+                        'user_id' => $bookingDriver->user_id,
+                        'end_time' => $end,
+                        'total_fee' => round($hours * (float) $lot->hourly_rate, 2),
+                        'status' => BookingStatus::Active->value,
+                    ],
+                );
+            }
+        }
+    }
+
+    /**
+     * @return array<int, User>
+     */
+    private function collectDrivers(User $primary, int $count): array
+    {
+        $drivers = [$primary];
+
+        $extras = User::query()
+            ->where('role', UserRole::Driver->value)
+            ->whereNotIn('user_id', [$primary->user_id])
+            ->whereNotIn('email', ['driver.rumi@parkeasy.test', 'driver.sabbir@parkeasy.test', 'driver.mehzabin@parkeasy.test'])
+            ->orderBy('user_id')
+            ->limit(max(1, $count - 1))
+            ->get()
+            ->all();
+
+        return array_merge($drivers, $extras);
     }
 
     private function seedBulkData(): void

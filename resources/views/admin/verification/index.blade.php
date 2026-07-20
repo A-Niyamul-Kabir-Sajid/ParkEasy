@@ -93,13 +93,10 @@
 
                             <td class="text-center">
                                 <div class="inline-flex items-center justify-center gap-1.5">
-                                    <a href="{{ route('admin.verification.preview', $row) }}" class="btn-secondary-custom px-2.5 py-1 text-[10px] font-bold whitespace-nowrap" title="Open this lot as a public visitor would see it">
-                                        <i class="fa-solid fa-eye text-[#6366f1]"></i> View
-                                    </a>
-                                    <a href="{{ route('admin.parking-lots.map', ['focus' => $row->id]) }}" class="btn-secondary-custom px-2.5 py-1 text-[10px] font-bold whitespace-nowrap" title="Open this lot on the admin map">
-                                        <i class="fa-solid fa-map-location-dot text-[#06b6d4]"></i> Map
-                                    </a>
-                                </div>
+                                        <a href="{{ route('admin.verification.preview', $row) }}" class="btn-secondary-custom px-2.5 py-1 text-[10px] font-bold whitespace-nowrap" title="Open this lot as a public visitor would see it">
+                                            <i class="fa-solid fa-eye text-[#6366f1]"></i> View
+                                        </a>
+                                    </div>
                             </td>
 
                             @if ($statusFilter === 'pending')
@@ -115,8 +112,8 @@
                                         </form>
 
                                         <details class="relative text-left">
-                                            <summary class="cursor-pointer btn-primary-custom bg-rose-600 hover:bg-rose-500 text-white font-bold px-3 py-1.5 text-xs transition duration-150 border-none list-none whitespace-nowrap">
-                                                <i class="fa-solid fa-xmark mr-1"></i>Reject
+                                            <summary class="cursor-pointer inline-flex items-center justify-center gap-1.5 bg-red-700 hover:bg-red-600 ring-1 ring-red-800 text-white font-bold px-3 py-1.5 text-xs transition duration-150 border border-red-800 rounded-md whitespace-nowrap shadow-[0_0_0_2px_rgba(239,68,68,0.25)] focus:outline-none focus:ring-2 focus:ring-red-500">
+                                                <i class="fa-solid fa-circle-xmark"></i>Reject
                                             </summary>
                                             <form method="POST" action="{{ route('admin.verification.reject', $row) }}"
                                                   class="absolute right-0 mt-2 w-72 rounded-lg border border-white/10 bg-[#121824] p-4 text-xs shadow-2xl z-50 space-y-3">
@@ -135,9 +132,9 @@
                                                     <p class="mt-1 text-[#ef4444] font-semibold">{{ $message }}</p>
                                                 @enderror
                                                 <button type="submit"
-                                                    class="w-full btn-primary-custom bg-rose-600 hover:bg-rose-500 text-white font-bold py-2 text-xs transition border-none cursor-pointer"
+                                                    class="w-full inline-flex items-center justify-center gap-1.5 bg-red-700 hover:bg-red-600 ring-1 ring-red-800 text-white font-bold py-2 text-xs transition duration-150 border border-red-800 rounded-md cursor-pointer shadow-[0_0_0_2px_rgba(239,68,68,0.25)]"
                                                     onclick="return confirm('Reject this parking lot?');">
-                                                    Confirm rejection
+                                                    <i class="fa-solid fa-circle-xmark"></i>Confirm rejection
                                                 </button>
                                             </form>
                                         </details>

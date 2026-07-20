@@ -7,20 +7,55 @@ function initParkingMaps() {
         return '#10b981';
     }
 
-    function buildPopupHtml(lot) {
+    function colorForStatus(status) {
+        switch (String(status || '').toLowerCase()) {
+            case 'verified': return '#10b981';
+            case 'pending': return '#f59e0b';
+            case 'rejected': return '#e11d48';
+            default: return null;
+        }
+    }
+
+    function statusLabel(status) {
+        const s = String(status || '').toLowerCase();
+        if (s === 'verified') return { text: 'Verified', bg: '#047857', fg: '#ffffff' };
+        if (s === 'pending') return { text: 'Pending review', bg: '#b45309', fg: '#ffffff' };
+        if (s === 'rejected') return { text: 'Rejected', bg: '#9f1239', fg: '#ffffff' };
+        return null;
+    }
+
+    function colorForLot(lot, opts = {}) {
+        if (opts.showVerification) {
+            const s = colorForStatus(lot.verification_status);
+            if (s) return s;
+        }
+        return colorForAvailable(lot.available_spots);
+    }
+
+    function buildPopupHtml(lot, opts = {}) {
         const availability = lot.available_spots > 0
             ? `<span style="font-weight: 600; color: #047857;">${lot.available_spots} / ${lot.total_capacity} spots available</span>`
             : `<span style="font-weight: 600; color: #be123c;">Full</span>`;
         const rating = lot.avg_rating !== null
             ? `<p style="margin-top: 4px; font-size: 11px; color: #b45309; font-weight: 600;">★ ${Number(lot.avg_rating).toFixed(1)} (${lot.review_count})</p>`
             : '';
+        let statusBadge = '';
+        if (opts.showVerification) {
+            const label = statusLabel(lot.verification_status);
+            if (label) {
+                statusBadge = `<p style="margin: 4px 0; display:inline-block; padding: 2px 8px; border-radius: 9999px; background: ${label.bg}; color: ${label.fg}; font-size: 10px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;">${label.text}</p>`;
+            }
+        }
+        const actionUrl = opts.showVerification ? lot.show_url : lot.show_url;
+        const actionLabel = opts.showVerification ? 'Open admin preview' : 'View Parking Lot';
         return `
             <div style="min-width: 200px; padding: 6px; font-family: ui-sans-serif, system-ui, sans-serif; color: #0f172a;">
                 <h3 style="margin: 0 0 6px 0; font-size: 14px; font-weight: 800; color: #0f172a; border-bottom: 1px solid #e2e8f0; padding-bottom: 4px;">${lot.name}</h3>
                 <p style="margin: 4px 0; font-size: 12px; font-weight: 700; color: #0284c7;">৳${Number(lot.hourly_rate).toFixed(2)} / hour</p>
                 <p style="margin: 4px 0; font-size: 11px; color: #334155;">${availability}</p>
+                ${statusBadge}
                 ${rating}
-                <a href="${lot.show_url}" style="display: block; margin-top: 10px; text-align: center; background: #6366f1; color: #ffffff; font-weight: 700; font-size: 12px; padding: 8px 12px; border-radius: 6px; text-decoration: none; box-shadow: 0 2px 4px rgba(99,102,241,0.3); transition: background 0.15s ease-in-out;">View Parking Lot &rarr;</a>
+                <a href="${actionUrl}" style="display: block; margin-top: 10px; text-align: center; background: #6366f1; color: #ffffff; font-weight: 700; font-size: 12px; padding: 8px 12px; border-radius: 6px; text-decoration: none; box-shadow: 0 2px 4px rgba(99,102,241,0.3); transition: background 0.15s ease-in-out;">${actionLabel} &rarr;</a>
             </div>
         `;
     }
@@ -43,20 +78,25 @@ function initParkingMaps() {
 
     const MAX_EFFECTIVE_ZOOM = 19;
 
-    function buildClusterPopupHtml(lots) {
+    function buildClusterPopupHtml(lots, opts = {}) {
         const rows = lots.map((lot) => {
-            const color = colorForAvailable(lot.available_spots);
+            const color = colorForLot(lot, opts);
             const rating = lot.avg_rating !== null
                 ? `<span style="display:inline-flex;align-items:center;gap:0.15rem;color:#b45309;"><span style="color:#f59e0b;">&#9733;</span><span>${Number(lot.avg_rating).toFixed(1)}</span></span>`
                 : `<span style="color:#94a3b8;">No reviews</span>`;
             const availability = lot.available_spots > 0
                 ? `<span style="color:#047857;">${lot.available_spots}/${lot.total_capacity} free</span>`
                 : `<span style="color:#be123c;font-weight:600;">Full</span>`;
+            const status = opts.showVerification ? statusLabel(lot.verification_status) : null;
+            const statusPill = status ? `<span style="display:inline-block;padding:1px 6px;border-radius:9999px;background:${status.bg};color:${status.fg};font-size:9px;font-weight:700;letter-spacing:0.04em;text-transform:uppercase;">${status.text}</span>` : '';
             return `
                 <a href="${lot.show_url}" style="display:flex;align-items:flex-start;gap:0.4rem;padding:0.4rem 0.5rem;border:1px solid #e2e8f0;border-radius:0.375rem;text-decoration:none;color:inherit;background:#fff;">
                     <span style="display:inline-block;width:9px;height:9px;border-radius:9999px;background:${color};box-shadow:0 0 0 2px white;flex:none;margin-top:4px;"></span>
                     <span style="min-width:0;flex:1;">
-                        <span style="display:block;font-size:12px;font-weight:600;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${lot.name}</span>
+                        <span style="display:flex;align-items:center;gap:0.35rem;">
+                            <span style="display:block;font-size:12px;font-weight:600;color:#0f172a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${lot.name}</span>
+                            ${statusPill}
+                        </span>
                         <span style="display:flex;align-items:center;gap:0.4rem;margin-top:2px;font-size:11px;color:#475569;">
                             <span style="font-weight:600;">৳${Number(lot.hourly_rate).toFixed(0)}/h</span>
                             ${rating}
@@ -93,7 +133,7 @@ function initParkingMaps() {
     }
 
     function makeMarkerEl(lot, opts = {}) {
-        const color = colorForAvailable(lot.available_spots);
+        const color = colorForLot(lot, opts);
         const el = document.createElement('button');
         el.type = 'button';
         el.className = 'parking-map-marker';
@@ -144,9 +184,10 @@ function initParkingMaps() {
         mapEl._allMarkers = []; mapEl._allPopups = []; mapEl._markersById = {};
 
         const clusters = clusterLots(lots, 30, map);
+        const markerOpts = { showVerification: mapEl.dataset.showVerification === '1' };
         clusters.forEach((cluster) => {
             if (cluster.lots.length === 1) {
-                const lot = cluster.lots[0]; const el = makeMarkerEl(lot); const popup = new maplibregl.Popup({ offset: 16 }).setHTML(buildPopupHtml(lot)); const marker = new maplibregl.Marker({ element: el }).setLngLat(cluster.center).setPopup(popup).addTo(map);
+                const lot = cluster.lots[0]; const el = makeMarkerEl(lot, markerOpts); const popup = new maplibregl.Popup({ offset: 16 }).setHTML(buildPopupHtml(lot, markerOpts)); const marker = new maplibregl.Marker({ element: el }).setLngLat(cluster.center).setPopup(popup).addTo(map);
                 mapEl._allMarkers.push(marker); mapEl._allPopups.push(popup); try { el.dataset.lotId = String(lot.id ?? ''); } catch (e) {}
                 if (lot.id) mapEl._markersById[String(lot.id)] = marker;
                 el.addEventListener('click', (e) => {
@@ -159,7 +200,7 @@ function initParkingMaps() {
             } else {
                 const winner = pickClusterWinner(cluster.lots);
                 const anyAvailable = cluster.lots.some((lot) => Number(lot.available_spots) > 0);
-                const el = makeMarkerEl(winner, { cluster: cluster.lots.length, anyAvailable });
+                const el = makeMarkerEl(winner, { cluster: cluster.lots.length, anyAvailable, showVerification: markerOpts.showVerification });
                 const marker = new maplibregl.Marker({ element: el }).setLngLat(cluster.center).addTo(map);
                 mapEl._allMarkers.push(marker);
                 cluster.lots.forEach((clusterLot) => {
@@ -168,7 +209,7 @@ function initParkingMaps() {
                     }
                 });
                 el.title = `${cluster.lots.length} lots here. Cheapest: ${winner.name}` + ` — ৳${Number(winner.hourly_rate).toFixed(0)}/h` + (winner.avg_rating !== null ? ` — ★ ${Number(winner.avg_rating).toFixed(1)}` : '') + ' — click to zoom in';
-                el.addEventListener('click', (e) => { e.stopPropagation(); const effectiveMax = Math.min(MAX_EFFECTIVE_ZOOM, map.transform.maxZoom || MAX_EFFECTIVE_ZOOM); const currentZoom = map.getZoom(); const targetZoom = Math.min(currentZoom + 2, effectiveMax); if (targetZoom >= effectiveMax - 0.01) { const popup = new maplibregl.Popup({ offset: 22, maxWidth: '280px' }).setLngLat(cluster.center).setHTML(buildClusterPopupHtml(cluster.lots)).addTo(map); mapEl._allPopups.push(popup); } else { map.flyTo({ center: cluster.center, zoom: targetZoom, speed: 1.2, }); } });
+                el.addEventListener('click', (e) => { e.stopPropagation(); const effectiveMax = Math.min(MAX_EFFECTIVE_ZOOM, map.transform.maxZoom || MAX_EFFECTIVE_ZOOM); const currentZoom = map.getZoom(); const targetZoom = Math.min(currentZoom + 2, effectiveMax); if (targetZoom >= effectiveMax - 0.01) { const popup = new maplibregl.Popup({ offset: 22, maxWidth: '280px' }).setLngLat(cluster.center).setHTML(buildClusterPopupHtml(cluster.lots, markerOpts)).addTo(map); mapEl._allPopups.push(popup); } else { map.flyTo({ center: cluster.center, zoom: targetZoom, speed: 1.2, }); } });
             }
         });
     }

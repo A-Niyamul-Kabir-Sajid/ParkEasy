@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Driver;
 
+use App\Enums\ParkingLotVerificationStatus;
 use App\Http\Controllers\Controller;
 use App\Models\ParkingLot;
 use App\Models\Review;
@@ -52,6 +53,9 @@ class MapController extends Controller
                     'total_capacity' => (int) $lot->total_capacity,
                     'avg_rating' => $lot->avg_rating !== null ? round((float) $lot->avg_rating, 1) : null,
                     'review_count' => (int) $lot->review_count,
+                    'verification_status' => $lot->verification_status instanceof ParkingLotVerificationStatus
+                        ? $lot->verification_status->value
+                        : (string) $lot->verification_status,
                     'show_url' => route('parking-lots.show', $lot),
                     'book_url' => route('driver.bookings.create', $lot),
                 ])->values(),

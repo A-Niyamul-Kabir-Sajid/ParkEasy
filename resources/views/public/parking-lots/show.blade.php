@@ -29,9 +29,6 @@
                     <a href="{{ route('admin.verification.index') }}" class="btn-secondary-custom px-3 py-1.5 text-xs font-bold">
                         <i class="fa-solid fa-arrow-left"></i> Back to queue
                     </a>
-                    <a href="{{ route('admin.parking-lots.map', ['focus' => $lot->id]) }}" class="btn-secondary-custom px-3 py-1.5 text-xs font-bold">
-                        <i class="fa-solid fa-map-location-dot text-[#6366f1]"></i> View on map
-                    </a>
                     @if ($statusValue === \App\Enums\ParkingLotVerificationStatus::Pending)
                         <form method="POST" action="{{ route('admin.verification.approve', $lot) }}">
                             @csrf
