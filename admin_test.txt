@@ -1,0 +1,137 @@
+
+  [90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[31;1m⨯[39;22m
+  [31m──────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\AdminParkingLotVerificationTest[22m [90m>[39m it shows status counts on the admin dashboard      
+[39;1m  Expected: [39;22m[31m<!DOCTYPE html>\n
+[39m[31m<html lang="en">[39m[31m\n
+[39m[31m<head>[39m[31m\n
+    [39m[31m<meta charset="utf-8">[39m[31m\n
+    [39m[31m<meta name="viewport" content="width=device-width, initial-scale=1">[39m[31m\n
+    [39m[31m<meta name="csrf-token" content="UwxYH75sJn12HkJwgY9LfHZ06rTTd1fjiGN8DFUF">[39m[31m\n
+    [39m[31m<title>[39m[31mAdmin dashboard — ParkEasy[39m[31m</title>[39m[31m\n
+    <!-- Fonts & Icons -->\n
+    [39m[31m<link rel="preconnect" href="https://fonts.googleapis.com">[39m[31m\n
+    [39m[31m<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>[39m[31m\n
+    [39m[31m<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">[39m[31m\n
+    [39m[31m<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">[39m[31m\n
+    \n
+    [39m[31m<link rel="preload" as="style" href="http://localhost:8000/build/assets/app-1OBG32Of.css" />[39m[31m<link rel="modulepreload" as="script" href="http://localhost:8000/build/assets/app-CfsShEVn.js" />[39m[31m<link rel="stylesheet" href="http://localhost:8000/build/assets/app-1OBG32Of.css" />[39m[31m<script type="module" src="http://localhost:8000/build/assets/app-CfsShEVn.js">[39m[31m</script>[39m[31m    [39m[31m</head>[39m[31m\n
+[39m[31m<body class="flex min-h-screen flex-col bg-[#0b0f19] text-[#f3f4f6] antialiased">[39m[31m\n
+    <!-- Background Blur Elements -->\n
+    [39m[31m<div class="bg-blur-circle primary-circle">[39m[31m</div>[39m[31m\n
+    [39m[31m<div class="bg-blur-circle secondary-circle">[39m[31m</div>[39m[31m\n
+\n
+    [39m[31m<header class="sticky top-0 z-50 border-b border-white/10 bg-[#0b0f19]/80 backdrop-blur-md shadow-lg">[39m[31m\n
+        [39m[31m<div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">[39m[31m\n
+            [39m[31m<a href="http://localhost:8000" class="flex items-center gap-2 text-white transition-all hover:opacity-90">[39m[31m\n
+                [39m[31m<i class="fa-solid fa-square-parking text-2xl text-[#6366f1] filter drop-shadow-[0_0_8px_rgba(99,102,241,0.5)]">[39m[31m</i>[39m[31m\n
+                [39m[31m<span class="text-xl font-extrabold tracking-tight">[39m[31mPark[39m[31m<span class="text-[#6366f1]">[39m[31mEasy[39m[31m</span>[39m[31m</span>[39m[31m\n
+            [39m[31m</a>[39m[31m\n
+            [39m[31m<nav class="flex items-center gap-3 text-sm">[39m[31m\n
+                [39m[31m<a href="http://localhost:8000/parking-lots" class="rounded-md px-3 py-1.5 font-medium text-[#9ca3af] transition-all hover:bg-white/5 hover:text-white">[39m[31mBrowse[39m[31m</a>[39m[31m\n
+                                                        [39m[31m<a href="http://localhost:8000/dashboard" class="rounded-md px-3 py-1.5 font-medium text-[#9ca3af] transition-all hover:bg-white/5 hover:text-white">[39m[31mDashboard[39m[31m</a>[39m[31m\n
+                    [39m[31m<span class="hidden items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold text-[#f3f4f6] sm:inline-flex">[39m[31m\n
+                        [39m[31m<i class="fa-regular fa-user text-[#6366f1]">[39m[31m</i>[39m[31m\n
+                        Daren Metz\n
+                    [39m[31m</span>[39m[31m\n
+                    [39m[31m<form method="POST" action="http://localhost:8000/logout" class="inline">[39m[31m\n
+                        [39m[31m<input type="hidden" name="_token" value="UwxYH75sJn12HkJwgY9LfHZ06rTTd1fjiGN8DFUF" autocomplete="off">[39m[31m                        [39m[31m<button type="submit" class="btn-secondary-custom px-3 py-1.5 text-xs">[39m[31m\n
+                            [39m[31m<i class="fa-solid fa-arrow-right-from-bracket">[39m[31m</i>[39m[31m Log out\n
+                        [39m[31m</button>[39m[31m\n
+                    [39m[31m</form>[39m[31m\n
+                            [39m[31m</nav>[39m[31m\n
+        [39m[31m</div>[39m[31m\n
+    [39m[31m</header>[39m[31m\n
+\n
+    [39m[31m<main class="mx-auto w-full max-w-5xl flex-1 px-4 py-10">[39m[31m\n
+        [39m[31m<div class="glass-card p-6 md:p-8">[39m[31m\n
+        \n
+        \n
+        [39m[31m<div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-white/5">[39m[31m\n
+        [39m[31m<div>[39m[31m\n
+            [39m[31m<h1 class="text-2xl font-black text-white">[39m[31mAdministrator Portal[39m[31m</h1>[39m[31m\n
+            [39m[31m<p class="text-sm text-[#9ca3af] mt-1">[39m[31m\n
+                Welcome back, Daren Metz. Review submitted parking lots and monitor system actions.\n
+            [39m[31m</p>[39m[31m\n
+        [39m[31m</div>[39m[31m\n
+        [39m[31m<a href="http://localhost:8000/admin/verification"\n
+            class="btn-primary-custom px-4 py-2.5 text-xs font-bold shrink-0">[39m[31m\n
+            [39m[31m<i class="fa-solid fa-list-check">[39m[31m</i>[39m[31m Open Verification Queue\n
+        [39m[31m</a>[39m[31m\n
+    [39m[31m</div>[39m[31m\n
+\n
+    [39m[31m<div class="grid grid-cols-1 gap-4 sm:grid-cols-3">[39m[31m\n
+        <!-- Stat: Pending -->\n
+        [39m[31m<div class="glass-card metric-card">[39m[31m\n
+            [39m[31m<div class="metric-icon-box bg-amber-500/10 text-amber-400 border-amber-500/20">[39m[31m\n
+                [39m[31m<i class="fa-solid fa-hourglass-half text-xl">[39m[31m</i>[39m[31m\n
+            [39m[31m</div>[39m[31m\n
+            [39m[31m<div class="metric-info">[39m[31m\n
+                [39m[31m<h3 class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">[39m[31mPending Verification[39m[31m</h3>[39m[31m\n
+                [39m[31m<span class="value text-2xl font-black text-white">[39m[31m2[39m[31m</span>[39m[31m\n
+            [39m[31m</div>[39m[31m\n
+        [39m[31m</div>[39m[31m\n
+\n
+        <!-- Stat: Verified -->\n
+        [39m[31m<div class="glass-card metric-card">[39m[31m\n
+            [39m[31m<div class="metric-icon-box bg-emerald-500/10 text-emerald-400 border-emerald-500/20">[39m[31m\n
+                [39m[31m<i class="fa-solid fa-circle-check text-xl">[39m[31m</i>[39m[31m\n
+            [39m[31m</div>[39m[31m\n
+            [39m[31m<div class="metric-info">[39m[31m\n
+                [39m[31m<h3 class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">[39m[31mVerified Lots[39m[31m</h3>[39m[31m\n
+                [39m[31m<span class="value text-2xl font-black text-white">[39m[31m1[39m[31m</span>[39m[31m\n
+            [39m[31m</div>[39m[31m\n
+        [39m[31m</div>[39m[31m\n
+\n
+        <!-- Stat: Rejected -->\n
+        [39m[31m<div class="glass-card metric-card">[39m[31m\n
+            [39m[31m<div class="metric-icon-box bg-rose-500/10 text-rose-400 border-rose-500/20">[39m[31m\n
+                [39m[31m<i class="fa-solid fa-circle-xmark text-xl">[39m[31m</i>[39m[31m\n
+            [39m[31m</div>[39m[31m\n
+            [39m[31m<div class="metric-info">[39m[31m\n
+                [39m[31m<h3 class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">[39m[31mRejected Lots[39m[31m</h3>[39m[31m\n
+                [39m[31m<span class="value text-2xl font-black text-white">[39m[31m1[39m[31m</span>[39m[31m\n
+            [39m[31m</div>[39m[31m\n
+        [39m[31m</div>[39m[31m\n
+    [39m[31m</div>[39m[31m\n
+        [39m[31m</div>[39m[31m\n
+    [39m[31m</main>[39m[31m\n
+\n
+    [39m[31m<footer class="app-footer">[39m[31m\n
+    [39m[31m<div class="mx-auto flex max-w-5xl flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between text-[#9ca3af]">[39m[31m\n
+        [39m[31m<div class="flex items-center justify-center sm:justify-start gap-2">[39m[31m\n
+            [39m[31m<i class="fa-solid fa-square-parking text-[#6366f1] filter drop-shadow-[0_0_8px_rgba(99,102,241,0.5)]">[39m[31m</i>[39m[31m\n
+            [39m[31m<span class="font-extrabold text-white">[39m[31mPark[39m[31m<span class="text-[#6366f1]">[39m[31mEasy[39m[31m</span>[39m[31m</span>[39m[31m\n
+            [39m[31m<span class="text-white/20">[39m[31m·[39m[31m</span>[39m[31m\n
+            [39m[31m<span class="text-xs">[39m[31m&copy; 2026 ParkEasy. All rights reserved.[39m[31m</span>[39m[31m\n
+        [39m[31m</div>[39m[31m\n
+\n
+        [39m[31m<nav class="flex flex-wrap justify-center items-center gap-x-4 gap-y-1 text-xs">[39m[31m\n
+            [39m[31m<a href="http://localhost:8000/parking-lots" class="hover:text-white transition duration-150">[39m[31mBrowse[39m[31m</a>[39m[31m\n
+            [39m[31m<a href="http://localhost:8000" class="hover:text-white transition duration-150">[39m[31mHome[39m[31m</a>[39m[31m\n
+                            [39m[31m<a href="http://localhost:8000/dashboard" class="hover:text-white transition duration-150">[39m[31mDashboard[39m[31m</a>[39m[31m\n
+                                [39m[31m</nav>[39m[31m\n
+    [39m[31m</div>[39m[31m\n
+[39m[31m</footer>[39m[31m\n
+\n
+    [39m[31m</body>[39m[31m\n
+[39m[31m</html>[39m[39;1m
+
+  To contain: [39;22m[32mOpen verification queue[39m
+
+  at [32mtests\Feature\AdminParkingLotVerificationTest.php[39m:[32m178[39m
+    174▕     ParkingLot::factory()->rejected()->create();
+    175▕ 
+    176▕     $response = $this->actingAs($admin)->get(route('admin.dashboard'));
+    177▕     $response->assertOk()
+  ➜ 178▕         ->assertSee('Open verification queue')
+    179▕         ->assertSeeInOrder([
+    180▕             'Pending',
+    181▕             'Verified',
+    182▕             'Rejected',
+
+
+  [90mTests:[39m    [31;1m1 failed[39;22m[90m,[39m[39m [39m[32;1m12 passed[39;22m[90m (47 assertions)[39m
+  [90mDuration:[39m [39m3.31s[39m
+
+DONE

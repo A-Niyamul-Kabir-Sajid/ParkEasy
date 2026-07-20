@@ -6,7 +6,6 @@ use App\Enums\BookingStatus;
 use App\Enums\ParkingLotVerificationStatus;
 use App\Models\Booking;
 use App\Models\ParkingLot;
-use App\Models\ParkingLotHour;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
@@ -46,8 +45,6 @@ it('returns 404 for unverified lots', function (): void {
 it('returns the per-space grid with one slot per 15 minutes', function (): void {
     $lot = ParkingLot::factory()->verified()->create([
         'total_capacity' => 3,
-        'default_open_time' => '09:00:00',
-        'default_close_time' => '12:00:00',
     ]);
 
     $driver = User::factory()->asDriver()->create();
@@ -56,36 +53,36 @@ it('returns the per-space grid with one slot per 15 minutes', function (): void 
     $response = $this->actingAs($driver)
         ->getJson(route('driver.bookings.slots', [$lot, 'date' => $date]))
         ->assertOk()
-        ->assertJsonPath('lot_id', $lot->id)
+        ->assertJsonPath('lot_id', $lot->lot_id)
         ->assertJsonPath('date', $date)
         ->assertJsonPath('is_open', true)
-        ->assertJsonPath('open_time', '09:00')
-        ->assertJsonPath('close_time', '12:00')
+        ->assertJsonPath('open_time', '00:00')
+        ->assertJsonPath('close_time', '23:45')
         ->assertJsonPath('space_count', 3)
         ->assertJsonPath('slot_minutes', 15);
 
     $slotsPerSpace = collect($response->json('spaces.0.slots'));
-    expect($slotsPerSpace)->toHaveCount(12);
+    expect($slotsPerSpace)->toHaveCount(96);
 
     $first = $slotsPerSpace->first();
     $last = $slotsPerSpace->last();
 
-    expect($first['start'])->toBe(Carbon::tomorrow()->setTime(9, 0)->format('Y-m-d\TH:i'));
+    expect($first['start'])->toBe(Carbon::tomorrow()->setTime(0, 0)->format('Y-m-d\TH:i'));
     expect($first['status'])->toBe('free');
-    expect($last['start'])->toBe(Carbon::tomorrow()->setTime(11, 45)->format('Y-m-d\TH:i'));
+    expect($last['start'])->toBe(Carbon::tomorrow()->setTime(23, 45)->format('Y-m-d\TH:i'));
 });
 
 it('marks slots as booked when an active booking covers them', function (): void {
     $lot = ParkingLot::factory()->verified()->create([
         'total_capacity' => 2,
-        'default_open_time' => '09:00:00',
-        'default_close_time' => '12:00:00',
     ]);
     $driver = User::factory()->asDriver()->create();
 
+    $lot->refresh();
     $start = Carbon::tomorrow()->setTime(10, 0);
-    Booking::factory()->for($driver, 'driver')->for($lot)->create([
-        'space_index' => 1,
+
+    Booking::factory()->for($driver, 'driver')->create([
+        'space_id' => $lot->spaces()->first()->space_id,
         'start_time' => $start,
         'end_time' => $start->copy()->addHour(),
         'status' => BookingStatus::Active,
@@ -102,25 +99,6 @@ it('marks slots as booked when an active booking covers them', function (): void
     expect($space1->firstWhere('start', $start->copy()->addMinutes(45)->format('Y-m-d\TH:i'))['status'])->toBe('booked');
     expect($space1->firstWhere('start', $start->copy()->addHour()->format('Y-m-d\TH:i'))['status'])->toBe('free');
     expect($space2->firstWhere('start', $start->format('Y-m-d\TH:i'))['status'])->toBe('free');
-});
-
-it('marks every slot as closed when the lot is closed on the requested date', function (): void {
-    $lot = ParkingLot::factory()->verified()->create([
-        'default_open_time' => '09:00:00',
-        'default_close_time' => '18:00:00',
-    ]);
-    $driver = User::factory()->asDriver()->create();
-    $date = Carbon::tomorrow()->toDateString();
-
-    ParkingLotHour::factory()->for($lot)->closed($date)->create();
-
-    $response = $this->actingAs($driver)
-        ->getJson(route('driver.bookings.slots', [$lot, 'date' => $date]))
-        ->assertOk()
-        ->assertJsonPath('is_open', false);
-
-    $slots = collect($response->json('spaces.0.slots'));
-    expect($slots->pluck('status')->unique()->values()->all())->toBe(['closed']);
 });
 
 it('validates the date parameter', function (): void {

@@ -33,9 +33,8 @@ class ParkingLotController extends Controller
     public function store(StoreParkingLotRequest $request): RedirectResponse
     {
         $data = $request->validated();
-        $data['owner_id'] = $request->user()->id;
+        $data['owner_id'] = $request->user()->user_id;
         $data['verification_status'] = ParkingLotVerificationStatus::Pending->value;
-        $data['default_space_size'] = $data['default_space_size'] ?? 'standard';
 
         ParkingLot::create($data);
 
@@ -58,18 +57,19 @@ class ParkingLotController extends Controller
         $this->authorize('view', $parking_lot);
 
         $parking_lot->load([
-            'spaces' => fn ($query) => $query->orderBy('space_index'),
+            'spaces' => fn ($query) => $query->orderBy('space_number'),
             'bookings' => fn ($query) => $query->latest('start_time')->limit(50),
         ]);
 
-        $spaceIds = $parking_lot->spaces->pluck('space_index');
+        $spaceIds = $parking_lot->spaces->pluck('space_id');
         $spaceBookings = $parking_lot->bookings()
-            ->whereIn('space_index', $spaceIds)
+            ->with('space')
+            ->whereIn('bookings.space_id', $spaceIds)
             ->where('status', BookingStatus::Active->value)
             ->where('end_time', '>', now())
             ->orderBy('start_time')
             ->get()
-            ->groupBy('space_index');
+            ->groupBy(fn ($b) => $b->space->space_number);
 
         $lot = $parking_lot;
 

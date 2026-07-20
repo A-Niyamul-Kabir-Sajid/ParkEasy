@@ -12,11 +12,6 @@ class ParkingLotAvailabilityService
 {
     /**
      * Compute the available spot count for a single lot.
-     *
-     * Uses the stored `available_spots` column as the fast path and reconciles
-     * with a live count of active bookings whose time window includes `now`.
-     * Returns the lower of the two values, clamped to `[0, total_capacity]`.
-     * Non-verified lots always return `0`.
      */
     public function availableSpotsNow(ParkingLot $lot, ?Carbon $now = null): int
     {
@@ -36,7 +31,7 @@ class ParkingLotAvailabilityService
      * Compute available spots for a collection of lots in a single query.
      *
      * @param  Collection<int, ParkingLot>  $lots
-     * @return Collection<int, int> keyed by lot id
+     * @return Collection<int, int> keyed by lot_id
      */
     public function availableSpotsForMany(Collection $lots, ?Carbon $now = null): Collection
     {
@@ -47,23 +42,23 @@ class ParkingLotAvailabilityService
         $now ??= Carbon::now();
 
         $live = ParkingLot::query()
-            ->whereIn('id', $lots->pluck('id'))
+            ->whereIn('lot_id', $lots->pluck('lot_id'))
             ->withCount([
                 'bookings as active_now' => fn ($query) => $query
-                    ->where('status', BookingStatus::Active->value)
+                    ->where('bookings.status', BookingStatus::Active->value)
                     ->where('start_time', '<=', $now)
                     ->where('end_time', '>=', $now),
             ])
             ->get()
             ->mapWithKeys(fn (ParkingLot $lot): array => [
-                $lot->id => max(0, (int) $lot->total_capacity - (int) $lot->active_now),
+                $lot->lot_id => max(0, (int) $lot->total_capacity - (int) $lot->active_now),
             ]);
 
         return $lots->mapWithKeys(fn (ParkingLot $lot): array => [
-            $lot->id => $lot->verification_status === ParkingLotVerificationStatus::Verified
+            $lot->lot_id => $lot->verification_status === ParkingLotVerificationStatus::Verified
                 ? min(
                     (int) $lot->available_spots,
-                    (int) $live->get($lot->id, (int) $lot->total_capacity),
+                    (int) $live->get($lot->lot_id, (int) $lot->total_capacity),
                     (int) $lot->total_capacity,
                 )
                 : 0,
@@ -76,7 +71,7 @@ class ParkingLotAvailabilityService
     private function activeBookingsCovering(ParkingLot $lot, Carbon $now): int
     {
         return (int) $lot->bookings()
-            ->where('status', BookingStatus::Active->value)
+            ->where('bookings.status', BookingStatus::Active->value)
             ->where('start_time', '<=', $now)
             ->where('end_time', '>=', $now)
             ->count();

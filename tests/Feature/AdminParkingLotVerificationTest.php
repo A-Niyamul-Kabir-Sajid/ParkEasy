@@ -3,6 +3,7 @@
 use App\Enums\ParkingLotVerificationStatus;
 use App\Models\ParkingLot;
 use App\Models\User;
+use App\Models\VerificationRequest;
 use App\Notifications\ParkingLotRejectedNotification;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Notification;
@@ -117,9 +118,14 @@ it('rejects rejection reasons that are too short', function (): void {
 it('surfaces the rejection reason on the recent decisions table', function (): void {
     $admin = User::factory()->asAdmin()->create();
     $owner = User::factory()->asOwner()->create();
-    ParkingLot::factory()->forOwner($owner)->rejected()->create([
+    $lot = ParkingLot::factory()->forOwner($owner)->rejected()->create([
         'name' => 'Corner Garage',
+    ]);
+    VerificationRequest::create([
+        'lot_id' => $lot->lot_id,
+        'status' => 'rejected',
         'rejection_reason' => 'Capacity does not match the photos provided.',
+        'requested_by' => $owner->user_id,
     ]);
 
     $this->actingAs($admin)

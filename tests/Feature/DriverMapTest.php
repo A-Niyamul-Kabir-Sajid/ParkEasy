@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Booking;
 use App\Models\ParkingLot;
 use App\Models\Review;
 use App\Models\User;
@@ -66,14 +67,24 @@ it('exposes averaged rating and review count in the JSON endpoint', function ():
         'total_capacity' => 10,
     ]);
 
+    $lot->refresh();
+    $space = $lot->spaces()->first();
+
+    $bookingA = Booking::factory()->completed()->create([
+        'user_id' => $driver->user_id,
+        'space_id' => $space->space_id,
+    ]);
+    $bookingB = Booking::factory()->completed()->create([
+        'user_id' => $otherDriver->user_id,
+        'space_id' => $space->space_id,
+    ]);
+
     Review::factory()->create([
-        'parking_lot_id' => $lot->id,
-        'driver_id' => $driver->id,
+        'booking_id' => $bookingA->booking_id,
         'rating' => 5,
     ]);
     Review::factory()->create([
-        'parking_lot_id' => $lot->id,
-        'driver_id' => $otherDriver->id,
+        'booking_id' => $bookingB->booking_id,
         'rating' => 3,
     ]);
 
@@ -82,7 +93,7 @@ it('exposes averaged rating and review count in the JSON endpoint', function ():
         ->assertOk()
         ->json('lots');
 
-    $match = collect($payload)->firstWhere('id', $lot->id);
+    $match = collect($payload)->firstWhere('id', $lot->lot_id);
     expect($match)->not->toBeNull();
     expect((float) $match['avg_rating'])->toBe(4.0);
     expect($match['review_count'])->toBe(2);

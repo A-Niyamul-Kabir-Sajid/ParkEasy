@@ -49,7 +49,7 @@ class ParkingLotFactory extends Factory
     public function forOwner(User $owner): static
     {
         return $this->state(fn (): array => [
-            'owner_id' => $owner->id,
+            'owner_id' => $owner->user_id,
         ]);
     }
 }

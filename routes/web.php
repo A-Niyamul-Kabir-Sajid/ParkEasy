@@ -27,6 +27,7 @@ Route::get('/parking-lots', [ParkingLotController::class, 'index'])->name('parki
 Route::get('/parking-lots/{parking_lot}', [ParkingLotController::class, 'show'])->name('parking-lots.show');
 // Public JSON reviews endpoint (used for AJAX "load more" on lot show pages)
 Route::get('/parking-lots/{parking_lot}/reviews', [DriverReviewController::class, 'index'])->name('parking-lots.reviews');
+Route::get('/parking-lots/{parking_lot}/slots', [DriverSlotGridController::class, 'show'])->name('parking-lots.slots');
 
 Route::get('/parking-lots-map/data', [DriverMapController::class, 'data'])->name('parking-lots.map-data');
 
@@ -59,9 +60,6 @@ Route::middleware('auth')->group(function (): void {
         Route::get('/parking-lots/{parking_lot}/spaces/{space}/edit', [LotOwnerParkingSpaceController::class, 'edit'])->name('parking-lots.spaces.edit');
         Route::put('/parking-lots/{parking_lot}/spaces/{space}', [LotOwnerParkingSpaceController::class, 'update'])->name('parking-lots.spaces.update');
         Route::delete('/parking-lots/{parking_lot}/spaces/{space}', [LotOwnerParkingSpaceController::class, 'destroy'])->name('parking-lots.spaces.destroy');
-
-        Route::post('/parking-lots/{parking_lot}/hours', [LotOwnerHoursController::class, 'store'])->name('parking-lots.hours.store');
-        Route::delete('/parking-lots/{parking_lot}/hours/{hour}', [LotOwnerHoursController::class, 'destroy'])->name('parking-lots.hours.destroy');
     });
 
     Route::middleware('role:driver')->prefix('driver')->name('driver.')->group(function (): void {
@@ -73,6 +71,8 @@ Route::middleware('auth')->group(function (): void {
         Route::post('/parking-lots/{parking_lot}/book', [DriverBookingController::class, 'store'])->name('bookings.store');
         Route::get('/parking-lots/{parking_lot}/slots', [DriverSlotGridController::class, 'show'])->name('bookings.slots');
         Route::get('/bookings/{booking}', [DriverBookingController::class, 'show'])->name('bookings.show');
+        Route::get('/bookings/{booking}/pay', [DriverBookingController::class, 'pay'])->name('bookings.pay');
+        Route::post('/bookings/{booking}/pay', [DriverBookingController::class, 'confirmPayment'])->name('bookings.pay.store');
         Route::post('/bookings/{booking}/cancel', [DriverBookingController::class, 'cancel'])->name('bookings.cancel');
 
         Route::get('/parking-lots/{parking_lot}/review', [DriverReviewController::class, 'create'])->name('reviews.create');

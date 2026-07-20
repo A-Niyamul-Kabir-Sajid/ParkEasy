@@ -55,14 +55,19 @@
                         <span class="text-xs text-[#9ca3af]">Bookings are only available to drivers.</span>
                     @endif
                 @else
-                    <form action="{{ route('login') }}" method="GET" class="m-0">
-                        <button
-                            type="submit"
-                            class="btn-primary-custom px-5 py-2.5 text-xs font-bold"
-                        >
-                            <i class="fa-solid fa-square-parking"></i> Book Spot
-                        </button>
-                    </form>
+                    <div class="flex flex-wrap items-center gap-3">
+                        <form action="{{ route('login') }}" method="GET" class="m-0">
+                            <button
+                                type="submit"
+                                class="btn-primary-custom px-5 py-2.5 text-xs font-bold"
+                            >
+                                <i class="fa-solid fa-square-parking"></i> Book Spot
+                            </button>
+                        </form>
+                        <span class="text-xs text-[#9ca3af] font-semibold">
+                            <i class="fa-solid fa-circle-info"></i> Log in to book this spot
+                        </span>
+                    </div>
                 @endauth
             </div>
         </x-slot>
@@ -138,7 +143,20 @@
     </div>
 
     @php
-        $spacesByIndex = $spaces->keyBy('space_index');
+        $spacesByIndex = $spaces->keyBy('space_number');
+        $firstFreeSlot = null;
+        foreach ($slotGrid['spaces'] as $space) {
+            foreach ($space['slots'] as $slot) {
+                if ($slot['status'] === 'free') {
+                    $firstFreeSlot = [
+                        'space_index' => $space['space_index'],
+                        'start' => $slot['start'],
+                        'end' => $slot['end'],
+                    ];
+                    break 2;
+                }
+            }
+        }
     @endphp
     
     <section class="mt-10 rounded-xl border border-white/10 bg-white/5 p-6">
@@ -163,7 +181,7 @@
                 </div>
                 <div class="flex items-center gap-2">
                     <label for="slot-grid-row-count" class="text-[#9ca3af] font-semibold">Rows</label>
-                    <select id="slot-grid-row-count" onchange="setSlotGridRowCount(this.value)" class="rounded border border-white/10 bg-[#0b0f19] px-2.5 py-1 text-white focus:border-[#6366f1] focus:ring-0 text-xs">
+                    <select id="slot-grid-row-count" onchange="setSlotGridRowCount(this.value)" class="rounded border border-white/10 bg-[#0b0f19] px-2.5 py-1 pr-8 text-white appearance-none focus:border-[#6366f1] focus:ring-0 text-xs">
                         <option value="5">5</option>
                         <option value="10" selected>10</option>
                         <option value="20">20</option>
@@ -191,7 +209,7 @@
             </span>
         </div>
 
-        <div id="slot-grid-scroll-container" data-slot-endpoint="{{ route('driver.bookings.slots', $lot) }}" data-store-url-template="{{ route('driver.bookings.store', $lot) }}" class="overflow-x-auto overflow-y-auto mt-4 rounded-lg border border-white/10 bg-[#121824]/40">
+        <div id="slot-grid-scroll-container" data-slot-endpoint="{{ route('parking-lots.slots', $lot) }}" data-store-url-template="{{ route('driver.bookings.store', $lot) }}" class="overflow-x-auto overflow-y-auto mt-4 rounded-lg border border-white/10 bg-[#121824]/40">
             <table id="slot-grid-table" class="border-separate border-spacing-0 text-xs w-full" style="width: max-content;">
                 <thead>
                     <tr>
@@ -203,9 +221,6 @@
                                 {{ \Illuminate\Support\Str::substr($slot['start'], 11, 5) }}
                             </th>
                         @endforeach
-                        <th class="sticky right-0 top-0 z-30 border-white/10 bg-[#121824] px-3 py-3 text-xs font-bold uppercase tracking-wider text-[#9ca3af]" style="width: 144px; min-width: 144px; border-bottom-width: 2px;">
-                            Instant Booking
-                        </th>
                     </tr>
                 </thead>
                 <tbody>
@@ -224,7 +239,7 @@
                             <td class="sticky left-0 z-10 border-r border-white/10 bg-[#121824] px-4 py-3 text-xs font-bold text-white" style="width: 192px; min-width: 192px; border-bottom-width: 1px;">
                                 <div>{{ $space['label'] }}</div>
                                 <div class="mt-1 text-[10px] text-[#9ca3af] font-medium">
-                                    Size: {{ $spaceInfo?->size ?? 'standard' }} · {{ $spaceInfo?->status?->label() ?? 'Open' }}
+                                    Size: {{ ucfirst((string) ($spaceInfo?->size ?? 'standard')) }} · {{ $spaceInfo?->status?->label() ?? 'Open' }}
                                 </div>
                             </td>
 
@@ -239,38 +254,39 @@
                                     @endif
                                 </td>
                             @endforeach
-
-                            <td class="sticky right-0 z-10 border-b border-white/10 bg-[#121824] px-3 py-3 text-center" style="width: 144px; min-width: 144px;">
-                                @if ($firstFree !== null)
-                                    @auth
-                                        @if (auth()->user()->isDriver())
-                                            <button
-                                                type="button"
-                                                class="inline-block ajax-book-btn rounded bg-[#6366f1] hover:bg-[#4f46e5] px-3 py-1.5 text-xs font-bold text-white transition duration-150 cursor-pointer shadow-md"
-                                                data-store-url="{{ route('driver.bookings.store', $lot) }}"
-                                                data-date="{{ $slotGrid['date'] ?? $selectedDate }}"
-                                                data-space-index="{{ $space['space_index'] }}"
-                                                data-start="{{ $firstFree['start'] }}"
-                                                data-end="{{ $firstFree['end'] }}"
-                                            >
-                                                Book
-                                            </button>
-                                        @else
-                                            <span class="inline-block rounded bg-white/5 border border-white/10 px-2.5 py-1 text-[10px] font-semibold text-[#9ca3af]">Not a driver</span>
-                                        @endif
-                                    @else
-                                        <form action="{{ route('login') }}" method="GET" class="m-0">
-                                            <button type="submit" class="inline-block rounded bg-white/5 border border-white/10 px-3 py-1.5 text-xs font-bold text-white hover:bg-white/10">BOOK</button>
-                                        </form>
-                                    @endauth
-                                @else
-                                    <span class="inline-block rounded bg-white/5 border border-white/10 px-2.5 py-1 text-[10px] font-semibold text-[#9ca3af]">Full</span>
-                                @endif
-                            </td>
                         </tr>
                     @endforeach
                 </tbody>
             </table>
+        </div>
+
+        <div class="mt-4 flex justify-end">
+            @if ($firstFreeSlot)
+                @auth
+                    @if (auth()->user()->isDriver())
+                        <button
+                            id="slot-grid-book-button"
+                            type="button"
+                            class="inline-block ajax-book-btn rounded bg-[#6366f1] hover:bg-[#4f46e5] px-4 py-2 text-xs font-bold text-white transition duration-150 shadow-md"
+                            data-create-url="{{ route('driver.bookings.create', $lot) }}"
+                            data-date="{{ $selectedDate }}"
+                            data-space-index="{{ $firstFreeSlot['space_index'] }}"
+                            data-start="{{ $firstFreeSlot['start'] }}"
+                            data-end="{{ $firstFreeSlot['end'] }}"
+                        >
+                            Book first available slot
+                        </button>
+                    @else
+                        <span class="inline-block rounded bg-white/5 border border-white/10 px-4 py-2 text-xs font-bold text-[#9ca3af]">Not a driver</span>
+                    @endif
+                @else
+                    <form action="{{ route('login') }}" method="GET" class="m-0">
+                        <button type="submit" class="inline-block rounded bg-[#6366f1] hover:bg-[#4f46e5] px-4 py-2 text-xs font-bold text-white transition duration-150 shadow-md">Log in to book</button>
+                    </form>
+                @endauth
+            @else
+                <span class="inline-block rounded bg-slate-700 px-4 py-2 text-xs font-bold text-slate-400">No available slots</span>
+            @endif
         </div>
 
         {{-- Minimal booking confirmation modal expected by slot-grid.js --}}
@@ -286,5 +302,37 @@
                 </div>
             </div>
         </div>
+
+        @if ($lot->reviewCount() > 0)
+            <section class="mt-12">
+                <div class="flex items-center gap-3 mb-6">
+                    <h2 class="text-xl font-extrabold text-white">Recent reviews</h2>
+                    <div class="flex items-center gap-1 text-sm text-[#9ca3af]">
+                        <i class="fa-solid fa-star text-amber-400"></i>
+                        <span class="font-bold text-white">{{ number_format((float) $lot->averageRating(), 1) }}</span>
+                        <span>({{ $lot->reviewCount() }} {{ $lot->reviewCount() === 1 ? 'review' : 'reviews' }})</span>
+                    </div>
+                </div>
+
+                <div class="space-y-4">
+                    @foreach ($recentReviews as $review)
+                        <article class="glass-card border border-white/10 p-5">
+                            <div class="flex items-center justify-between mb-2">
+                                <div class="flex items-center gap-1 text-amber-400 text-xs font-bold">
+                                    @for ($i = 1; $i <= 5; $i++)
+                                        <i @class(['fa-solid', 'fa-star' => $i <= $review->rating, 'fa-star-half-stroke' => false, 'fa-regular', 'fa-star' => $i > $review->rating])></i>
+                                    @endfor
+                                </div>
+                                <span class="text-xs text-[#9ca3af]">{{ $review->created_at?->diffForHumans() }}</span>
+                            </div>
+                            @if ($review->comment)
+                                <p class="text-sm text-[#f3f4f6] leading-relaxed mb-3">{{ $review->comment }}</p>
+                            @endif
+                            <p class="text-xs text-[#9ca3af] font-semibold">— {{ $review->driver?->name ?? 'Driver' }}</p>
+                        </article>
+                    @endforeach
+                </div>
+            </section>
+        @endif
     </section>
 </x-layout>

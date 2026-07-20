@@ -13,7 +13,7 @@ class UpdateParkingLotRequest extends FormRequest
         return $this->user() !== null
             && $parkingLot !== null
             && $this->user()->isOwner()
-            && $this->user()->id === $parkingLot->owner_id;
+            && (int) $this->user()->user_id === (int) $parkingLot->owner_id;
     }
 
     /**
@@ -29,9 +29,6 @@ class UpdateParkingLotRequest extends FormRequest
             'hourly_rate' => ['required', 'numeric', 'min:0', 'max:9999.99'],
             'total_capacity' => ['required', 'integer', 'min:1', 'max:10000'],
             'available_spots' => ['required', 'integer', 'min:0'],
-            'default_space_size' => ['nullable', 'string', 'in:standard,compact,large,oversize'],
-            'default_open_time' => ['nullable', 'date_format:H:i'],
-            'default_close_time' => ['nullable', 'date_format:H:i', 'after:default_open_time'],
         ];
     }
 

@@ -16,7 +16,7 @@ it('blocks guests from the review form', function (): void {
 
     $this->get(route('driver.reviews.create', $lot))->assertRedirect(route('login'));
     $this->post(route('driver.reviews.store', $lot), [
-        'parking_lot_id' => $lot->id,
+        'parking_lot_id' => $lot->lot_id,
         'rating' => 5,
     ])->assertRedirect(route('login'));
 });
@@ -60,8 +60,8 @@ it('forbids a driver with no completed booking at the lot from reviewing', funct
         ->assertForbidden();
 
     Booking::factory()->create([
-        'driver_id' => $driver->id,
-        'parking_lot_id' => $lot->id,
+        'user_id' => $driver->user_id,
+        'space_id' => $lot->spaces()->first()->space_id,
         'status' => BookingStatus::Active,
     ]);
 
@@ -75,8 +75,8 @@ it('forbids a driver from reviewing their own lot', function (): void {
     $lot = ParkingLot::factory()->forOwner($owner)->verified()->create();
 
     Booking::factory()->completed()->create([
-        'driver_id' => $owner->id,
-        'parking_lot_id' => $lot->id,
+        'user_id' => $owner->user_id,
+        'space_id' => $lot->spaces()->first()->space_id,
     ]);
 
     $this->actingAs($owner)
@@ -85,7 +85,7 @@ it('forbids a driver from reviewing their own lot', function (): void {
 
     $this->actingAs($owner)
         ->post(route('driver.reviews.store', $lot), [
-            'parking_lot_id' => $lot->id,
+            'parking_lot_id' => $lot->lot_id,
             'rating' => 5,
         ])
         ->assertForbidden();
@@ -96,8 +96,8 @@ it('renders the review form for a driver who completed a booking', function (): 
     $lot = ParkingLot::factory()->verified()->create(['name' => 'Reviewable Lot']);
 
     Booking::factory()->completed()->create([
-        'driver_id' => $driver->id,
-        'parking_lot_id' => $lot->id,
+        'user_id' => $driver->user_id,
+        'space_id' => $lot->spaces()->first()->space_id,
     ]);
 
     $this->actingAs($driver)
@@ -112,19 +112,21 @@ it('creates a review and shows it on the public lot page', function (): void {
     $lot = ParkingLot::factory()->verified()->create(['name' => 'Prime Spot']);
 
     Booking::factory()->completed()->create([
-        'driver_id' => $driver->id,
-        'parking_lot_id' => $lot->id,
+        'user_id' => $driver->user_id,
+        'space_id' => $lot->spaces()->first()->space_id,
     ]);
 
     $this->actingAs($driver)
         ->post(route('driver.reviews.store', $lot), [
-            'parking_lot_id' => $lot->id,
+            'parking_lot_id' => $lot->lot_id,
             'rating' => 5,
             'comment' => 'Excellent service and easy access.',
         ])
         ->assertRedirect(route('parking-lots.show', $lot));
 
-    $review = Review::query()->where('driver_id', $driver->id)->first();
+    $review = Review::query()->whereHas('booking', function ($q) use ($driver) {
+        $q->where('user_id', $driver->user_id);
+    })->first();
 
     expect($review)->not->toBeNull();
     expect((int) $review->rating)->toBe(5);
@@ -144,14 +146,21 @@ it('computes the average rating and review count across multiple reviews', funct
     $driverB = User::factory()->asDriver()->create();
     $lot = ParkingLot::factory()->verified()->create();
 
+    $bookingA = Booking::factory()->completed()->create([
+        'user_id' => $driverA->user_id,
+        'space_id' => $lot->spaces()->first()->space_id,
+    ]);
+    $bookingB = Booking::factory()->completed()->create([
+        'user_id' => $driverB->user_id,
+        'space_id' => $lot->spaces()->first()->space_id,
+    ]);
+
     Review::factory()->create([
-        'driver_id' => $driverA->id,
-        'parking_lot_id' => $lot->id,
+        'booking_id' => $bookingA->booking_id,
         'rating' => 5,
     ]);
     Review::factory()->create([
-        'driver_id' => $driverB->id,
-        'parking_lot_id' => $lot->id,
+        'booking_id' => $bookingB->booking_id,
         'rating' => 3,
     ]);
 
@@ -165,14 +174,13 @@ it('forbids a driver from submitting a second review for the same lot', function
     $driver = User::factory()->asDriver()->create();
     $lot = ParkingLot::factory()->verified()->create();
 
-    Booking::factory()->completed()->create([
-        'driver_id' => $driver->id,
-        'parking_lot_id' => $lot->id,
+    $booking = Booking::factory()->completed()->create([
+        'user_id' => $driver->user_id,
+        'space_id' => $lot->spaces()->first()->space_id,
     ]);
 
     Review::factory()->create([
-        'driver_id' => $driver->id,
-        'parking_lot_id' => $lot->id,
+        'booking_id' => $booking->booking_id,
         'rating' => 4,
     ]);
 
@@ -183,13 +191,15 @@ it('forbids a driver from submitting a second review for the same lot', function
     $this->actingAs($driver)
         ->from(route('driver.reviews.create', $lot))
         ->post(route('driver.reviews.store', $lot), [
-            'parking_lot_id' => $lot->id,
+            'parking_lot_id' => $lot->lot_id,
             'rating' => 5,
             'comment' => 'Trying again',
         ])
         ->assertSessionHasErrors('parking_lot_id');
 
-    expect(Review::query()->where('driver_id', $driver->id)->count())->toBe(1);
+    expect(Review::query()->whereHas('booking', function ($q) use ($driver) {
+        $q->where('user_id', $driver->user_id);
+    })->count())->toBe(1);
 });
 
 it('validates the rating range', function (): void {
@@ -197,14 +207,14 @@ it('validates the rating range', function (): void {
     $lot = ParkingLot::factory()->verified()->create();
 
     Booking::factory()->completed()->create([
-        'driver_id' => $driver->id,
-        'parking_lot_id' => $lot->id,
+        'user_id' => $driver->user_id,
+        'space_id' => $lot->spaces()->first()->space_id,
     ]);
 
     $this->actingAs($driver)
         ->from(route('driver.reviews.create', $lot))
         ->post(route('driver.reviews.store', $lot), [
-            'parking_lot_id' => $lot->id,
+            'parking_lot_id' => $lot->lot_id,
             'rating' => 9,
         ])
         ->assertSessionHasErrors('rating');
@@ -212,7 +222,7 @@ it('validates the rating range', function (): void {
     $this->actingAs($driver)
         ->from(route('driver.reviews.create', $lot))
         ->post(route('driver.reviews.store', $lot), [
-            'parking_lot_id' => $lot->id,
+            'parking_lot_id' => $lot->lot_id,
             'rating' => 0,
         ])
         ->assertSessionHasErrors('rating');
@@ -227,7 +237,7 @@ it('rejects a review when the driver has not completed a booking', function (): 
     $this->actingAs($driver)
         ->from(route('driver.reviews.create', $lot))
         ->post(route('driver.reviews.store', $lot), [
-            'parking_lot_id' => $lot->id,
+            'parking_lot_id' => $lot->lot_id,
             'rating' => 4,
             'comment' => 'Should not be saved.',
         ])
@@ -240,8 +250,8 @@ it('does not show the review CTA on the booking show page when the booking is no
     $driver = User::factory()->asDriver()->create();
     $lot = ParkingLot::factory()->verified()->create();
     $booking = Booking::factory()->create([
-        'driver_id' => $driver->id,
-        'parking_lot_id' => $lot->id,
+        'user_id' => $driver->user_id,
+        'space_id' => $lot->spaces()->first()->space_id,
         'start_time' => Carbon::now()->addHours(2),
         'end_time' => Carbon::now()->addHours(4),
         'status' => BookingStatus::Active,
@@ -257,8 +267,8 @@ it('shows the review CTA on the booking show page when the booking is completed'
     $driver = User::factory()->asDriver()->create();
     $lot = ParkingLot::factory()->verified()->create();
     $booking = Booking::factory()->completed()->create([
-        'driver_id' => $driver->id,
-        'parking_lot_id' => $lot->id,
+        'user_id' => $driver->user_id,
+        'space_id' => $lot->spaces()->first()->space_id,
     ]);
 
     $this->actingAs($driver)
@@ -272,13 +282,12 @@ it('hides the review CTA once the driver has already reviewed the lot', function
     $driver = User::factory()->asDriver()->create();
     $lot = ParkingLot::factory()->verified()->create();
     $booking = Booking::factory()->completed()->create([
-        'driver_id' => $driver->id,
-        'parking_lot_id' => $lot->id,
+        'user_id' => $driver->user_id,
+        'space_id' => $lot->spaces()->first()->space_id,
     ]);
 
     Review::factory()->create([
-        'driver_id' => $driver->id,
-        'parking_lot_id' => $lot->id,
+        'booking_id' => $booking->booking_id,
         'rating' => 5,
     ]);
 
@@ -292,9 +301,13 @@ it('displays the average rating on the public browse page', function (): void {
     $driver = User::factory()->asDriver()->create();
     $lot = ParkingLot::factory()->verified()->create(['name' => 'Browse Favorite']);
 
+    $booking = Booking::factory()->completed()->create([
+        'user_id' => $driver->user_id,
+        'space_id' => $lot->spaces()->first()->space_id,
+    ]);
+
     Review::factory()->create([
-        'driver_id' => $driver->id,
-        'parking_lot_id' => $lot->id,
+        'booking_id' => $booking->booking_id,
         'rating' => 4,
     ]);
 

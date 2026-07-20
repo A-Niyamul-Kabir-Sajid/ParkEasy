@@ -2,9 +2,11 @@
 
 namespace App\Http\Controllers\Driver;
 
+use App\Enums\BookingStatus;
 use App\Enums\ParkingLotVerificationStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Review\StoreReviewRequest;
+use App\Models\Booking;
 use App\Models\ParkingLot;
 use App\Models\Review;
 use Illuminate\Contracts\View\View;
@@ -32,9 +34,18 @@ class ReviewController extends Controller
 
         $validated = $request->validated();
 
+        // Find the completed booking of this driver at this lot that doesn't have a review yet
+        $booking = Booking::query()
+            ->where('user_id', $request->user()->user_id)
+            ->whereHas('space', function ($q) use ($parking_lot) {
+                $q->where('lot_id', $parking_lot->lot_id);
+            })
+            ->where('status', BookingStatus::Completed->value)
+            ->whereDoesntHave('review')
+            ->firstOrFail();
+
         Review::query()->create([
-            'driver_id' => $request->user()->id,
-            'parking_lot_id' => $parking_lot->id,
+            'booking_id' => $booking->booking_id,
             'rating' => (int) $validated['rating'],
             'comment' => $validated['comment'] ?? null,
         ]);
@@ -56,7 +67,7 @@ class ReviewController extends Controller
 
         $data = $paginator->map(function ($r) {
             return [
-                'id' => $r->id,
+                'id' => $r->review_id,
                 'driver' => $r->driver?->name ?? 'Anonymous',
                 'rating' => $r->rating,
                 'comment' => $r->comment,

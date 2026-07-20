@@ -12,11 +12,13 @@ class BookingController extends Controller
 {
     public function index(Request $request, ParkingLot $parking_lot): View
     {
-        abort_unless($parking_lot->owner_id === $request->user()->id, 403);
+        abort_unless((int) $parking_lot->owner_id === (int) $request->user()->user_id, 403);
 
         $bookings = Booking::query()
             ->with('driver')
-            ->where('parking_lot_id', $parking_lot->id)
+            ->whereHas('space', function ($q) use ($parking_lot) {
+                $q->where('lot_id', $parking_lot->lot_id);
+            })
             ->latest('start_time')
             ->paginate(15);
 

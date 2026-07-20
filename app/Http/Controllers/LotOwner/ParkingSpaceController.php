@@ -17,7 +17,7 @@ class ParkingSpaceController extends Controller
     {
         $this->authorize('update', $parking_lot);
 
-        abort_unless((int) $space->parking_lot_id === (int) $parking_lot->id, 404);
+        abort_unless((int) $space->lot_id === (int) $parking_lot->lot_id, 404);
 
         $lot = $parking_lot;
 
@@ -28,12 +28,11 @@ class ParkingSpaceController extends Controller
     {
         $this->authorize('update', $parking_lot);
 
-        abort_unless((int) $space->parking_lot_id === (int) $parking_lot->id, 404);
+        abort_unless((int) $space->lot_id === (int) $parking_lot->lot_id, 404);
 
         $bookings = Booking::query()
             ->with('driver')
-            ->where('parking_lot_id', $parking_lot->id)
-            ->where('space_index', $space->space_index)
+            ->where('space_id', $space->space_id)
             ->latest('start_time')
             ->paginate(15);
 
@@ -47,40 +46,38 @@ class ParkingSpaceController extends Controller
     public function update(UpdateParkingSpaceRequest $request, ParkingLot $parking_lot, ParkingSpace $space): RedirectResponse
     {
         $this->authorize('update', $parking_lot);
-        abort_unless((int) $space->parking_lot_id === (int) $parking_lot->id, 404);
+        abort_unless((int) $space->lot_id === (int) $parking_lot->lot_id, 404);
 
         $space->update([
-            'size' => $request->validated('size'),
             'status' => (int) $request->validated('status'),
         ]);
 
         return redirect()
             ->route('owner.parking-lots.show', $parking_lot)
-            ->with('status', "Space #{$space->space_index} updated.");
+            ->with('status', "Space #{$space->space_number} updated.");
     }
 
     public function destroy(ParkingLot $parking_lot, ParkingSpace $space): RedirectResponse
     {
         $this->authorize('update', $parking_lot);
-        abort_unless((int) $space->parking_lot_id === (int) $parking_lot->id, 404);
+        abort_unless((int) $space->lot_id === (int) $parking_lot->lot_id, 404);
 
         $hasActiveBookings = Booking::query()
-            ->where('parking_lot_id', $parking_lot->id)
-            ->where('space_index', $space->space_index)
+            ->where('space_id', $space->space_id)
             ->where('status', BookingStatus::Active->value)
             ->exists();
 
         if ($hasActiveBookings) {
             return redirect()
                 ->route('owner.parking-lots.show', $parking_lot)
-                ->with('status', "Space #{$space->space_index} has active bookings and cannot be deleted.");
+                ->with('status', "Space #{$space->space_number} has active bookings and cannot be deleted.");
         }
 
-        $index = $space->space_index;
+        $number = $space->space_number;
         $space->delete();
 
         return redirect()
             ->route('owner.parking-lots.show', $parking_lot)
-            ->with('status', "Space #{$index} deleted.");
+            ->with('status', "Space #{$number} deleted.");
     }
 }

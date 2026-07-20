@@ -13,7 +13,7 @@ class UpdateParkingSpaceRequest extends FormRequest
         return $this->user() !== null
             && $parkingLot !== null
             && $this->user()->isOwner()
-            && (int) $this->user()->id === (int) $parkingLot->owner_id;
+            && (int) $this->user()->user_id === (int) $parkingLot->owner_id;
     }
 
     /**
@@ -22,7 +22,6 @@ class UpdateParkingSpaceRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'size' => ['required', 'string', 'in:compact,standard,large,oversize'],
             'status' => ['required', 'integer', 'in:10,20'],
         ];
     }

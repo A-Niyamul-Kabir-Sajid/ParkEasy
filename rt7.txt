@@ -1,0 +1,19 @@
+
+  [44;1m INFO [49;22m Available tests:
+
+ - P\Tests\Feature\ReviewTest::__pest_evaluable_it_blocks_guests_from_the_review_form
+ - P\Tests\Feature\ReviewTest::__pest_evaluable_it_blocks_owners_and_admins_from_creating_a_review
+ - P\Tests\Feature\ReviewTest::__pest_evaluable_it_returns_404_when_a_driver_tries_to_review_an_unverified_lot
+ - P\Tests\Feature\ReviewTest::__pest_evaluable_it_forbids_a_driver_with_no_completed_booking_at_the_lot_from_reviewing
+ - P\Tests\Feature\ReviewTest::__pest_evaluable_it_forbids_a_driver_from_reviewing_their_own_lot
+ - P\Tests\Feature\ReviewTest::__pest_evaluable_it_renders_the_review_form_for_a_driver_who_completed_a_booking
+ - P\Tests\Feature\ReviewTest::__pest_evaluable_it_creates_a_review_and_shows_it_on_the_public_lot_page
+ - P\Tests\Feature\ReviewTest::__pest_evaluable_it_computes_the_average_rating_and_review_count_across_multiple_reviews
+ - P\Tests\Feature\ReviewTest::__pest_evaluable_it_forbids_a_driver_from_submitting_a_second_review_for_the_same_lot
+ - P\Tests\Feature\ReviewTest::__pest_evaluable_it_validates_the_rating_range
+ - P\Tests\Feature\ReviewTest::__pest_evaluable_it_rejects_a_review_when_the_driver_has_not_completed_a_booking
+ - P\Tests\Feature\ReviewTest::__pest_evaluable_it_does_not_show_the_review_CTA_on_the_booking_show_page_when_the_booking_is_not_completed
+ - P\Tests\Feature\ReviewTest::__pest_evaluable_it_shows_the_review_CTA_on_the_booking_show_page_when_the_booking_is_completed
+ - P\Tests\Feature\ReviewTest::__pest_evaluable_it_hides_the_review_CTA_once_the_driver_has_already_reviewed_the_lot
+ - P\Tests\Feature\ReviewTest::__pest_evaluable_it_displays_the_average_rating_on_the_public_browse_page
+ - P\Tests\Feature\ReviewTest::__pest_evaluable_it_omits_the_rating_block_when_the_lot_has_no_reviews.

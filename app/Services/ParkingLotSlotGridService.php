@@ -10,11 +10,6 @@ use Illuminate\Support\Carbon;
 
 /**
  * Shared slot-grid computation for a parking lot on a given date.
- *
- * Returns rows of [start, end, status] per 15-minute slot for every space,
- * where `status` is one of: free, booked, closed, past. This shape is used by
- * the JSON `driver.bookings.slots` endpoint and by the public lot show page
- * so the same data drives both UIs.
  */
 class ParkingLotSlotGridService
 {
@@ -39,36 +34,30 @@ class ParkingLotSlotGridService
     public function buildForDate(ParkingLot $parking_lot, CarbonInterface $date): array
     {
         $now = Carbon::now();
-        $window = $parking_lot->operatingWindowFor($date);
-        $isOpen = $parking_lot->isOpenOn($date);
-
-        $openTime = $parking_lot->default_open_time instanceof CarbonInterface
-            ? $parking_lot->default_open_time->format('H:i:s')
-            : (string) $parking_lot->default_open_time;
-        $closeTime = $parking_lot->default_close_time instanceof CarbonInterface
-            ? $parking_lot->default_close_time->format('H:i:s')
-            : (string) $parking_lot->default_close_time;
-        $open = $date->copy()->startOfDay()->setTimeFromTimeString($openTime);
-        $close = $date->copy()->startOfDay()->setTimeFromTimeString($closeTime);
+        $open = $date->copy()->startOfDay();
+        $close = $date->copy()->endOfDay();
 
         $slots = $this->generateSlots($open, $close);
 
+        $spacesList = $parking_lot->spaces()->orderBy('space_number')->get();
+        $spaceIds = $spacesList->pluck('space_id')->all();
+        $spaceIdToNumber = $spacesList->pluck('space_number', 'space_id')->all();
+
         $bookings = Booking::query()
-            ->where('parking_lot_id', $parking_lot->id)
+            ->whereIn('space_id', $spaceIds)
             ->where('status', BookingStatus::Active->value)
             ->where('start_time', '<', $close)
             ->where('end_time', '>', $open)
-            ->get(['id', 'space_index', 'start_time', 'end_time']);
+            ->get(['booking_id', 'space_id', 'start_time', 'end_time']);
 
         $bySpace = [];
-        $spaceCount = $parking_lot->spaceCount();
-        for ($i = 1; $i <= $spaceCount; $i++) {
-            $bySpace[$i] = [];
+        foreach ($spacesList as $space) {
+            $bySpace[$space->space_number] = [];
         }
 
         foreach ($bookings as $booking) {
-            $space = (int) $booking->space_index;
-            if ($space < 1 || $space > $spaceCount) {
+            $spaceNumber = $spaceIdToNumber[$booking->space_id] ?? null;
+            if ($spaceNumber === null) {
                 continue;
             }
 
@@ -76,16 +65,17 @@ class ParkingLotSlotGridService
             $end = $booking->end_time->copy();
             while ($cursor->lt($end)) {
                 $key = $cursor->format('Y-m-d\TH:i:s');
-                $bySpace[$space][$key] = 'booked';
+                $bySpace[$spaceNumber][$key] = 'booked';
                 $cursor->addMinutes(self::SLOT_MINUTES);
             }
         }
 
         $spaces = [];
-        for ($i = 1; $i <= $spaceCount; $i++) {
+        foreach ($spacesList as $space) {
+            $spaceNumber = $space->space_number;
             $row = [
-                'space_index' => $i,
-                'label' => 'Parking No '.str_pad((string) $i, 2, '0', STR_PAD_LEFT),
+                'space_index' => $spaceNumber,
+                'label' => 'Parking No ' . str_pad((string) $spaceNumber, 2, '0', STR_PAD_LEFT),
                 'slots' => [],
             ];
 
@@ -93,9 +83,9 @@ class ParkingLotSlotGridService
                 [$slotStart, $slotEnd] = $slot;
                 $key = $slotStart->format('Y-m-d\TH:i:s');
 
-                $status = $bySpace[$i][$key] ?? 'free';
-                if ($status === 'free' && (! $isOpen || $slotStart->lt($now))) {
-                    $status = $slotStart->lt($now) ? 'past' : 'closed';
+                $status = $bySpace[$spaceNumber][$key] ?? 'free';
+                if ($status === 'free' && $slotStart->lt($now)) {
+                    $status = 'past';
                 }
 
                 $row['slots'][] = [
@@ -109,12 +99,12 @@ class ParkingLotSlotGridService
         }
 
         return [
-            'lot_id' => $parking_lot->id,
+            'lot_id' => $parking_lot->lot_id,
             'date' => $date->toDateString(),
-            'is_open' => $isOpen,
-            'open_time' => $isOpen && $window !== null ? $window[0]->format('H:i') : null,
-            'close_time' => $isOpen && $window !== null ? $window[1]->format('H:i') : null,
-            'space_count' => $spaceCount,
+            'is_open' => true,
+            'open_time' => '00:00',
+            'close_time' => '23:45',
+            'space_count' => count($spacesList),
             'slot_minutes' => self::SLOT_MINUTES,
             'spaces' => $spaces,
         ];

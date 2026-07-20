@@ -5,6 +5,11 @@
         </a>
     </div>
 
+    <h1 class="text-2xl font-bold text-white mb-6">
+        Book a spot
+        <span class="text-[#9ca3af] font-normal text-base">at {{ $parkingLot->name }}</span>
+    </h1>
+
     <x-parking-lot-summary :lot="$parkingLot">
         <x-slot name="details">
             <div class="mt-4 text-xs text-[#9ca3af] space-y-1.5">

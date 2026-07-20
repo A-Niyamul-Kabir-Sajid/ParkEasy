@@ -1,0 +1,11 @@
+
+  [44;1m INFO [49;22m Available tests:
+
+ - P\Tests\Feature\DatabaseSeederTest::__pest_evaluable_it_seeds_one_admin__two_owners__and_three_drivers_with_deterministic_accounts
+ - P\Tests\Feature\DatabaseSeederTest::__pest_evaluable_it_seeds_at_least_one_verified_lot_per_curated_owner
+ - P\Tests\Feature\DatabaseSeederTest::__pest_evaluable_it_creates_a_completed_booking_and_a_5_star_review_for_the_primary_driver
+ - P\Tests\Feature\DatabaseSeederTest::__pest_evaluable_it_creates_an_active_future_booking_for_the_upcoming_driver
+ - P\Tests\Feature\DatabaseSeederTest::__pest_evaluable_it_is_idempotent_for_curated_accounts_and_can_be_re_run_to_add_another_wave_of_bulk_data
+ - P\Tests\Feature\DatabaseSeederTest::__pest_evaluable_it_seeds_Bangladesh_only_lots_whose_coordinates_stay_inside_the_country_bounding_box
+ - P\Tests\Feature\DatabaseSeederTest::__pest_evaluable_it_produces_available__spots_counts_that_are_internally_consistent_for_verified_lots.
+DONE

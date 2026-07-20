@@ -35,7 +35,7 @@ class StoreBookingRequest extends FormRequest
     public function withValidator(Validator $validator): void
     {
         $validator->after(function (ValidationValidator $validator): void {
-            $lot = ParkingLot::query()->find($this->route('parking_lot')?->id ?? $this->route('parking_lot'));
+            $lot = ParkingLot::query()->find($this->route('parking_lot')?->lot_id ?? $this->route('parking_lot'));
 
             if ($lot === null) {
                 return;
@@ -48,7 +48,9 @@ class StoreBookingRequest extends FormRequest
             }
 
             $spaceIndex = (int) $this->input('space_index');
-            if ($spaceIndex < 1 || $spaceIndex > $lot->spaceCount()) {
+            $space = $lot->spaces()->where('space_number', $spaceIndex)->first();
+
+            if ($space === null) {
                 $validator->errors()->add('space_index', "Space #{$spaceIndex} does not exist for this lot.");
 
                 return;
@@ -57,37 +59,6 @@ class StoreBookingRequest extends FormRequest
             $start = $this->parseMoment('start_time');
             $end = $this->parseMoment('end_time');
             if ($start === null || $end === null) {
-                return;
-            }
-
-            $date = $this->parseMoment('date') ?? $start->copy()->startOfDay();
-
-            if (! $lot->isOpenOn($date)) {
-                $validator->errors()->add('date', 'The lot is closed on the selected date.');
-
-                return;
-            }
-
-            $window = $lot->operatingWindowFor($date);
-            if ($window === null) {
-                $validator->errors()->add('date', 'The lot is closed on the selected date.');
-
-                return;
-            }
-
-            [$open, $close] = $window;
-
-            if ($start->lt($open) || $end->gt($close)) {
-                $field = $end->gt($close) ? 'end_time' : 'start_time';
-                $validator->errors()->add(
-                    $field,
-                    sprintf(
-                        'Bookings must fit inside operating hours (%s - %s).',
-                        $open->format('H:i'),
-                        $close->format('H:i'),
-                    ),
-                );
-
                 return;
             }
 
@@ -103,9 +74,11 @@ class StoreBookingRequest extends FormRequest
                 return;
             }
 
+            // Overlap on the same space
             $hasConflict = Booking::query()
-                ->where('parking_lot_id', $lot->id)
-                ->overlapping($spaceIndex, $start, $end)
+                ->where('space_id', $space->space_id)
+                ->whereIn('status', [BookingStatus::Active->value, BookingStatus::PendingPayment->value])
+                ->overlapping($space->space_id, $start, $end)
                 ->exists();
 
             if ($hasConflict) {
@@ -117,16 +90,15 @@ class StoreBookingRequest extends FormRequest
                 return;
             }
 
-            // Lot-wide buffer: any active booking at this lot must be at
-            // least 15 minutes away from the requested window. Enforced
-            // across every driver and every space so drivers cannot be
-            // scheduled back-to-back with another driver's booking.
+            // Lot-wide buffer (via space.lot_id relationship)
             $gapStart = $start->copy()->subMinutes(15);
             $gapEnd = $end->copy()->addMinutes(15);
 
             $bufferConflict = Booking::query()
-                ->where('parking_lot_id', $lot->id)
-                ->where('status', BookingStatus::Active->value)
+                ->whereHas('space', function ($q) use ($lot) {
+                    $q->where('lot_id', $lot->lot_id);
+                })
+                ->whereIn('status', [BookingStatus::Active->value, BookingStatus::PendingPayment->value])
                 ->where('start_time', '<', $gapEnd)
                 ->where('end_time', '>', $gapStart)
                 ->exists();

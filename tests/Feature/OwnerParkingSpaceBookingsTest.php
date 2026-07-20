@@ -10,13 +10,18 @@ use Illuminate\Support\Carbon;
 
 uses(RefreshDatabase::class);
 
+function ownerSpaceBookingSpace(ParkingLot $lot, int $index = 1): ParkingSpace
+{
+    return $lot->spaces()->where('space_number', $index)->firstOrFail();
+}
+
 it('blocks guests from the per-space bookings page', function (): void {
     $lot = ParkingLot::factory()->create();
-    ParkingSpace::factory()->forLot($lot)->create(['space_index' => 1]);
+    $space = ownerSpaceBookingSpace($lot);
 
     $this->get(route('owner.parking-lots.spaces.bookings', [
         'parking_lot' => $lot,
-        'space' => $lot->spaces()->first(),
+        'space' => $space,
     ]))->assertRedirect(route('login'));
 });
 
@@ -24,7 +29,7 @@ it('blocks drivers from the per-space bookings page', function (): void {
     $owner = User::factory()->asOwner()->create();
     $driver = User::factory()->asDriver()->create();
     $lot = ParkingLot::factory()->forOwner($owner)->create();
-    $space = ParkingSpace::factory()->forLot($lot)->create(['space_index' => 1]);
+    $space = ownerSpaceBookingSpace($lot);
 
     $this->actingAs($driver)
         ->get(route('owner.parking-lots.spaces.bookings', [
@@ -38,7 +43,7 @@ it('blocks another owner from viewing a space on a lot they do not own', functio
     $owner = User::factory()->asOwner()->create();
     $otherOwner = User::factory()->asOwner()->create();
     $lot = ParkingLot::factory()->forOwner($otherOwner)->create();
-    $space = ParkingSpace::factory()->forLot($lot)->create(['space_index' => 1]);
+    $space = ownerSpaceBookingSpace($lot);
 
     $this->actingAs($owner)
         ->get(route('owner.parking-lots.spaces.bookings', [
@@ -52,7 +57,7 @@ it('returns 403 when the space belongs to a different lot the owner does not own
     $owner = User::factory()->asOwner()->create();
     $ownLot = ParkingLot::factory()->forOwner($owner)->create();
     $otherLot = ParkingLot::factory()->create();
-    $ownSpace = ParkingSpace::factory()->forLot($ownLot)->create(['space_index' => 1]);
+    $ownSpace = ownerSpaceBookingSpace($ownLot);
 
     $this->actingAs($owner)
         ->get(route('owner.parking-lots.spaces.bookings', [
@@ -79,10 +84,7 @@ it('renders the per-space bookings page for the owner', function (): void {
     $lot = ParkingLot::factory()->forOwner($owner)->create([
         'name' => 'KUET Lot',
     ]);
-    $space = ParkingSpace::factory()->forLot($lot)->create([
-        'space_index' => 2,
-        'size' => 'compact',
-    ]);
+    $space = ownerSpaceBookingSpace($lot, 2);
 
     $this->actingAs($owner)
         ->get(route('owner.parking-lots.spaces.bookings', [
@@ -100,40 +102,43 @@ it('renders the per-space bookings page for the owner', function (): void {
 it('only lists bookings for the requested space_index', function (): void {
     $owner = User::factory()->asOwner()->create();
     $lot = ParkingLot::factory()->forOwner($owner)->create();
-    $space = ParkingSpace::factory()->forLot($lot)->create(['space_index' => 1]);
+    $space1 = ownerSpaceBookingSpace($lot, 1);
+    $space2 = ownerSpaceBookingSpace($lot, 2);
 
     $start = Carbon::now()->addDays(2)->startOfHour()->setMinute(0)->setSecond(0);
     $end = $start->copy()->addHour();
 
     Booking::factory()->create([
-        'parking_lot_id' => $lot->id,
-        'space_index' => 1,
+        'space_id' => $space1->space_id,
+        'booking_date' => $start->toDateString(),
         'start_time' => $start->copy(),
         'end_time' => $end->copy(),
+        'total_fee' => 50.00,
     ]);
     Booking::factory()->create([
-        'parking_lot_id' => $lot->id,
-        'space_index' => 2,
+        'space_id' => $space2->space_id,
+        'booking_date' => $start->toDateString(),
         'start_time' => $start->copy(),
         'end_time' => $end->copy(),
+        'total_fee' => 50.00,
     ]);
 
     $this->actingAs($owner)
         ->get(route('owner.parking-lots.spaces.bookings', [
             'parking_lot' => $lot,
-            'space' => $space,
+            'space' => $space1,
         ]))
         ->assertOk()
         ->assertViewHas('bookings', function ($bookings): bool {
             return $bookings->count() === 1
-                && (int) $bookings->first()->space_index === 1;
+                && (int) $bookings->first()->space->space_number === 1;
         });
 });
 
 it('shows an empty state when the space has no bookings', function (): void {
     $owner = User::factory()->asOwner()->create();
     $lot = ParkingLot::factory()->forOwner($owner)->create();
-    $space = ParkingSpace::factory()->forLot($lot)->create(['space_index' => 1]);
+    $space = ownerSpaceBookingSpace($lot);
 
     $this->actingAs($owner)
         ->get(route('owner.parking-lots.spaces.bookings', [
@@ -141,17 +146,16 @@ it('shows an empty state when the space has no bookings', function (): void {
             'space' => $space,
         ]))
         ->assertOk()
-        ->assertSee('No bookings yet for space #1');
+        ->assertSee('No bookings logged yet for space #1');
 });
 
 it('blocks deleting a space that has an active booking', function (): void {
     $owner = User::factory()->asOwner()->create();
     $lot = ParkingLot::factory()->forOwner($owner)->create();
-    $space = ParkingSpace::factory()->forLot($lot)->create(['space_index' => 1]);
+    $space = ownerSpaceBookingSpace($lot);
 
     Booking::factory()->create([
-        'parking_lot_id' => $lot->id,
-        'space_index' => $space->space_index,
+        'space_id' => $space->space_id,
         'status' => BookingStatus::Active->value,
     ]);
 
@@ -161,19 +165,17 @@ it('blocks deleting a space that has an active booking', function (): void {
             'space' => $space,
         ]))
         ->assertRedirect(route('owner.parking-lots.show', $lot))
-        ->assertSessionHas('status', "Space #{$space->space_index} has active bookings and cannot be deleted.");
-
-    expect(ParkingSpace::query()->whereKey($space->id)->exists())->toBeTrue();
+        ->assertSessionHas('status', "Space #{$space->space_number} has active bookings and cannot be deleted.");
+    expect(ParkingSpace::query()->whereKey($space->space_id)->exists())->toBeTrue();
 });
 
 it('allows deleting a space whose bookings are all cancelled', function (): void {
     $owner = User::factory()->asOwner()->create();
     $lot = ParkingLot::factory()->forOwner($owner)->create();
-    $space = ParkingSpace::factory()->forLot($lot)->create(['space_index' => 1]);
+    $space = ownerSpaceBookingSpace($lot);
 
     Booking::factory()->cancelled()->create([
-        'parking_lot_id' => $lot->id,
-        'space_index' => $space->space_index,
+        'space_id' => $space->space_id,
     ]);
 
     $this->actingAs($owner)
@@ -182,19 +184,18 @@ it('allows deleting a space whose bookings are all cancelled', function (): void
             'space' => $space,
         ]))
         ->assertRedirect(route('owner.parking-lots.show', $lot))
-        ->assertSessionHas('status', "Space #{$space->space_index} deleted.");
+        ->assertSessionHas('status', "Space #{$space->space_number} deleted.");
 
-    expect(ParkingSpace::query()->whereKey($space->id)->exists())->toBeFalse();
+    expect(ParkingSpace::query()->whereKey($space->space_id)->exists())->toBeFalse();
 });
 
 it('allows deleting a space whose bookings are all completed', function (): void {
     $owner = User::factory()->asOwner()->create();
     $lot = ParkingLot::factory()->forOwner($owner)->create();
-    $space = ParkingSpace::factory()->forLot($lot)->create(['space_index' => 1]);
+    $space = ownerSpaceBookingSpace($lot);
 
     Booking::factory()->completed()->create([
-        'parking_lot_id' => $lot->id,
-        'space_index' => $space->space_index,
+        'space_id' => $space->space_id,
     ]);
 
     $this->actingAs($owner)
@@ -203,7 +204,7 @@ it('allows deleting a space whose bookings are all completed', function (): void
             'space' => $space,
         ]))
         ->assertRedirect(route('owner.parking-lots.show', $lot))
-        ->assertSessionHas('status', "Space #{$space->space_index} deleted.");
+        ->assertSessionHas('status', "Space #{$space->space_number} deleted.");
 
-    expect(ParkingSpace::query()->whereKey($space->id)->exists())->toBeFalse();
+    expect(ParkingSpace::query()->whereKey($space->space_id)->exists())->toBeFalse();
 });

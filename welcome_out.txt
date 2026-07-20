@@ -1,0 +1,8 @@
+
+   PASS  Tests\Feature\PublicParkingLotBrowseTest
+  ✓ it shows the welcome page to guests                                                                2.38s  
+  ✓ it shows the welcome page to authenticated users with a dashboard link                             0.06s  
+
+  Tests:    2 passed (6 assertions)
+  Duration: 2.67s
+

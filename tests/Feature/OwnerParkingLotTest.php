@@ -49,7 +49,7 @@ it('renders the create form for owners', function (): void {
     $this->actingAs($owner)
         ->get(route('owner.parking-lots.create'))
         ->assertOk()
-        ->assertSee('List a new parking lot');
+        ->assertSee('List a New Parking Lot');
 });
 
 it('creates a parking lot in pending status', function (): void {

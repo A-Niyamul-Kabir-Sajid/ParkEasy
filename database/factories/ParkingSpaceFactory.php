@@ -20,17 +20,28 @@ class ParkingSpaceFactory extends Factory
     public function definition(): array
     {
         return [
-            'parking_lot_id' => ParkingLot::factory(),
-            'space_index' => 1,
-            'size' => 'standard',
+            'lot_id' => ParkingLot::factory(),
+            'space_number' => function (array $attributes) {
+                $lot = ParkingLot::find($attributes['lot_id']);
+                if ($lot) {
+                    return (int) ParkingSpace::where('lot_id', $lot->lot_id)->max('space_number') + 1;
+                }
+                return 1;
+            },
             'status' => ParkingSpaceStatus::Open->value,
         ];
     }
 
+    /**
+     * Bind the space to an existing lot.
+     */
     public function forLot(ParkingLot $lot): static
     {
         return $this->state(fn (): array => [
-            'parking_lot_id' => $lot->id,
+            'lot_id' => $lot->lot_id,
+            'space_number' => (int) ParkingSpace::query()
+                ->where('lot_id', $lot->lot_id)
+                ->max('space_number') + 1,
         ]);
     }
 }

@@ -7,6 +7,7 @@ enum BookingStatus: int
     case Active = 10;
     case Completed = 20;
     case Cancelled = 30;
+    case PendingPayment = 40;
 
     /**
      * @return array<int, int>

@@ -20,7 +20,7 @@
         </div>
         <a href="{{ route('admin.verification.index') }}"
             class="btn-primary-custom px-4 py-2.5 text-xs font-bold shrink-0">
-            <i class="fa-solid fa-list-check"></i> Open Verification Queue
+            <i class="fa-solid fa-list-check"></i> Open verification queue
         </a>
     </div>
 

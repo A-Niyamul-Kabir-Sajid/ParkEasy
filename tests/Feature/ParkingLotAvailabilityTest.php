@@ -40,13 +40,16 @@ it('subtracts active bookings that cover the current time', function (): void {
         'available_spots' => 7,
     ]);
 
-    Booking::factory()->count(3)->create([
-        'parking_lot_id' => $lot->id,
-        'driver_id' => $driver->id,
-        'start_time' => $this->now->copy()->subHour(),
-        'end_time' => $this->now->copy()->addHour(),
-        'status' => BookingStatus::Active->value,
-    ]);
+    $lot->refresh();
+    foreach ($lot->spaces->take(3) as $space) {
+        Booking::factory()->create([
+            'space_id' => $space->space_id,
+            'user_id' => $driver->user_id,
+            'start_time' => $this->now->copy()->subHour(),
+            'end_time' => $this->now->copy()->addHour(),
+            'status' => BookingStatus::Active->value,
+        ]);
+    }
 
     expect($this->service->availableSpotsNow($lot, $this->now))->toBe(7);
 });
@@ -60,12 +63,15 @@ it('ignores cancelled bookings even when their window covers now', function (): 
         'available_spots' => 5,
     ]);
 
-    Booking::factory()->count(4)->cancelled()->create([
-        'parking_lot_id' => $lot->id,
-        'driver_id' => $driver->id,
-        'start_time' => $this->now->copy()->subHour(),
-        'end_time' => $this->now->copy()->addHour(),
-    ]);
+    $lot->refresh();
+    foreach ($lot->spaces->take(4) as $space) {
+        Booking::factory()->cancelled()->create([
+            'space_id' => $space->space_id,
+            'user_id' => $driver->user_id,
+            'start_time' => $this->now->copy()->subHour(),
+            'end_time' => $this->now->copy()->addHour(),
+        ]);
+    }
 
     expect($this->service->availableSpotsNow($lot, $this->now))->toBe(5);
 });
@@ -79,13 +85,16 @@ it('ignores future bookings that have not started yet', function (): void {
         'available_spots' => 8,
     ]);
 
-    Booking::factory()->count(3)->create([
-        'parking_lot_id' => $lot->id,
-        'driver_id' => $driver->id,
-        'start_time' => $this->now->copy()->addDay(),
-        'end_time' => $this->now->copy()->addDay()->addHours(2),
-        'status' => BookingStatus::Active->value,
-    ]);
+    $lot->refresh();
+    foreach ($lot->spaces->take(3) as $space) {
+        Booking::factory()->create([
+            'space_id' => $space->space_id,
+            'user_id' => $driver->user_id,
+            'start_time' => $this->now->copy()->addDay(),
+            'end_time' => $this->now->copy()->addDay()->addHours(2),
+            'status' => BookingStatus::Active->value,
+        ]);
+    }
 
     expect($this->service->availableSpotsNow($lot, $this->now))->toBe(8);
 });
@@ -99,13 +108,16 @@ it('clamps the answer between zero and total capacity', function (): void {
         'available_spots' => 0,
     ]);
 
-    Booking::factory()->count(5)->create([
-        'parking_lot_id' => $lot->id,
-        'driver_id' => $driver->id,
-        'start_time' => $this->now->copy()->subHour(),
-        'end_time' => $this->now->copy()->addHour(),
-        'status' => BookingStatus::Active->value,
-    ]);
+    $lot->refresh();
+    foreach ($lot->spaces->take(3) as $space) {
+        Booking::factory()->create([
+            'space_id' => $space->space_id,
+            'user_id' => $driver->user_id,
+            'start_time' => $this->now->copy()->subHour(),
+            'end_time' => $this->now->copy()->addHour(),
+            'status' => BookingStatus::Active->value,
+        ]);
+    }
 
     expect($this->service->availableSpotsNow($lot, $this->now))->toBe(0);
 });
@@ -119,9 +131,10 @@ it('uses the minimum of stored and live availability', function (): void {
         'available_spots' => 10,
     ]);
 
-    Booking::factory()->count(1)->create([
-        'parking_lot_id' => $lot->id,
-        'driver_id' => $driver->id,
+    $lot->refresh();
+    Booking::factory()->create([
+        'space_id' => $lot->spaces->first()->space_id,
+        'user_id' => $driver->user_id,
         'start_time' => $this->now->copy()->subHour(),
         'end_time' => $this->now->copy()->addHour(),
         'status' => BookingStatus::Active->value,
@@ -130,7 +143,7 @@ it('uses the minimum of stored and live availability', function (): void {
     expect($this->service->availableSpotsNow($lot, $this->now))->toBe(9);
 });
 
-it('ignores stale stored available_spots and computes live availability instead', function (): void {
+it('returns the stored value via the accessor but computes live availability through the service', function (): void {
     $owner = User::factory()->asOwner()->create();
     $driver = User::factory()->asDriver()->create();
 
@@ -139,15 +152,17 @@ it('ignores stale stored available_spots and computes live availability instead'
         'available_spots' => 0,
     ]);
 
+    $lot->refresh();
     Booking::factory()->create([
-        'parking_lot_id' => $lot->id,
-        'driver_id' => $driver->id,
+        'space_id' => $lot->spaces->first()->space_id,
+        'user_id' => $driver->user_id,
         'start_time' => $this->now->copy()->subHour(),
         'end_time' => $this->now->copy()->addHour(),
         'status' => BookingStatus::Active->value,
     ]);
 
-    expect($lot->available_spots)->toBe(4);
+    expect($lot->available_spots)->toBe(0);
+    expect($this->service->availableSpotsNow($lot->fresh(), $this->now))->toBe(4);
 });
 
 it('returns 0 for pending and rejected lots without querying bookings', function (): void {
@@ -180,17 +195,20 @@ it('returns a keyed map from a batch of lots', function (): void {
         'available_spots' => 6,
     ]);
 
-    Booking::factory()->count(2)->create([
-        'parking_lot_id' => $a->id,
-        'driver_id' => $driver->id,
-        'start_time' => $this->now->copy()->subHour(),
-        'end_time' => $this->now->copy()->addHour(),
-        'status' => BookingStatus::Active->value,
-    ]);
+    $a->refresh();
+    foreach ($a->spaces->take(2) as $space) {
+        Booking::factory()->create([
+            'space_id' => $space->space_id,
+            'user_id' => $driver->user_id,
+            'start_time' => $this->now->copy()->subHour(),
+            'end_time' => $this->now->copy()->addHour(),
+            'status' => BookingStatus::Active->value,
+        ]);
+    }
 
     $map = $this->service->availableSpotsForMany(collect([$a, $b]), $this->now);
 
-    expect($map)->toHaveKeys([$a->id, $b->id]);
-    expect($map[$a->id])->toBe(2);
-    expect($map[$b->id])->toBe(6);
+    expect($map)->toHaveKeys([$a->lot_id, $b->lot_id]);
+    expect($map[$a->lot_id])->toBe(2);
+    expect($map[$b->lot_id])->toBe(6);
 });

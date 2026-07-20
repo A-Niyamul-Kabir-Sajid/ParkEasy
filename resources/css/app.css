@@ -205,6 +205,19 @@ body {
   gap: 20px;
 }
 
+#slot-grid-row-count {
+  color: #f8fafc !important;
+  background-color: #0b0f19 !important;
+  appearance: none !important;
+  -webkit-appearance: none !important;
+  -moz-appearance: none !important;
+}
+
+#slot-grid-row-count option {
+  color: #111827 !important;
+  background-color: #f8fafc !important;
+}
+
 .metric-icon-box {
   width: 56px;
   height: 56px;

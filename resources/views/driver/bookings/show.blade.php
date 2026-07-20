@@ -1,4 +1,4 @@
-<x-layout title="Booking #{{ $booking->id }}">
+<x-layout title="Booking #{{ $booking->booking_id }}">
     <div class="mb-6">
         <a href="{{ route('driver.bookings.index') }}" class="text-sm text-[#9ca3af] hover:text-white transition duration-150 flex items-center gap-1.5">
             <i class="fa-solid fa-arrow-left"></i> Back to my bookings
@@ -81,7 +81,7 @@
         @php
             $canReview = $booking->status === App\Enums\BookingStatus::Completed
                 && $booking->parkingLot !== null
-                && ! auth()->user()?->reviews()->where('parking_lot_id', $booking->parking_lot_id)->exists();
+                && $booking->review === null;
         @endphp
 
         @if ($canReview)

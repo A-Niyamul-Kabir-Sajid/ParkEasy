@@ -9,22 +9,16 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/**
- * @property int $id
- * @property int $parking_lot_id
- * @property int $space_index
- * @property string $size
- * @property ParkingSpaceStatus $status
- */
 class ParkingSpace extends Model
 {
     /** @use HasFactory<ParkingSpaceFactory> */
     use HasFactory;
 
+    protected $primaryKey = 'space_id';
+
     protected $fillable = [
-        'parking_lot_id',
-        'space_index',
-        'size',
+        'lot_id',
+        'space_number',
         'status',
     ];
 
@@ -34,23 +28,22 @@ class ParkingSpace extends Model
     protected function casts(): array
     {
         return [
-            'parking_lot_id' => 'integer',
-            'space_index' => 'integer',
+            'lot_id' => 'integer',
+            'space_number' => 'integer',
             'status' => ParkingSpaceStatus::class,
         ];
     }
 
     protected $attributes = [
         'status' => 10, // ParkingSpaceStatus::Open
-        'size' => 'standard',
     ];
 
     /**
      * @return BelongsTo<ParkingLot, $this>
      */
-    public function parkingLot(): BelongsTo
+    public function lot(): BelongsTo
     {
-        return $this->belongsTo(ParkingLot::class);
+        return $this->belongsTo(ParkingLot::class, 'lot_id', 'lot_id');
     }
 
     /**
@@ -58,7 +51,6 @@ class ParkingSpace extends Model
      */
     public function bookings(): HasMany
     {
-        return $this->hasMany(Booking::class, 'parking_lot_id', 'parking_lot_id')
-            ->whereColumn('bookings.space_index', 'parking_spaces.space_index');
+        return $this->hasMany(Booking::class, 'space_id', 'space_id');
     }
 }

@@ -1,0 +1,24 @@
+
+  [90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[31;1m⨯[39;22m[90;1m.[39;22m[90;1m.[39;22m
+  [31m──────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\DatabaseSeederTest[22m [90m>[39m it is idempotent for curated accounts and can be re-run to a…   
+[39;1m  Failed asserting that 2 is identical to 1.[39;22m
+
+  at [32mtests\Feature\DatabaseSeederTest.php[39m:[32m102[39m
+     98▕     $primary = User::query()->where('email', 'driver.rumi@parkeasy.test')->firstOrFail();
+     99▕ 
+    100▕     // Reviews are pinned to the unique (driver_id, parking_lot_id) pair, so
+    101▕     // the curated review must remain exactly one.
+  ➜ 102▕     expect(Review::query()->whereBelongsTo($primary, 'driver')->count())->toBe(1);
+    103▕ });
+    104▕ 
+    105▕ it('seeds Bangladesh-only lots whose coordinates stay inside the country bounding box', function (): void {
+    106▕     $this->seed(DatabaseSeeder::class);
+
+  [33m1   [39m[39;1mtests\Feature\DatabaseSeederTest.php[39;22m:[39;1m102[39;22m
+
+
+  [90mTests:[39m    [31;1m1 failed[39;22m[90m,[39m[39m [39m[32;1m6 passed[39;22m[90m (1077 assertions)[39m
+  [90mDuration:[39m [39m11.71s[39m
+
+DONE

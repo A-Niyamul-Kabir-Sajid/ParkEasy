@@ -1,4 +1,4 @@
-<x-layout title="Edit space #{{ $space->space_index }}">
+<x-layout title="Edit space #{{ $space->space_number }}">
     <div class="mx-auto max-w-md">
         <div class="mb-6">
             <a href="{{ route('owner.parking-lots.show', $lot) }}" class="text-sm text-[#9ca3af] hover:text-white transition duration-150 flex items-center gap-1.5">
@@ -6,7 +6,7 @@
             </a>
         </div>
 
-        <x-parking-lot-summary :lot="$lot" :title="'Edit Space #' . $space->space_index">
+        <x-parking-lot-summary :lot="$lot" :title="'Edit Space #' . $space->space_number">
             <x-slot name="details">
                 <p class="mt-1 text-xs text-[#9ca3af]">Parking Lot: <strong class="text-white">{{ $lot->name }}</strong></p>
             </x-slot>

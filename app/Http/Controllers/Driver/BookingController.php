@@ -28,18 +28,14 @@ class BookingController extends Controller
         }
 
         $today = CarbonImmutable::today();
-        $date = $today;
-        $window = $parking_lot->operatingWindowFor($date);
-        $isOpen = $parking_lot->isOpenOn($date);
-
         $prefill = $this->resolvePrefill($request, $parking_lot, $today);
 
         return view('driver.bookings.create', [
             'parkingLot' => $parking_lot,
             'defaultDate' => $prefill['date'],
             'slotMinutes' => 15,
-            'window' => $window,
-            'isOpen' => $isOpen,
+            'window' => null,
+            'isOpen' => true,
             'prefill' => $prefill,
         ]);
     }
@@ -67,7 +63,7 @@ class BookingController extends Controller
                     $result['date'] = $parsed->toDateString();
                 }
             } catch (\Throwable) {
-                // ignore malformed date and fall back to today
+                // ignore
             }
         }
 
@@ -99,57 +95,40 @@ class BookingController extends Controller
 
         $booking = DB::transaction(function () use ($request, $parking_lot, $start, $end, $spaceIndex): Booking {
             $lot = ParkingLot::query()
-                ->whereKey($parking_lot->id)
+                ->whereKey($parking_lot->lot_id)
                 ->lockForUpdate()
                 ->first();
 
             abort_if($lot === null, 404);
             abort_unless($lot->verification_status === ParkingLotVerificationStatus::Verified, 404);
-            abort_if($spaceIndex < 1 || $spaceIndex > $lot->spaceCount(), 422, 'Invalid space index.');
+
+            $space = $lot->spaces()->where('space_number', $spaceIndex)->first();
+            abort_if($space === null, 422, 'Invalid space index.');
 
             $hasConflict = Booking::query()
-                ->where('parking_lot_id', $lot->id)
-                ->overlapping($spaceIndex, $start, $end)
+                ->where('space_id', $space->space_id)
+                ->whereIn('status', [BookingStatus::Active->value, BookingStatus::PendingPayment->value])
+                ->overlapping($space->space_id, $start, $end)
                 ->exists();
 
             abort_if($hasConflict, 409, 'That slot was just booked. Please pick another.');
 
-            $booking = Booking::query()->create([
-                'driver_id' => $request->user()->id,
-                'parking_lot_id' => $lot->id,
-                'space_index' => $spaceIndex,
+            $durationMinutes = $start->diffInMinutes($end);
+
+            return Booking::query()->create([
+                'user_id' => $request->user()->user_id,
+                'space_id' => $space->space_id,
+                'booking_date' => $start->toDateString(),
                 'start_time' => $start,
                 'end_time' => $end,
-                'status' => BookingStatus::Active,
+                'total_fee' => round(($durationMinutes / 60) * $lot->hourly_rate, 2),
+                'status' => BookingStatus::PendingPayment,
             ]);
-
-            // The lot-level counter is a coarse-grained proxy; it stays at zero
-            // when the lot is fully booked by an end-of-day grid.
-            $lot->decrement('available_spots');
-
-            return $booking;
         });
 
         $booking->loadMissing('parkingLot', 'driver');
 
-        $request->user()->notify(new BookingConfirmedNotification($booking));
-
-        $owner = $booking->parkingLot?->owner;
-        if ($owner !== null) {
-            $owner->notify(new BookingReceivedNotification($booking));
-        }
-
-        // If the client expects JSON (AJAX), return a JSON response instead of a redirect.
-        if ($request->wantsJson() || $request->expectsJson()) {
-            return response()->json([
-                'booking' => $booking->loadMissing('parkingLot', 'driver'),
-                'message' => 'Booking confirmed.',
-                'location' => route('driver.bookings.show', $booking),
-            ], 201)->header('Location', route('driver.bookings.show', $booking));
-        }
-
-        return to_route('driver.bookings.show', $booking)
-            ->with('status', 'Booking confirmed.');
+        return to_route('driver.bookings.pay', $booking);
     }
 
     public function index(Request $request): View
@@ -163,7 +142,7 @@ class BookingController extends Controller
         if ($request->wantsJson() || $request->expectsJson()) {
             $data = $bookings->map(function ($b) {
                 return [
-                    'id' => $b->id,
+                    'id' => $b->booking_id,
                     'lot_name' => $b->parkingLot?->name ?? 'Lot removed',
                     'lot_url' => $b->parkingLot ? route('parking-lots.show', $b->parkingLot) : null,
                     'start' => $b->start_time->toDateTimeString(),
@@ -198,17 +177,66 @@ class BookingController extends Controller
         ]);
     }
 
+    public function pay(Request $request, Booking $booking): View
+    {
+        $this->authorize('view', $booking);
+
+        abort_unless($booking->status === BookingStatus::PendingPayment, 404);
+
+        $booking->loadMissing('parkingLot', 'driver');
+
+        return view('driver.bookings.pay', [
+            'booking' => $booking,
+            'parkingLot' => $booking->parkingLot,
+            'hours' => $booking->hours(),
+            'total' => $booking->totalCost(),
+        ]);
+    }
+
+    public function confirmPayment(Request $request, Booking $booking): RedirectResponse
+    {
+        $this->authorize('view', $booking);
+
+        abort_unless($booking->status === BookingStatus::PendingPayment, 404);
+
+        DB::transaction(function () use ($booking): void {
+            $locked = Booking::query()->whereKey($booking->booking_id)->lockForUpdate()->first();
+            abort_if($locked === null, 404);
+            abort_unless($locked->status === BookingStatus::PendingPayment, 409, 'Booking already paid.');
+
+            $locked->update(['status' => BookingStatus::Active]);
+
+            $locked->parkingLot()->lockForUpdate()->first()?->decrement('available_spots');
+        });
+
+        $booking->refresh();
+        $booking->loadMissing('parkingLot', 'driver');
+
+        $request->user()->notify(new BookingConfirmedNotification($booking));
+
+        $owner = $booking->parkingLot?->owner;
+        if ($owner !== null) {
+            $owner->notify(new BookingReceivedNotification($booking));
+        }
+
+        return to_route('driver.bookings.show', $booking)
+            ->with('status', 'Payment confirmed. Your booking is active.');
+    }
+
     public function cancel(Request $request, Booking $booking): RedirectResponse
     {
         $this->authorize('cancel', $booking);
 
         DB::transaction(function () use ($booking): void {
-            $locked = Booking::query()->whereKey($booking->id)->lockForUpdate()->first();
+            $locked = Booking::query()->whereKey($booking->booking_id)->lockForUpdate()->first();
             abort_if($locked === null, 404);
 
+            $wasActive = $locked->status === BookingStatus::Active;
             $locked->update(['status' => BookingStatus::Cancelled]);
 
-            $locked->parkingLot()->lockForUpdate()->first()?->increment('available_spots');
+            if ($wasActive) {
+                $locked->parkingLot()->lockForUpdate()->first()?->increment('available_spots');
+            }
         });
 
         return to_route('driver.bookings.show', $booking)

@@ -1,14 +1,14 @@
-<x-layout title="Bookings for Space #{{ $space->space_index }}">
+<x-layout title="Bookings for Space #{{ $space->space_number }}">
     <div class="mb-6">
         <a href="{{ route('owner.parking-lots.show', $parkingLot) }}" class="text-sm text-[#9ca3af] hover:text-white transition duration-150 flex items-center gap-1.5">
             <i class="fa-solid fa-arrow-left"></i> Back to {{ $parkingLot->name }}
         </a>
     </div>
 
-    <x-parking-lot-summary :lot="$parkingLot" :title="'Space #' . $space->space_index">
+    <x-parking-lot-summary :lot="$parkingLot" :title="'Space #' . $space->space_number">
         <x-slot name="details">
             <div class="mt-4 text-xs text-[#9ca3af]">
-                Bookings specifically on space #{{ $space->space_index }} at
+                Bookings specifically on space #{{ $space->space_number }} at
                 <a href="{{ route('owner.parking-lots.show', $parkingLot) }}" class="font-bold text-[#6366f1] hover:underline">{{ $parkingLot->name }}</a>.
             </div>
         </x-slot>
@@ -29,7 +29,7 @@
 
     @if ($bookings->isEmpty())
         <div class="mt-8 rounded-xl border border-dashed border-white/20 bg-white/5 p-8 text-center text-sm text-[#9ca3af]">
-            No bookings logged yet for space #{{ $space->space_index }}.
+            No bookings logged yet for space #{{ $space->space_number }}.
         </div>
     @else
         <div class="mt-8 overflow-x-auto rounded-xl border border-white/10 bg-[#121824]/40">

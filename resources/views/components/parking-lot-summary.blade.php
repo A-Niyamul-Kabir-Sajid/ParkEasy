@@ -32,6 +32,15 @@
             @endif
         </div>
 
+        <!-- Rating + review count row (only when reviews exist) -->
+        @if ($count > 0)
+            <div class="mt-2 flex items-center gap-1 text-xs text-[#9ca3af]">
+                <i class="fa-solid fa-star text-amber-400"></i>
+                <span class="font-bold text-white">{{ number_format((float) $avg, 1) }}</span>
+                <span>({{ $count }} {{ $count === 1 ? 'review' : 'reviews' }})</span>
+            </div>
+        @endif
+
         <!-- Address/Subtitle -->
         <div class="lot-address flex items-center gap-2 text-sm text-[#9ca3af] mb-4">
             <i class="fa-solid fa-map-marker-alt text-[#06b6d4]"></i>
@@ -73,6 +82,10 @@
                 <span class="value text-sm font-bold text-[#10b981]">{{ (int) $lot->available_spots }} Spots</span>
             </div>
         </div>
+
+        @isset($details)
+            {!! $details !!}
+        @endisset
 
         <div class="lot-card-footer flex justify-between items-center pt-4 border-t border-white/5">
             <div class="lot-rate-display flex flex-col">

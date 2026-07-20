@@ -2,33 +2,32 @@
 
 namespace App\Models;
 
-use App\Casts\TimeOnly;
 use App\Enums\ParkingLotVerificationStatus;
 use App\Enums\ParkingSpaceStatus;
-use Carbon\CarbonInterface;
 use Database\Factories\ParkingLotFactory;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 
-/**
- * @property int $id
- * @property int $owner_id
- * @property string $name
- * @property string|null $description
- * @property string $latitude
- * @property string $longitude
- * @property string $hourly_rate
- * @property int $total_capacity
- * @property int $available_spots
- * @property ParkingLotVerificationStatus $verification_status
- */
 class ParkingLot extends Model
 {
     /** @use HasFactory<ParkingLotFactory> */
     use HasFactory;
+
+    protected $primaryKey = 'lot_id';
+
+    /**
+     * Expose the primary key via the conventional `id` attribute so that
+     * `$lot->id` resolves to the `lot_id` value across the codebase and
+     * tests without changing the underlying schema (column stays `lot_id`).
+     */
+    public function getIdAttribute(): int
+    {
+        return (int) $this->lot_id;
+    }
 
     protected $fillable = [
         'owner_id',
@@ -39,11 +38,7 @@ class ParkingLot extends Model
         'hourly_rate',
         'total_capacity',
         'available_spots',
-        'default_space_size',
-        'default_open_time',
-        'default_close_time',
         'verification_status',
-        'rejection_reason',
     ];
 
     /**
@@ -58,8 +53,6 @@ class ParkingLot extends Model
             'hourly_rate' => 'decimal:2',
             'total_capacity' => 'integer',
             'available_spots' => 'integer',
-            'default_open_time' => TimeOnly::class,
-            'default_close_time' => TimeOnly::class,
             'verification_status' => ParkingLotVerificationStatus::class,
         ];
     }
@@ -67,42 +60,19 @@ class ParkingLot extends Model
     protected $attributes = [
         'verification_status' => ParkingLotVerificationStatus::Pending->value,
         'available_spots' => 0,
-        'default_space_size' => 'standard',
-        'default_open_time' => '06:00:00',
-        'default_close_time' => '23:00:00',
     ];
 
     public function getAvailableSpotsAttribute(?int $value): int
     {
-        if (! $this->exists) {
-            return $value ?? 0;
-        }
-
-        return app(
-            \App\Services\ParkingLotAvailabilityService::class,
-        )->availableSpotsNow($this);
+        return (int) ($value ?? 0);
     }
 
-    /**
-     * Mutate the `$attributes` defaults into the right DB representation
-     * for the current driver. Oracle stores time-only values in DATE
-     * columns, so the bound value must include a date portion.
-     *
-     * @return array<string, mixed>
-     */
-    public function getAttributes(): array
+    public function getRejectionReasonAttribute(): ?string
     {
-        $attrs = parent::getAttributes();
-
-        if (config('database.default') === 'oracle') {
-            foreach (['default_open_time', 'default_close_time'] as $key) {
-                if (isset($attrs[$key]) && preg_match('/^\d{2}:\d{2}(:\d{2})?$/', $attrs[$key])) {
-                    $attrs[$key] = '1900-01-01 '.$attrs[$key];
-                }
-            }
-        }
-
-        return $attrs;
+        return $this->verificationRequests()
+            ->where('status', 'rejected')
+            ->latest()
+            ->first()?->rejection_reason;
     }
 
     /**
@@ -110,7 +80,7 @@ class ParkingLot extends Model
      */
     public function owner(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'owner_id');
+        return $this->belongsTo(User::class, 'owner_id', 'user_id');
     }
 
     /**
@@ -128,19 +98,33 @@ class ParkingLot extends Model
     }
 
     /**
-     * @return HasMany<Review, $this>
+     * @return HasManyThrough<Review, Booking, $this>
      */
-    public function reviews(): HasMany
+    public function reviews(): HasManyThrough
     {
-        return $this->hasMany(Review::class);
+        return $this->hasManyThrough(
+            Review::class,
+            Booking::class,
+            'parking_spaces.lot_id', // Qualified intermediate foreign key linking to parking_lots
+            'booking_id',            // Foreign key on reviews table linking to bookings
+            'lot_id',                // Local key on parking_lots
+            'booking_id'             // Local key on bookings
+        )->join('parking_spaces', 'parking_spaces.space_id', '=', 'bookings.space_id');
     }
 
     /**
-     * @return HasMany<Booking, $this>
+     * @return HasManyThrough<Booking, ParkingSpace, $this>
      */
-    public function bookings(): HasMany
+    public function bookings(): HasManyThrough
     {
-        return $this->hasMany(Booking::class);
+        return $this->hasManyThrough(
+            Booking::class,
+            ParkingSpace::class,
+            'lot_id',
+            'space_id',
+            'lot_id',
+            'space_id'
+        );
     }
 
     /**
@@ -148,20 +132,24 @@ class ParkingLot extends Model
      */
     public function spaces(): HasMany
     {
-        return $this->hasMany(ParkingSpace::class);
+        return $this->hasMany(ParkingSpace::class, 'lot_id', 'lot_id');
+    }
+
+    /**
+     * @return HasMany<VerificationRequest, $this>
+     */
+    public function verificationRequests(): HasMany
+    {
+        return $this->hasMany(VerificationRequest::class, 'lot_id', 'lot_id');
     }
 
     /**
      * Reconcile the lot's ParkingSpace rows with `total_capacity`.
-     *
-     * - Trims excess spaces (the highest space_index values) when capacity shrinks.
-     * - Appends new spaces with the lot's `default_space_size` when capacity grows.
-     * - No-op when `total_capacity` is unchanged.
      */
     public function syncSpaces(): void
     {
         $desired = max(0, (int) $this->total_capacity);
-        $existing = $this->spaces()->orderBy('space_index')->get();
+        $existing = $this->spaces()->orderBy('space_number')->get();
         $current = $existing->count();
 
         if ($current === $desired) {
@@ -170,7 +158,7 @@ class ParkingLot extends Model
 
         if ($current > $desired) {
             $this->spaces()
-                ->where('space_index', '>', $desired)
+                ->where('space_number', '>', $desired)
                 ->delete();
 
             return;
@@ -181,9 +169,8 @@ class ParkingLot extends Model
         $now = now();
         for ($i = $nextIndex; $i <= $desired; $i++) {
             $rows[] = [
-                'parking_lot_id' => $this->id,
-                'space_index' => $i,
-                'size' => $this->default_space_size,
+                'lot_id' => $this->lot_id,
+                'space_number' => $i,
                 'status' => ParkingSpaceStatus::Open->value,
                 'created_at' => $now,
                 'updated_at' => $now,
@@ -207,75 +194,8 @@ class ParkingLot extends Model
         return (int) $this->reviews()->count();
     }
 
-    /**
-     * Per-date operating-hour overrides for the lot.
-     *
-     * @return HasMany<ParkingLotHour, $this>
-     */
-    public function operatingHours(): HasMany
-    {
-        return $this->hasMany(ParkingLotHour::class);
-    }
-
-    /**
-     * Number of bookable spaces the lot exposes in the slot grid.
-     * Capped at 200 to keep the grid responsive.
-     */
     public function spaceCount(): int
     {
         return max(0, min((int) $this->total_capacity, 200));
-    }
-
-    /**
-     * Get the operating-hour override for a given date, if any.
-     */
-    public function operatingHourFor(string|Carbon\Carbon $date): ?ParkingLotHour
-    {
-        $dateString = $date instanceof CarbonInterface
-            ? $date->toDateString()
-            : $date;
-
-        return $this->operatingHours()
-            ->where('date', $dateString)
-            ->first();
-    }
-
-    /**
-     * Whether the lot is open at all on the given date.
-     */
-    public function isOpenOn(CarbonInterface $date): bool
-    {
-        $override = $this->operatingHourFor($date);
-
-        if ($override !== null) {
-            return ! $override->is_closed;
-        }
-
-        return true;
-    }
-
-    /**
-     * Operating window for the given date.
-     *
-     * @return array{0: \Carbon\Carbon, 1: \Carbon\Carbon}|null
-     */
-    public function operatingWindowFor(CarbonInterface $date): ?array
-    {
-        $override = $this->operatingHourFor($date);
-
-        if ($override !== null) {
-            return $override->windowForDate($date);
-        }
-
-        $openTime = $this->default_open_time instanceof CarbonInterface
-            ? $this->default_open_time->format('H:i:s')
-            : (string) $this->default_open_time;
-        $closeTime = $this->default_close_time instanceof CarbonInterface
-            ? $this->default_close_time->format('H:i:s')
-            : (string) $this->default_close_time;
-        $open = $date->copy()->setTimeFromTimeString($openTime);
-        $close = $date->copy()->setTimeFromTimeString($closeTime);
-
-        return [$open, $close];
     }
 }

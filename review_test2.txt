@@ -1,0 +1,20 @@
+
+  [39;41;1m FAIL [39;49;22m[39m Tests\Feature\ReviewTest[39m
+  [32;1m✓[39;22m[90m [39m[90mit blocks guests from the review form[39m[90m                                                             [39m [90m2.35s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit blocks owners and admins from creating a review[39m[90m                                                [39m [90m0.06s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit returns 404 when a driver tries to review an unverified lot[39m[90m                                    [39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit forbids a driver with no completed booking at the lot from reviewing[39m[90m                           [39m [90m0.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit forbids a driver from reviewing their own lot[39m[90m                                                  [39m [90m0.05s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit renders the review form for a driver who completed a booking[39m[90m                                   [39m [90m0.05s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit creates a review and shows it on the public lot page[39m[90m                                           [39m [90m0.33s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit computes the average rating and review count across multiple reviews[39m[90m                           [39m [90m0.07s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit forbids a driver from submitting a second review for the same lot[39m[90m                              [39m [90m0.09s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit validates the rating range[39m[90m                                                                     [39m [90m0.10s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit rejects a review when the driver has not completed a booking[39m[90m                                   [39m [90m0.08s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit does not show the review CTA on the booking show page when the booking is not completed[39m[90m        [39m [90m0.09s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit shows the review CTA on the booking show page when the booking is completed[39m[90m                    [39m [90m0.08s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit hides the review CTA once the driver has already reviewed the lot[39m[90m                              [39m [90m0.09s[39m  
+  [31;1m⨯[39;22m[90m [39m[90mit displays the average rating on the public browse page[39m[90m                                          [39m [90m0.08s[39m  
+  [32;1m✓[39;22m[90m [39m[90mit omits the rating block when the lot has no reviews[39m[90m                                             [39m [90m0.09s[39m  
+  [31m──────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\ReviewTest[22m [90m>[39m it creates a review and shows it on the public lot page                 

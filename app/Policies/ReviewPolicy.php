@@ -19,13 +19,17 @@ class ReviewPolicy
             return false;
         }
 
-        if ((int) $lot->owner_id === (int) $user->id) {
+        if ((int) $lot->owner_id === (int) $user->user_id) {
             return false;
         }
 
         $alreadyReviewed = Review::query()
-            ->where('driver_id', $user->id)
-            ->where('parking_lot_id', $lot->id)
+            ->whereHas('booking', function ($q) use ($user, $lot) {
+                $q->where('user_id', $user->user_id)
+                  ->whereHas('space', function ($sq) use ($lot) {
+                      $sq->where('lot_id', $lot->lot_id);
+                  });
+            })
             ->exists();
 
         if ($alreadyReviewed) {
@@ -33,8 +37,10 @@ class ReviewPolicy
         }
 
         return Booking::query()
-            ->forDriver($user)
-            ->where('parking_lot_id', $lot->id)
+            ->where('user_id', $user->user_id)
+            ->whereHas('space', function ($sq) use ($lot) {
+                $sq->where('lot_id', $lot->lot_id);
+            })
             ->where('status', BookingStatus::Completed->value)
             ->exists();
     }

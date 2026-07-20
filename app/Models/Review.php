@@ -7,22 +7,17 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOneThrough;
 
-/**
- * @property int $id
- * @property int $driver_id
- * @property int $parking_lot_id
- * @property int $rating
- * @property string|null $comment
- */
 class Review extends Model
 {
     /** @use HasFactory<ReviewFactory> */
     use HasFactory;
 
+    protected $primaryKey = 'review_id';
+
     protected $fillable = [
-        'driver_id',
-        'parking_lot_id',
+        'booking_id',
         'rating',
         'comment',
     ];
@@ -38,19 +33,31 @@ class Review extends Model
     }
 
     /**
-     * @return BelongsTo<User, $this>
+     * @return BelongsTo<Booking, $this>
      */
-    public function driver(): BelongsTo
+    public function booking(): BelongsTo
     {
-        return $this->belongsTo(User::class, 'driver_id');
+        return $this->belongsTo(Booking::class, 'booking_id', 'booking_id');
     }
 
     /**
-     * @return BelongsTo<ParkingLot, $this>
+     * @return HasOneThrough<User, Booking, $this>
      */
-    public function parkingLot(): BelongsTo
+    public function driver(): HasOneThrough
     {
-        return $this->belongsTo(ParkingLot::class);
+        return $this->hasOneThrough(
+            User::class,
+            Booking::class,
+            'booking_id', // FK on Booking table
+            'user_id',    // FK on User table
+            'booking_id', // Local key on Review table
+            'user_id'     // Local key on Booking table
+        );
+    }
+
+    public function getParkingLotAttribute()
+    {
+        return $this->booking?->parkingLot;
     }
 
     /**
@@ -59,6 +66,8 @@ class Review extends Model
      */
     public function scopeForLot(Builder $query, ParkingLot $lot): Builder
     {
-        return $query->whereBelongsTo($lot, 'parkingLot');
+        return $query->whereHas('booking.space', function ($q) use ($lot) {
+            $q->where('lot_id', $lot->lot_id);
+        });
     }
 }

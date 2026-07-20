@@ -39,7 +39,8 @@ class ParkingLotController extends Controller
 
         $parking_lot->load([
             'owner',
-            'spaces' => fn ($query) => $query->orderBy('space_index'),
+            'spaces' => fn ($query) => $query->orderBy('space_number'),
+            'reviews' => fn ($query) => $query->latest()->limit(10)->with('driver'),
         ]);
 
         $requestedDate = (string) $request->query('date', Carbon::today()->toDateString());
@@ -58,6 +59,7 @@ class ParkingLotController extends Controller
             'spaces' => $parking_lot->spaces,
             'slotGrid' => $slotGrid,
             'selectedDate' => $selectedDate,
+            'recentReviews' => $parking_lot->reviews,
         ]);
     }
 }

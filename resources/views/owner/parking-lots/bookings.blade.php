@@ -18,7 +18,7 @@
         <x-slot name="actions">
             <a href="{{ route('owner.parking-lots.show', $parkingLot) }}"
                 class="btn-secondary-custom px-4 py-2 text-xs font-bold">
-                <i class="fa-solid fa-circle-info"></i> View Lot Details
+                <i class="fa-solid fa-circle-info"></i> View lot details
             </a>
         </x-slot>
     </x-parking-lot-summary>

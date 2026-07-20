@@ -1,0 +1,211 @@
+
+  [90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[31;1m⨯[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m
+  [90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[31;1m⨯[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22mTotal spaces in DB: 5
+1398. Crona LLC Parking: 5 spaces (capacity: 5)
+[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[31;1m⨯[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[90;1m.[39;22m[31;1m⨯[39;22m[90;1m.[39;22m
+  [31m──────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\DatabaseSeederTest[22m [90m>[39m it seeds Bangladesh-only lots whose coordinates stay inside…    
+[39;1m  Failed asserting that 40.670584 is equal to 26.6 or is less than 26.6.[39;22m
+
+  at [32mtests\Feature\DatabaseSeederTest.php[39m:[32m122[39m
+    118▕     expect($bdLots->count())->toBeGreaterThanOrEqual(8);
+    119▕ 
+    120▕     $bdLots->each(function (ParkingLot $lot): void {
+    121▕         expect((float) $lot->latitude)->toBeGreaterThanOrEqual(20.5);
+  ➜ 122▕         expect((float) $lot->latitude)->toBeLessThanOrEqual(26.6);
+    123▕         expect((float) $lot->longitude)->toBeGreaterThanOrEqual(88.0);
+    124▕         expect((float) $lot->longitude)->toBeLessThanOrEqual(92.7);
+    125▕     });
+    126▕
+
+  [33m1   [39m[39;1mtests\Feature\DatabaseSeederTest.php[39;22m:[39;1m122[39;22m
+  [33m2   [39m[39;1mvendor\laravel\framework\src\Illuminate\Collections\Traits\EnumeratesValues.php[39;22m:[39;1m275[39;22m
+
+  [31m──────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\OwnerDashboardRevenueTest[22m [90m>[39m it links each recent lot name on the owner dashboard…    
+[39;1m  Expected: [39;22m[31m<!DOCTYPE html>\n
+[39m[31m<html lang="en">[39m[31m\n
+[39m[31m<head>[39m[31m\n
+    [39m[31m<meta charset="utf-8">[39m[31m\n
+    [39m[31m<meta name="viewport" content="width=device-width, initial-scale=1">[39m[31m\n
+    [39m[31m<meta name="csrf-token" content="XCDb5dbfFzSQL1enunQt4l3JMlx49zI2rCzN36ZS">[39m[31m\n
+    [39m[31m<title>[39m[31mOwner dashboard — ParkEasy[39m[31m</title>[39m[31m\n
+    <!-- Fonts & Icons -->\n
+    [39m[31m<link rel="preconnect" href="https://fonts.googleapis.com">[39m[31m\n
+    [39m[31m<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>[39m[31m\n
+    [39m[31m<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">[39m[31m\n
+    [39m[31m<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">[39m[31m\n
+    \n
+    [39m[31m<link rel="preload" as="style" href="http://localhost:8000/build/assets/app-1OBG32Of.css" />[39m[31m<link rel="modulepreload" as="script" href="http://localhost:8000/build/assets/app-CfsShEVn.js" />[39m[31m<link rel="stylesheet" href="http://localhost:8000/build/assets/app-1OBG32Of.css" />[39m[31m<script type="module" src="http://localhost:8000/build/assets/app-CfsShEVn.js">[39m[31m</script>[39m[31m    [39m[31m</head>[39m[31m\n
+[39m[31m<body class="flex min-h-screen flex-col bg-[#0b0f19] text-[#f3f4f6] antialiased">[39m[31m\n
+    <!-- Background Blur Elements -->\n
+    [39m[31m<div class="bg-blur-circle primary-circle">[39m[31m</div>[39m[31m\n
+    [39m[31m<div class="bg-blur-circle secondary-circle">[39m[31m</div>[39m[31m\n
+\n
+    [39m[31m<header class="sticky top-0 z-50 border-b border-white/10 bg-[#0b0f19]/80 backdrop-blur-md shadow-lg">[39m[31m\n
+        [39m[31m<div class="mx-auto flex max-w-5xl items-center justify-between px-4 py-4">[39m[31m\n
+            [39m[31m<a href="http://localhost:8000" class="flex items-center gap-2 text-white transition-all hover:opacity-90">[39m[31m\n
+                [39m[31m<i class="fa-solid fa-square-parking text-2xl text-[#6366f1] filter drop-shadow-[0_0_8px_rgba(99,102,241,0.5)]">[39m[31m</i>[39m[31m\n
+                [39m[31m<span class="text-xl font-extrabold tracking-tight">[39m[31mPark[39m[31m<span class="text-[#6366f1]">[39m[31mEasy[39m[31m</span>[39m[31m</span>[39m[31m\n
+            [39m[31m</a>[39m[31m\n
+            [39m[31m<nav class="flex items-center gap-3 text-sm">[39m[31m\n
+                [39m[31m<a href="http://localhost:8000/parking-lots" class="rounded-md px-3 py-1.5 font-medium text-[#9ca3af] transition-all hover:bg-white/5 hover:text-white">[39m[31mBrowse[39m[31m</a>[39m[31m\n
+                                                        [39m[31m<a href="http://localhost:8000/dashboard" class="rounded-md px-3 py-1.5 font-medium text-[#9ca3af] transition-all hover:bg-white/5 hover:text-white">[39m[31mDashboard[39m[31m</a>[39m[31m\n
+                    [39m[31m<span class="hidden items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-semibold text-[#f3f4f6] sm:inline-flex">[39m[31m\n
+                        [39m[31m<i class="fa-regular fa-user text-[#6366f1]">[39m[31m</i>[39m[31m\n
+                        Jayda Kilback\n
+                    [39m[31m</span>[39m[31m\n
+                    [39m[31m<form method="POST" action="http://localhost:8000/logout" class="inline">[39m[31m\n
+                        [39m[31m<input type="hidden" name="_token" value="XCDb5dbfFzSQL1enunQt4l3JMlx49zI2rCzN36ZS" autocomplete="off">[39m[31m                        [39m[31m<button type="submit" class="btn-secondary-custom px-3 py-1.5 text-xs">[39m[31m\n
+                            [39m[31m<i class="fa-solid fa-arrow-right-from-bracket">[39m[31m</i>[39m[31m Log out\n
+                        [39m[31m</button>[39m[31m\n
+                    [39m[31m</form>[39m[31m\n
+                            [39m[31m</nav>[39m[31m\n
+        [39m[31m</div>[39m[31m\n
+    [39m[31m</header>[39m[31m\n
+\n
+    [39m[31m<main class="mx-auto w-full max-w-5xl flex-1 px-4 py-10">[39m[31m\n
+        [39m[31m<div class="glass-card p-6 md:p-8">[39m[31m\n
+        \n
+        \n
+        [39m[31m<div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-white/5">[39m[31m\n
+        [39m[31m<div>[39m[31m\n
+            [39m[31m<h1 class="text-2xl font-black text-white">[39m[31mOwner Dashboard[39m[31m</h1>[39m[31m\n
+            [39m[31m<p class="text-sm text-[#9ca3af] mt-1">[39m[31m\n
+                Welcome back, Jayda Kilback. Manage your parking spaces, check live bookings, and review revenue reports.\n
+            [39m[31m</p>[39m[31m\n
+        [39m[31m</div>[39m[31m\n
+        [39m[31m<a href="http://localhost:8000/owner/parking-lots/create"\n
+            class="btn-primary-custom px-4 py-2.5 text-xs font-bold shrink-0">[39m[31m\n
+            [39m[31m<i class="fa-solid fa-plus">[39m[31m</i>[39m[31m Add Parking Lot\n
+        [39m[31m</a>[39m[31m\n
+    [39m[31m</div>[39m[31m\n
+\n
+    <!-- Metrics Grid -->\n
+    [39m[31m<div class="mb-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">[39m[31m\n
+        <!-- Metric 1: Lifetime revenue -->\n
+        [39m[31m<div class="glass-card metric-card">[39m[31m\n
+            [39m[31m<div class="metric-icon-box bg-emerald-500/10 text-emerald-400 border-emerald-500/20">[39m[31m\n
+                [39m[31m<i class="fa-solid fa-sack-dollar text-xl">[39m[31m</i>[39m[31m\n
+            [39m[31m</div>[39m[31m\n
+            [39m[31m<div class="metric-info">[39m[31m\n
+                [39m[31m<h3 class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">[39m[31mLifetime Revenue[39m[31m</h3>[39m[31m\n
+                [39m[31m<span class="value text-lg font-black text-white">[39m[31m&#2547;0.00[39m[31m</span>[39m[31m\n
+                [39m[31m<p class="text-[10px] text-emerald-400 font-bold mt-1">[39m[31m\n
+                    From 0 completed bookings.\n
+                [39m[31m</p>[39m[31m\n
+            [39m[31m</div>[39m[31m\n
+        [39m[31m</div>[39m[31m\n
+\n
+        <!-- Metric 2: This month revenue -->\n
+        [39m[31m<div class="glass-card metric-card">[39m[31m\n
+            [39m[31m<div class="metric-icon-box bg-[#06b6d4]/10 text-[#06b6d4] border-[#06b6d4]/20">[39m[31m\n
+                [39m[31m<i class="fa-solid fa-chart-line text-xl">[39m[31m</i>[39m[31m\n
+            [39m[31m</div>[39m[31m\n
+            [39m[31m<div class="metric-info">[39m[31m\n
+                [39m[31m<h3 class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">[39m[31mThis Month[39m[31m</h3>[39m[31m\n
+                [39m[31m<span class="value text-lg font-black text-white">[39m[31m&#2547;0.00[39m[31m</span>[39m[31m\n
+            [39m[31m</div>[39m[31m\n
+        [39m[31m</div>[39m[31m\n
+\n
+        <!-- Metric 3: Upcoming bookings -->\n
+        [39m[31m<div class="glass-card metric-card">[39m[31m\n
+            [39m[31m<div class="metric-icon-box bg-amber-500/10 text-amber-400 border-amber-500/20">[39m[31m\n
+                [39m[31m<i class="fa-solid fa-calendar-days text-xl">[39m[31m</i>[39m[31m\n
+            [39m[31m</div>[39m[31m\n
+            [39m[31m<div class="metric-info">[39m[31m\n
+                [39m[31m<h3 class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">[39m[31mUpcoming[39m[31m</h3>[39m[31m\n
+                [39m[31m<span class="value text-lg font-black text-white">[39m[31m0[39m[31m</span>[39m[31m\n
+                [39m[31m<p class="text-[10px] text-[#9ca3af] font-medium mt-1">[39m[31m\n
+                    Active, not yet started\n
+                [39m[31m</p>[39m[31m\n
+            [39m[31m</div>[39m[31m\n
+        [39m[31m</div>[39m[31m\n
+\n
+        <!-- Metric 4: Total lots -->\n
+        [39m[31m<div class="glass-card metric-card">[39m[31m\n
+            [39m[31m<div class="metric-icon-box bg-[#6366f1]/10 text-[#6366f1] border-[#6366f1]/20">[39m[31m\n
+                [39m[31m<i class="fa-solid fa-building text-xl">[39m[31m</i>[39m[31m\n
+            [39m[31m</div>[39m[31m\n
+            [39m[31m<div class="metric-info">[39m[31m\n
+                [39m[31m<h3 class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">[39m[31mTotal Lots[39m[31m</h3>[39m[31m\n
+                [39m[31m<span class="value text-lg font-black text-white">[39m[31m1[39m[31m</span>[39m[31m\n
+            [39m[31m</div>[39m[31m\n
+        [39m[31m</div>[39m[31m\n
+    [39m[31m</div>[39m[31m\n
+\n
+    [39m[31m<div class="mb-6 flex items-center justify-between">[39m[31m\n
+        [39m[31m<h2 class="text-base font-bold text-white flex items-center gap-1.5">[39m[31m\n
+            [39m[31m<i class="fa-solid fa-list-check text-[#6366f1]">[39m[31m</i>[39m[31m Recent Parking Lots\n
+        [39m[31m</h2>[39m[31m\n
+        [39m[31m<a href="http://localhost:8000/owner/parking-lots" class="text-xs text-[#6366f1] hover:underline font-bold transition duration-150">[39m[31m\n
+            View All Lots (1) [39m[31m<i class="fa-solid fa-chevron-right text-[9px] ml-0.5">[39m[31m</i>[39m[31m\n
+        [39m[31m</a>[39m[31m\n
+    [39m[31m</div>[39m[31m\n
+\n
+            [39m[31m<div class="overflow-x-auto rounded-xl border border-white/10 bg-[#121824]/40">[39m[31m\n
+            [39m[31m<table class="data-table-custom">[39m[31m\n
+                [39m[31m<thead>[39m[31m\n
+                    [39m[31m<tr>[39m[31m\n
+                        [39m[31m<th>[39m[31mLot Name[39m[31m</th>[39m[31m\n
+                        [39m[31m<th>[39m[31mRate[39m[31m</th>[39m[31m\n
+                        [39m[31m<th>[39m[31mSpaces / Capacity[39m[31m</th>[39m[31m\n
+                        [39m[31m<th>[39m[31mVerification Status[39m[31m</th>[39m[31m\n
+                    [39m[31m</tr>[39m[31m\n
+                [39m[31m</thead>[39m[31m\n
+                [39m[31m<tbody>[39m[31m\n
+                                                                    [39m[31m<tr>[39m[31m\n
+                            [39m[31m<td>[39m[31m\n
+                                [39m[31m<a href="http://localhost:8000/owner/parking-lots/1358" class="font-medium underline">[39m[31m\n
+                                    Garage One\n
+                                [39m[31m</a>[39m[31m\n
+                            [39m[31m</td>[39m[31m\n
+                            [39m[31m<td class="text-sm font-semibold text-[#06b6d4]">[39m[31m&#2547;65.48[39m[31m</td>[39m[31m\n
+                            [39m[31m<td class="text-sm text-[#9ca3af]">[39m[31m67 / 68[39m[31m</td>[39m[31m\n
+                            [39m[31m<td>[39m[31m\n
+                                [39m[31m<span class="badge-custom badge-success">[39m[31m\n
+                                    Verified\n
+                                [39m[31m</span>[39m[31m\n
+                            [39m[31m</td>[39m[31m\n
+                        [39m[31m</tr>[39m[31m\n
+                                    [39m[31m</tbody>[39m[31m\n
+            [39m[31m</table>[39m[31m\n
+        [39m[31m</div>[39m[31m\n
+        [39m[31m</div>[39m[31m\n
+    [39m[31m</main>[39m[31m\n
+\n
+    [39m[31m<footer class="app-footer">[39m[31m\n
+    [39m[31m<div class="mx-auto flex max-w-5xl flex-col gap-3 px-4 sm:flex-row sm:items-center sm:justify-between text-[#9ca3af]">[39m[31m\n
+        [39m[31m<div class="flex items-center justify-center sm:justify-start gap-2">[39m[31m\n
+            [39m[31m<i class="fa-solid fa-square-parking text-[#6366f1] filter drop-shadow-[0_0_8px_rgba(99,102,241,0.5)]">[39m[31m</i>[39m[31m\n
+            [39m[31m<span class="font-extrabold text-white">[39m[31mPark[39m[31m<span class="text-[#6366f1]">[39m[31mEasy[39m[31m</span>[39m[31m</span>[39m[31m\n
+            [39m[31m<span class="text-white/20">[39m[31m·[39m[31m</span>[39m[31m\n
+            [39m[31m<span class="text-xs">[39m[31m&copy; 2026 ParkEasy. All rights reserved.[39m[31m</span>[39m[31m\n
+        [39m[31m</div>[39m[31m\n
+\n
+        [39m[31m<nav class="flex flex-wrap justify-center items-center gap-x-4 gap-y-1 text-xs">[39m[31m\n
+            [39m[31m<a href="http://localhost:8000/parking-lots" class="hover:text-white transition duration-150">[39m[31mBrowse[39m[31m</a>[39m[31m\n
+            [39m[31m<a href="http://localhost:8000" class="hover:text-white transition duration-150">[39m[31mHome[39m[31m</a>[39m[31m\n
+                            [39m[31m<a href="http://localhost:8000/dashboard" class="hover:text-white transition duration-150">[39m[31mDashboard[39m[31m</a>[39m[31m\n
+                                [39m[31m</nav>[39m[31m\n
+    [39m[31m</div>[39m[31m\n
+[39m[31m</footer>[39m[31m\n
+\n
+    [39m[31m</body>[39m[31m\n
+[39m[31m</html>[39m[39;1m
+
+  To contain: [39;22m[32m<a href="http://localhost:8000/owner/parking-lots/1358" class="font-medium underline">[39m[32mGarage One[39m[32m</a>[39m
+
+  at [32mtests\Feature\OwnerDashboardRevenueTest.php[39m:[32m30[39m
+     26▕ 
+     27▕     $response = $this->actingAs($owner)->get(route('owner.dashboard'));
+     28▕ 
+     29▕     $response->assertOk();
+  ➜  30▕     $response->assertSee(
+     31▕         '<a href="'.route('owner.parking-lots.show', $lot).'" class="font-medium underline">Garage One</a>',
+     32▕         false,
+     33▕     );
+     34▕ });
+
+  [31m──────────────────────────────────────────────────────────────────────────────────────────────────────────[39m  
+  [41;1m FAILED [49;22m [1mTests\Feature\ReviewTest[22m [90m>[39m it creates a review and shows it on the public lot page                 

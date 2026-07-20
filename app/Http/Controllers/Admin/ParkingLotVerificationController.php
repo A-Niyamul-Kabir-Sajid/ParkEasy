@@ -6,6 +6,7 @@ use App\Enums\ParkingLotVerificationStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\RejectParkingLotRequest;
 use App\Models\ParkingLot;
+use App\Models\VerificationRequest;
 use App\Notifications\ParkingLotRejectedNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -51,6 +52,12 @@ class ParkingLotVerificationController extends Controller
             'verification_status' => ParkingLotVerificationStatus::Verified,
         ]);
 
+        VerificationRequest::create([
+            'lot_id' => $parking_lot->lot_id,
+            'status' => 'approved',
+            'requested_by' => $parking_lot->owner_id,
+        ]);
+
         return redirect()
             ->route('admin.verification.index')
             ->with('status', 'Parking lot approved.');
@@ -70,7 +77,13 @@ class ParkingLotVerificationController extends Controller
 
         $parking_lot->update([
             'verification_status' => ParkingLotVerificationStatus::Rejected,
+        ]);
+
+        VerificationRequest::create([
+            'lot_id' => $parking_lot->lot_id,
+            'status' => 'rejected',
             'rejection_reason' => $reason,
+            'requested_by' => $parking_lot->owner_id,
         ]);
 
         if ($parking_lot->owner !== null) {

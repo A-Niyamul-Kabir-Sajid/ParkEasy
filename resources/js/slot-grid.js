@@ -19,6 +19,47 @@ function initSlotGrid() {
     const AUTO_REFRESH_MS = 30000;
 
     const endpoint = container?.dataset.slotEndpoint || (document.querySelector('meta[name="slot-endpoint"]')?.getAttribute('content'));
+    const rowCountInput = document.getElementById('slot-grid-row-count');
+    const bookingButton = document.getElementById('slot-grid-book-button');
+
+    function bindBookingButtonNavigation(button) {
+        if (!button) return;
+        button.addEventListener('click', () => {
+            if (button.disabled) return;
+            const createUrl = button.dataset.createUrl;
+            if (!createUrl) return;
+            const url = new URL(createUrl, window.location.origin);
+            if (button.dataset.date) url.searchParams.set('date', button.dataset.date);
+            if (button.dataset.spaceIndex) url.searchParams.set('space_index', button.dataset.spaceIndex);
+            if (button.dataset.start) url.searchParams.set('start_time', button.dataset.start);
+            if (button.dataset.end) url.searchParams.set('end_time', button.dataset.end);
+            window.location.href = url.toString();
+        });
+    }
+
+    bindBookingButtonNavigation(bookingButton);
+
+    function setSlotGridRowCount(value) {
+        if (value === 'all') {
+            pageSize = Infinity;
+        } else {
+            pageSize = Math.max(1, Number(value) || 10);
+        }
+        currentPage = 1;
+        if (rowCountInput) {
+            rowCountInput.value = value === 'all' ? 'all' : String(pageSize);
+        }
+        if (slotGridCache) {
+            renderSlotGridPaged(slotGridCache, currentPage, pageSize);
+        }
+        updateSlotGridScrollHeight();
+    }
+
+    if (typeof window !== 'undefined') {
+        window.setSlotGridRowCount = setSlotGridRowCount;
+    }
+
+    rowCountInput?.addEventListener('change', (event) => setSlotGridRowCount(event.target.value));
 
     function updateSlotGridScrollHeight() {
         const firstRow = table.querySelector('tbody tr');
@@ -58,11 +99,8 @@ function initSlotGrid() {
         secondHeader.querySelectorAll('th').forEach(th => { th.style.top = `${firstHeaderHeight}px`; th.style.zIndex = '20'; });
 
         // render rows
-        const storeUrlTemplate = container.dataset.storeUrlTemplate || null;
         let bodyRows = '';
         for (const space of slotGrid.spaces) {
-            let firstFree = null;
-            for (const slot of space.slots) { if (slot.status === 'free') { firstFree = slot; break; } }
             let cells = '';
             for (const slot of space.slots) {
                 const classes = ['border-r','border-slate-800','px-2','py-2','text-center','text-xs','tabular-nums'];
@@ -72,11 +110,46 @@ function initSlotGrid() {
                 const style = slot.status === 'free' ? 'background-color: #275f46; color: #f1f5f9; width: 50px; min-width: 50px; border-bottom-width: 3px;' : 'width: 50px; min-width: 50px; border-bottom-width: 3px;';
                 cells += `<td class="${classes.join(' ')}" style="${style}">${slot.status === 'booked' ? 'Booked' : ''}</td>`;
             }
-            const action = firstFree ? `<button type="button" class="inline-block ajax-book-btn rounded bg-blue-600 px-3 py-1 text-xs font-semibold text-white hover:bg-blue-700" data-store-url="${storeUrlTemplate || ''}" data-date="${slotGrid.date}" data-space-index="${space.space_index}" data-start="${firstFree?.start}" data-end="${firstFree?.end}">Book</button>` : '<span class="inline-block rounded bg-slate-700 px-3 py-1 text-xs font-medium text-slate-400">Full</span>';
-            bodyRows += `<tr><td class="sticky left-0 z-10 border-b border-slate-800 bg-slate-900 px-3 py-2 text-xs font-semibold">${escapeHtml(space.label)}</td>${cells}<td class="sticky right-0 z-10 border-b border-slate-800 bg-slate-900 px-2 py-2 text-center">${action}</td></tr>`;
+            bodyRows += `<tr><td class="sticky left-0 z-10 border-b border-slate-800 bg-slate-900 px-3 py-2 text-xs font-semibold">${escapeHtml(space.label)}</td>${cells}</tr>`;
         }
         tbody.innerHTML = bodyRows;
         updateSlotGridScrollHeight();
+        refreshGlobalBookingButton(slotGrid);
+    }
+
+    function refreshGlobalBookingButton(slotGrid) {
+        const button = document.getElementById('slot-grid-book-button');
+        if (!button) return;
+
+        let firstFree = null;
+        let spaceIndex = null;
+        for (const space of slotGrid.spaces) {
+            for (const slot of space.slots) {
+                if (slot.status === 'free') {
+                    firstFree = slot;
+                    spaceIndex = space.space_index;
+                    break;
+                }
+            }
+            if (firstFree) break;
+        }
+
+        button.dataset.date = slotGrid.date;
+
+        if (!firstFree) {
+            button.disabled = true;
+            button.textContent = 'No available slots';
+            button.dataset.spaceIndex = '';
+            button.dataset.start = '';
+            button.dataset.end = '';
+            return;
+        }
+
+        button.disabled = false;
+        button.dataset.spaceIndex = String(spaceIndex);
+        button.dataset.start = firstFree.start;
+        button.dataset.end = firstFree.end;
+        button.textContent = 'Book first available slot';
     }
 
     function renderSlotGridPaged(fullSlotGrid, page, pageSize) {
@@ -197,6 +270,10 @@ function initSlotGrid() {
 
 if (typeof window !== 'undefined') { window.initSlotGrid = initSlotGrid; }
 
-document.addEventListener('DOMContentLoaded', () => initSlotGrid());
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSlotGrid);
+} else {
+    initSlotGrid();
+}
 
 export { initSlotGrid };

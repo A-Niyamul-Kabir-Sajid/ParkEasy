@@ -170,6 +170,20 @@ function initSlotPicker(picker = null) {
         document.addEventListener('mouseup', () => { dragging = false; dragStart = null; });
     }
 
+    function attachClickSelection() {
+        body.addEventListener('click', (event) => {
+            const td = event.target.closest('td.time-cell');
+            if (!td || td.dataset.status !== 'free') return;
+            // Skip when the click was the tail of a drag — drag already painted.
+            const space = parseInt(td.dataset.space, 10);
+            if (selection && selection.space === space && selection.start === td.dataset.start && selection.end === td.dataset.end) {
+                return;
+            }
+            selection = { space, start: td.dataset.start, end: td.dataset.end };
+            paintSelection();
+        });
+    }
+
     function syncHorizontalScroll() {
         const table = root.querySelector('table');
         hScrollInner.style.width = table.scrollWidth + 'px';
@@ -205,6 +219,7 @@ function initSlotPicker(picker = null) {
     window.addEventListener('resize', syncHorizontalScroll);
 
     attachDragSelection();
+    attachClickSelection();
     loadGrid(dateInput.value);
 }
 

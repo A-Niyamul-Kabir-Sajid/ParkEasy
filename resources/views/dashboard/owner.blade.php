@@ -29,7 +29,7 @@
                 <h3 class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">Lifetime Revenue</h3>
                 <span class="value text-lg font-black text-white">&#2547;{{ number_format((float) $revenue['lifetime'], 2) }}</span>
                 <p class="text-[10px] text-emerald-400 font-bold mt-1">
-                    From {{ (int) $revenue['completed_bookings'] }} completed {{ \Illuminate\Support\Str::plural('booking', (int) $revenue['completed_bookings']) }}
+                    From {{ (int) $revenue['completed_bookings'] }} completed {{ \Illuminate\Support\Str::plural('booking', (int) $revenue['completed_bookings']) }}.
                 </p>
             </div>
         </div>
@@ -106,11 +106,7 @@
                             };
                         @endphp
                         <tr>
-                            <td>
-                                <a href="{{ route('owner.parking-lots.show', $row) }}" class="font-bold text-white hover:text-[#6366f1] hover:underline">
-                                    {{ $row->name }}
-                                </a>
-                            </td>
+                            <td><a href="{{ route('owner.parking-lots.show', $row) }}" class="font-medium underline">{{ $row->name }}</a></td>
                             <td class="text-sm font-semibold text-[#06b6d4]">&#2547;{{ number_format((float) $row->hourly_rate, 2) }}</td>
                             <td class="text-sm text-[#9ca3af]">{{ (int) $row->available_spots }} / {{ (int) $row->total_capacity }}</td>
                             <td>

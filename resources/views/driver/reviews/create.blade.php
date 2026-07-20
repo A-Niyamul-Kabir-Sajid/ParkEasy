@@ -27,7 +27,7 @@
 
     <form method="POST" action="{{ route('driver.reviews.store', $parkingLot) }}" class="mt-8 space-y-6">
         @csrf
-        <input type="hidden" name="parking_lot_id" value="{{ $parkingLot->id }}">
+        <input type="hidden" name="parking_lot_id" value="{{ $parkingLot->lot_id }}">
 
         <fieldset>
             <legend class="block font-bold text-xs text-[#9ca3af] tracking-wide uppercase">Select Rating</legend>
