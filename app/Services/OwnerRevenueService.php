@@ -3,8 +3,9 @@
 namespace App\Services;
 
 use App\Enums\BookingStatus;
+use App\Enums\PaymentStatus;
 use App\Models\Booking;
-use App\Models\ParkingSpace;
+use App\Models\Payment;
 use App\Models\User;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\Eloquent\Builder;
@@ -14,23 +15,38 @@ class OwnerRevenueService
 {
     /**
      * Compute the revenue snapshot for an owner across all of their lots.
+     *
+     * Revenue figures are sourced from completed payments on bookings that
+     * belong to spaces in the owner's lots. This means the dashboard
+     * reflects what drivers have actually paid, not just which bookings
+     * happened to end in the past.
      */
     public function snapshotFor(User $owner, ?CarbonImmutable $now = null): array
     {
         $now ??= CarbonImmutable::now();
 
-        $bookings = $this->completedBookingsFor($owner)->get();
+        $payments = $this->completedPaymentsFor($owner)->get();
 
-        $lifetime = $bookings
-            ->filter(fn (Booking $booking): bool => $booking->end_time->lessThanOrEqualTo($now))
-            ->sum(fn (Booking $booking): float => $booking->totalCost());
+        $lifetime = $payments
+            ->sum(fn (Payment $payment): float => (float) $payment->amount);
 
         $startOfMonth = $now->startOfMonth();
 
-        $thisMonth = $bookings
-            ->filter(fn (Booking $booking): bool => $booking->end_time->greaterThanOrEqualTo($startOfMonth)
-                && $booking->end_time->lessThanOrEqualTo($now))
-            ->sum(fn (Booking $booking): float => $booking->totalCost());
+        $thisMonth = $payments
+            ->filter(fn (Payment $payment) => $payment->created_at !== null
+                && $payment->created_at->greaterThanOrEqualTo($startOfMonth)
+                && $payment->created_at->lessThanOrEqualTo($now))
+            ->sum(fn (Payment $payment): float => (float) $payment->amount);
+
+        $paidBookings = Booking::query()
+            ->whereIn('space_id', $this->spaceIdsFor($owner))
+            ->whereHas('payment', fn (Builder $query) => $query->where('status', PaymentStatus::Completed->value))
+            ->pluck('booking_id');
+
+        $completedBookings = Booking::query()
+            ->whereIn('booking_id', $paidBookings)
+            ->where('status', BookingStatus::Completed->value)
+            ->count();
 
         $upcomingBookings = Booking::query()
             ->whereIn('space_id', $this->spaceIdsFor($owner))
@@ -41,7 +57,8 @@ class OwnerRevenueService
         return [
             'lifetime' => round($lifetime, 2),
             'this_month' => round($thisMonth, 2),
-            'completed_bookings' => $bookings->count(),
+            'paid_bookings' => $paidBookings->count(),
+            'completed_bookings' => $completedBookings,
             'upcoming_bookings' => (int) $upcomingBookings,
         ];
     }
@@ -51,18 +68,24 @@ class OwnerRevenueService
      */
     private function spaceIdsFor(User $owner): Collection
     {
-        return ParkingSpace::query()
-            ->whereIn('lot_id', $owner->parkingLots()->pluck('lot_id'))
+        return $owner->parkingLots()
+            ->with('spaces')
+            ->get()
+            ->flatMap(fn ($lot) => $lot->spaces)
             ->pluck('space_id');
     }
 
     /**
-     * @return Builder<Booking>
+     * @return Builder<Payment>
      */
-    private function completedBookingsFor(User $owner): Builder
+    private function completedPaymentsFor(User $owner): Builder
     {
-        return Booking::query()
-            ->whereIn('space_id', $this->spaceIdsFor($owner))
-            ->where('status', BookingStatus::Completed->value);
+        $lotIds = $owner->parkingLots()->pluck('lot_id');
+
+        return Payment::query()
+            ->whereHas('booking.space.lot', function (Builder $query) use ($lotIds): void {
+                $query->whereIn('parking_lots.lot_id', $lotIds);
+            })
+            ->where('status', PaymentStatus::Completed->value);
     }
 }

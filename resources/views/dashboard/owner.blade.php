@@ -2,7 +2,13 @@
     @php
         $owner = auth()->user();
         $lots = $owner->parkingLots()->latest()->get();
-        $revenue = $revenue ?? ['lifetime' => 0.0, 'this_month' => 0.0, 'completed_bookings' => 0, 'upcoming_bookings' => 0];
+        $revenue = $revenue ?? [
+            'lifetime' => 0.0,
+            'this_month' => 0.0,
+            'paid_bookings' => 0,
+            'completed_bookings' => 0,
+            'upcoming_bookings' => 0,
+        ];
     @endphp
 
     <div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-4 border-b border-white/5">
@@ -29,7 +35,7 @@
                 <h3 class="text-[10px] uppercase tracking-wider text-gray-500 font-semibold">Lifetime Revenue</h3>
                 <span class="value text-lg font-black text-white">&#2547;{{ number_format((float) $revenue['lifetime'], 2) }}</span>
                 <p class="text-[10px] text-emerald-400 font-bold mt-1">
-                    From {{ (int) $revenue['completed_bookings'] }} completed {{ \Illuminate\Support\Str::plural('booking', (int) $revenue['completed_bookings']) }}.
+                    From {{ (int) $revenue['paid_bookings'] }} paid {{ \Illuminate\Support\Str::plural('booking', (int) $revenue['paid_bookings']) }}.
                 </p>
             </div>
         </a>

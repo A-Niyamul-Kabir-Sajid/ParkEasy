@@ -144,6 +144,23 @@ class ParkingLot extends Model
     }
 
     /**
+     * Every payment made for bookings on any of the spaces in this lot.
+     *
+     * @return HasManyThrough<Payment, Booking, $this>
+     */
+    public function payments(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            Payment::class,
+            Booking::class,
+            'space_id',
+            'booking_id',
+            'lot_id',
+            'booking_id'
+        )->join('parking_spaces', 'parking_spaces.space_id', '=', 'bookings.space_id');
+    }
+
+    /**
      * Reconcile the lot's ParkingSpace rows with `total_capacity`.
      */
     public function syncSpaces(): void

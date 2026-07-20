@@ -4,10 +4,12 @@ namespace App\Http\Controllers\Driver;
 
 use App\Enums\BookingStatus;
 use App\Enums\ParkingLotVerificationStatus;
+use App\Enums\PaymentStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Booking\StoreBookingRequest;
 use App\Models\Booking;
 use App\Models\ParkingLot;
+use App\Models\Payment;
 use App\Notifications\BookingConfirmedNotification;
 use App\Notifications\BookingReceivedNotification;
 use Carbon\CarbonImmutable;
@@ -17,6 +19,7 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cookie;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 
 class BookingController extends Controller
 {
@@ -235,6 +238,16 @@ class BookingController extends Controller
             abort_unless($locked->status === BookingStatus::PendingPayment, 409, 'Booking already paid.');
 
             $locked->update(['status' => BookingStatus::Active]);
+
+            // Record the payment that just happened so the lot owner's revenue
+            // dashboard can sum actual receipts (not just booking status).
+            Payment::query()->create([
+                'booking_id' => $locked->booking_id,
+                'amount' => $locked->total_fee,
+                'status' => PaymentStatus::Completed->value,
+                'payment_method' => 'cash',
+                'transaction_id' => 'PAY-'.strtoupper((string) Str::ulid()),
+            ]);
 
             $locked->parkingLot()->lockForUpdate()->first()?->decrement('available_spots');
         });
