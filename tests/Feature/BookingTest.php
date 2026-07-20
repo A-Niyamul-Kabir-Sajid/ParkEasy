@@ -460,7 +460,7 @@ it('shows the review button for completed and unreviewed bookings on the booking
         ->assertSee(route('driver.reviews.create', $lot));
 });
 
-it('does not show the review button for active bookings on the bookings index', function (): void {
+it('shows a disabled review button for active bookings on the bookings index', function (): void {
     $driver = User::factory()->asDriver()->create();
     $lot = ParkingLot::factory()->verified()->create();
 
@@ -473,6 +473,8 @@ it('does not show the review button for active bookings on the bookings index', 
     $this->actingAs($driver)
         ->get(route('driver.bookings.index'))
         ->assertOk()
+        ->assertSee('Review')
+        ->assertSee('disabled')
         ->assertDontSee(route('driver.reviews.create', $lot));
 });
 

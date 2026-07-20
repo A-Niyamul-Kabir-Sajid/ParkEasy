@@ -6,13 +6,7 @@
                 All your parking space bookings and logs.
             </p>
         </div>
-        <button
-            type="button"
-            data-toggle-map
-            class="btn-secondary-custom px-4 py-2 text-sm font-semibold shrink-0"
-        >
-            <i class="fa-solid fa-map-location-dot text-[#6366f1]"></i> Show on map
-        </button>
+        
     </div>
 
     <div
@@ -84,6 +78,16 @@
                                         <a href="{{ route('driver.reviews.create', $booking->parkingLot) }}" class="btn-secondary-custom px-3 py-1.5 text-xs font-bold">
                                             <i class="fa-solid fa-star"></i> Review
                                         </a>
+                                    @else
+                                        <button
+                                            type="button"
+                                            disabled
+                                            aria-disabled="true"
+                                            title="You can only review completed bookings you haven't reviewed yet."
+                                            class="btn-secondary-custom px-3 py-1.5 text-xs font-bold opacity-50 cursor-not-allowed"
+                                        >
+                                            <i class="fa-solid fa-star"></i> Review
+                                        </button>
                                     @endif
                                 </div>
                             </td>
