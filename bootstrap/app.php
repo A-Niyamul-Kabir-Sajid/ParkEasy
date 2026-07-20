@@ -23,6 +23,11 @@ return Application::configure(basePath: dirname(__DIR__))
             'no.cache' => NoCacheAuthPages::class,
         ]);
 
+        // Apply no-cache headers to every web response so the browser cannot
+        // restore authenticated pages from cache via the back/forward buttons
+        // after the session has been destroyed.
+        $middleware->appendToGroup('web', NoCacheAuthPages::class);
+
         $middleware->encryptCookies(except: [
             'booking_vehicle_id',
         ]);

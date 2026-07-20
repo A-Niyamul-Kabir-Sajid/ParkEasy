@@ -84,10 +84,6 @@
                                         <a href="{{ route('driver.reviews.create', $booking->parkingLot) }}" class="btn-secondary-custom px-3 py-1.5 text-xs font-bold">
                                             <i class="fa-solid fa-star"></i> Review
                                         </a>
-                                    @else
-                                        <button type="button" disabled class="btn-secondary-custom px-3 py-1.5 text-xs font-bold opacity-50 cursor-not-allowed">
-                                            <i class="fa-solid fa-star"></i> Review
-                                        </button>
                                     @endif
                                 </div>
                             </td>

@@ -114,6 +114,28 @@ it('sends no-cache headers on the logout redirect so back button cannot show cac
     expect($response->headers->get('Expires'))->toContain('0');
 });
 
+it('sends no-cache headers on the public home page so forward navigation after logout cannot restore a logged-in view', function (): void {
+    $response = $this->get(route('home'));
+
+    $response->assertOk();
+    expect($response->headers->get('Cache-Control'))->toContain('no-cache')
+        ->toContain('no-store')
+        ->toContain('must-revalidate');
+    expect($response->headers->get('Pragma'))->toContain('no-cache');
+    expect($response->headers->get('Expires'))->toContain('0');
+});
+
+it('sends no-cache headers on the login page so the back button cannot show it from a cached authenticated visit', function (): void {
+    $response = $this->get(route('login'));
+
+    $response->assertOk();
+    expect($response->headers->get('Cache-Control'))->toContain('no-cache')
+        ->toContain('no-store')
+        ->toContain('must-revalidate');
+    expect($response->headers->get('Pragma'))->toContain('no-cache');
+    expect($response->headers->get('Expires'))->toContain('0');
+});
+
 it('renders the registration page with role options', function (): void {
     $this->get(route('register'))
         ->assertOk()

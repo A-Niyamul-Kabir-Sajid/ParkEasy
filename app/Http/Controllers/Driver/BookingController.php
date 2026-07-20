@@ -155,7 +155,7 @@ class BookingController extends Controller
             ->withCookie($vehicleCookie);
     }
 
-    public function index(Request $request): View
+    public function index(Request $request): View|JsonResponse
     {
         $bookings = Booking::query()
             ->with(['parkingLot', 'review'])
